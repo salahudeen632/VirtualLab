@@ -33,6 +33,7 @@ def Setup(VL, RunDA=True):
         DADict = {'Name':DAName,
                  'CALC_DIR':CALC_DIR,
                  'TMP_CALC_DIR':"{}/{}".format(VL.tmpDA_DIR, DAName),
+                  
                  'Parameters':Namespace(**ParaDict),
                  'Data':{}}
 

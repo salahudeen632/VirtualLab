@@ -1,0 +1,389 @@
+DEBUT(PAR_LOT = 'NON',LANG='EN')
+import sys
+import os
+import aster
+import aster_core
+from Utilitai import partition
+import string
+import numpy as N
+import AsterFunc
+
+SimDict = AsterFunc.GetSimDict()
+Parameters = SimDict['Parameters']
+mono = LIRE_MAILLAGE(FORMAT='MED',
+                    )
+
+
+
+
+
+mono=DEFI_GROUP (
+reuse =mono ,
+MAILLAGE=mono ,
+CREA_GROUP_NO =(
+                
+                 _F(GROUP_MA = 'cu1',),
+  _F(GROUP_MA = 'cu2',),
+  _F(GROUP_MA = 'cu3',),
+      _F(GROUP_MA = 'cu',),                  
+                ),)
+
+
+mono = DEFI_GROUP (reuse = mono, MAILLAGE= mono,
+
+CREA_GROUP_MA= (_F(NOM= 'vol',UNION=('cu3','cu2')),
+),)
+
+
+mono=DEFI_GROUP (
+reuse =mono ,
+MAILLAGE=mono ,
+CREA_GROUP_NO =(
+                
+                
+               
+  _F(GROUP_MA = 'cu1',),
+ _F(GROUP_MA = 'cu',),_F(GROUP_MA = 'vol',),
+                      
+        
+                ),)
+
+infile=open('{}/damage-energy_openmc_mesh2.vtk'.format(SimDict['CALC_DIR']),'r')
+outfile=open('{}/points1'.format(SimDict['CALC_DIR']),'w')
+
+copy = False
+for line in infile:
+    if line.strip() == "POINTS 500000 double":
+        copy = True
+    elif line.strip() == "METADATA":
+        copy = False
+    elif copy:
+        outfile.write(line)
+infile=open('{}/damage-energy_openmc_mesh2.vtk'.format(SimDict['CALC_DIR']),'r')
+outfile=open('{}/points1'.format(SimDict['CALC_DIR']),'r')
+outfile1=open('{}/damage'.format(SimDict['CALC_DIR']),'w')
+copy = False
+for line in infile:
+    if line.strip() == "damage-energy_on_mesh 1 500000 double":
+        copy = True
+    elif line.strip() == "METADATA":
+        copy = False
+    elif copy:
+        outfile1.write(line)
+outfile1=open('{}/damage'.format(SimDict['CALC_DIR']),'r')
+file=open('{}/points1'.format(SimDict['CALC_DIR']),'r')
+flat_list=[float(word) for line in file for word in line.split()] 
+
+x=[]
+for i in range(int(len(flat_list)/3)):
+    x.append((flat_list[i*3]))
+    
+y=[]
+for i in range(int(len(flat_list)/3)):
+    y.append((flat_list[i*3+1]))
+   
+z=[]
+for i in range(int(len(flat_list)/3)):
+    z.append((flat_list[i*3+2]))
+file=open('{}/damage'.format(SimDict['CALC_DIR']),'r')
+flat_list=[float(word) for line in file for word in line.split()] 
+
+x1=[]
+for i in range(int(len(flat_list))):
+    x1.append((flat_list[i]))
+ 
+mesh1 = partition.MAIL_PY ( )
+mesh1.FromAster ( 'mono' )
+xcoor = [ None ]*( 8 ) ;
+ycoor = [ None ]*( 8 ) ;
+zcoor = [ None ]*(8 ) ;
+heating = [ None ]*(1 ) ;
+filecur=open('{}/damagecur'.format(SimDict['CALC_DIR']),'w')
+filecur.close()
+beamgm=mesh1.gma.get('vol')
+totlong = 0 ;
+lgth=len (beamgm)
+heating = [ None ]*(lgth );
+
+for j in range (0,lgth):
+    heating[j]=0
+    max1=[]
+    
+    beamid=beamgm [j]
+    print(max1)
+    n1=0
+    for k in range (0,8):
+        nodeid= mesh1.co[beamid][k]
+        
+        nodecoord= mesh1.cn[nodeid]
+        xcoor[k] = ( mesh1.cn [nodeid,0])
+        ycoor[k] = ( mesh1.cn [nodeid,1])
+        zcoor[k] = ( mesh1.cn [nodeid,2]) 
+    maxx=max(xcoor[0],xcoor[1],xcoor[2],xcoor[3],xcoor[4],xcoor[5],xcoor[6],xcoor[7])
+    maxy=max(ycoor[0],ycoor[1],ycoor[2],ycoor[3],ycoor[4],ycoor[5],ycoor[6],ycoor[7])
+    maxz=max(zcoor[0],zcoor[1],zcoor[2],zcoor[3],zcoor[4],zcoor[5],zcoor[6],zcoor[7])
+
+    minx=min(xcoor[0],xcoor[1],xcoor[2],xcoor[3],xcoor[4],xcoor[5],xcoor[6],xcoor[7])
+    miny=min(ycoor[0],ycoor[1],ycoor[2],ycoor[3],ycoor[4],ycoor[5],ycoor[6],ycoor[7])
+    minz=min(zcoor[0],zcoor[1],zcoor[2],zcoor[3],zcoor[4],zcoor[5],zcoor[6],zcoor[7])
+
+    
+    for i in range(int(len(x1))): 
+        if x[i]>minx and x[i]<maxx and  y[i]>miny and y[i]<maxy and z[i]>minz and z[i]<maxz:
+      
+           max1.append(x1[i])
+          
+           n1=n1+1
+           print(n1)
+      
+  
+       
+    if n1!=0:
+      
+       filecur=open('{}/damagecur'.format(SimDict['CALC_DIR']),'a')
+       filecur.write(str(beamid) +' '+ str(max(max1))+' '+ str(n1)+"\n")
+
+    if n1==0:
+ 
+       filecur=open('{}/damagecur'.format(SimDict['CALC_DIR']),'a')
+       filecur.write(str(beamid) +' '+ str(0)+' '+ str(n1)+"\n")
+
+
+mono = DEFI_GROUP (reuse = mono, MAILLAGE= mono,
+
+CREA_GROUP_MA= (_F(NOM= 'vol1',UNION=('cu1')),
+),)
+mono=DEFI_GROUP (
+reuse =mono ,
+MAILLAGE=mono ,
+CREA_GROUP_NO =(
+             
+                
+               
+  _F(GROUP_MA = 'cu',),
+ _F(GROUP_MA = 'vol1',),_F(GROUP_MA = 'vol',),
+                   
+        
+                ),)
+infile=open('{}/damage-energy_openmc_mesh2.vtk'.format(SimDict['CALC_DIR']),'r')
+outfile=open('{}/points1'.format(SimDict['CALC_DIR']),'w')
+
+copy = False
+for line in infile:
+    if line.strip() == "POINTS 500000 double":
+        copy = True
+    elif line.strip() == "METADATA":
+        copy = False
+    elif copy:
+        outfile.write(line)
+infile=open('{}/damage-energy_openmc_mesh2.vtk'.format(SimDict['CALC_DIR']),'r')
+outfile=open('{}/points1'.format(SimDict['CALC_DIR']),'r')
+outfile1=open('{}/damage'.format(SimDict['CALC_DIR']),'w')
+copy = False
+for line in infile:
+    if line.strip() == "damage-energy_on_mesh 1 500000 double":
+        copy = True
+    elif line.strip() == "METADATA":
+        copy = False
+    elif copy:
+        outfile1.write(line)
+outfile1=open('{}/damage'.format(SimDict['CALC_DIR']),'r')
+file=open('{}/points1'.format(SimDict['CALC_DIR']),'r')
+flat_list=[float(word) for line in file for word in line.split()] 
+
+x=[]
+for i in range(int(len(flat_list)/3)):
+    x.append((flat_list[i*3]))
+    
+y=[]
+for i in range(int(len(flat_list)/3)):
+    y.append((flat_list[i*3+1]))
+   
+z=[]
+for i in range(int(len(flat_list)/3)):
+    z.append((flat_list[i*3+2]))
+file=open('{}/damage'.format(SimDict['CALC_DIR']),'r')
+flat_list=[float(word) for line in file for word in line.split()] 
+
+x1=[]
+for i in range(int(len(flat_list))):
+    x1.append((flat_list[i]))
+ 
+mesh1 = partition.MAIL_PY ( )
+mesh1.FromAster ( 'mono' )
+xcoor = [ None ]*( 8 ) ;
+ycoor = [ None ]*( 8 ) ;
+zcoor = [ None ]*(8 ) ;
+heating = [ None ]*(1 ) ;
+filecur=open('{}/damagecu'.format(SimDict['CALC_DIR']),'w')
+beamgm=mesh1.gma.get('vol1')
+totlong = 0 ;
+lgth=len (beamgm)
+heating = [ None ]*(lgth );
+
+for j in range (0,lgth):
+    heating[j]=0
+    max1=[]
+    
+    beamid=beamgm [j]
+    print(max1)
+    n1=0
+    for k in range (0,8):
+        nodeid= mesh1.co[beamid][k]
+        
+        nodecoord= mesh1.cn[nodeid]
+        xcoor[k] = ( mesh1.cn [nodeid,0])
+        ycoor[k] = ( mesh1.cn [nodeid,1])
+        zcoor[k] = ( mesh1.cn [nodeid,2]) 
+    maxx=max(xcoor[0],xcoor[1],xcoor[2],xcoor[3],xcoor[4],xcoor[5],xcoor[6],xcoor[7])
+    maxy=max(ycoor[0],ycoor[1],ycoor[2],ycoor[3],ycoor[4],ycoor[5],ycoor[6],ycoor[7])
+    maxz=max(zcoor[0],zcoor[1],zcoor[2],zcoor[3],zcoor[4],zcoor[5],zcoor[6],zcoor[7])
+
+    minx=min(xcoor[0],xcoor[1],xcoor[2],xcoor[3],xcoor[4],xcoor[5],xcoor[6],xcoor[7])
+    miny=min(ycoor[0],ycoor[1],ycoor[2],ycoor[3],ycoor[4],ycoor[5],ycoor[6],ycoor[7])
+    minz=min(zcoor[0],zcoor[1],zcoor[2],zcoor[3],zcoor[4],zcoor[5],zcoor[6],zcoor[7])
+
+    
+    for i in range(int(len(x1))): 
+        if x[i]>minx and x[i]<maxx and  y[i]>miny and y[i]<maxy and z[i]>minz and z[i]<maxz:
+      
+           max1.append(x1[i])
+          
+           n1=n1+1
+           print(n1)
+      
+  
+       
+    if n1!=0:
+      
+       filecur=open('{}/damagecu'.format(SimDict['CALC_DIR']),'a')
+       filecur.write(str(beamid) +' '+ str(max(max1))+' '+ str(n1)+"\n")
+
+    if n1==0:
+ 
+       filecur=open('{}/damagecu'.format(SimDict['CALC_DIR']),'a')
+       filecur.write(str(beamid) +' '+ str(0)+' '+ str(n1)+"\n")
+
+
+mono = DEFI_GROUP (reuse = mono, MAILLAGE= mono,
+
+CREA_GROUP_MA= (_F(NOM= 'vol2',UNION=('cu')),
+),)
+
+mono=DEFI_GROUP (
+reuse =mono ,
+MAILLAGE=mono ,
+CREA_GROUP_NO =(
+                 
+                
+               
+  _F(GROUP_MA = 'vol2',),
+ _F(GROUP_MA = 'vol1',),_F(GROUP_MA = 'vol',),
+                   
+        
+                ),)
+
+infile=open('{}/damage-energy_openmc_mesh2.vtk'.format(SimDict['CALC_DIR']),'r')
+outfile=open('{}/points1'.format(SimDict['CALC_DIR']),'w')
+
+copy = False
+for line in infile:
+    if line.strip() == "POINTS 500000 double":
+        copy = True
+    elif line.strip() == "METADATA":
+        copy = False
+    elif copy:
+        outfile.write(line)
+infile=open('{}/damage-energy_openmc_mesh2.vtk'.format(SimDict['CALC_DIR']),'r')
+outfile=open('{}/points1'.format(SimDict['CALC_DIR']),'r')
+outfile1=open('{}/damage'.format(SimDict['CALC_DIR']),'w')
+copy = False
+for line in infile:
+    if line.strip() == "damage-energy_on_mesh 1 500000 double":
+        copy = True
+    elif line.strip() == "METADATA":
+        copy = False
+    elif copy:
+        outfile1.write(line)
+outfile1=open('{}/damage'.format(SimDict['CALC_DIR']),'r')
+file=open('{}/points1'.format(SimDict['CALC_DIR']),'r')
+flat_list=[float(word) for line in file for word in line.split()] 
+
+x=[]
+for i in range(int(len(flat_list)/3)):
+    x.append((flat_list[i*3]))
+    
+y=[]
+for i in range(int(len(flat_list)/3)):
+    y.append((flat_list[i*3+1]))
+   
+z=[]
+for i in range(int(len(flat_list)/3)):
+    z.append((flat_list[i*3+2]))
+file=open('{}/damage'.format(SimDict['CALC_DIR']),'r')
+flat_list=[float(word) for line in file for word in line.split()] 
+
+x1=[]
+for i in range(int(len(flat_list))):
+    x1.append((flat_list[i]))
+ 
+mesh1 = partition.MAIL_PY ( )
+mesh1.FromAster ( 'mono' )
+xcoor = [ None ]*( 8 ) ;
+ycoor = [ None ]*( 8 ) ;
+zcoor = [ None ]*(8 ) ;
+heating = [ None ]*(1 ) ;
+filecur=open('{}/damagetu'.format(SimDict['CALC_DIR']),'w')
+beamgm=mesh1.gma.get('vol2')
+totlong = 0 ;
+lgth=len (beamgm)
+heating = [ None ]*(lgth );
+
+for j in range (0,lgth):
+    heating[j]=0
+    max1=[]
+    
+    beamid=beamgm [j]
+    print(max1)
+    n1=0
+    for k in range (0,8):
+        nodeid= mesh1.co[beamid][k]
+        
+        nodecoord= mesh1.cn[nodeid]
+        xcoor[k] = ( mesh1.cn [nodeid,0])
+        ycoor[k] = ( mesh1.cn [nodeid,1])
+        zcoor[k] = ( mesh1.cn [nodeid,2]) 
+    maxx=max(xcoor[0],xcoor[1],xcoor[2],xcoor[3],xcoor[4],xcoor[5],xcoor[6],xcoor[7])
+    maxy=max(ycoor[0],ycoor[1],ycoor[2],ycoor[3],ycoor[4],ycoor[5],ycoor[6],ycoor[7])
+    maxz=max(zcoor[0],zcoor[1],zcoor[2],zcoor[3],zcoor[4],zcoor[5],zcoor[6],zcoor[7])
+
+    minx=min(xcoor[0],xcoor[1],xcoor[2],xcoor[3],xcoor[4],xcoor[5],xcoor[6],xcoor[7])
+    miny=min(ycoor[0],ycoor[1],ycoor[2],ycoor[3],ycoor[4],ycoor[5],ycoor[6],ycoor[7])
+    minz=min(zcoor[0],zcoor[1],zcoor[2],zcoor[3],zcoor[4],zcoor[5],zcoor[6],zcoor[7])
+
+    
+    for i in range(int(len(x1))): 
+        if x[i]>minx and x[i]<maxx and  y[i]>miny and y[i]<maxy and z[i]>minz and z[i]<maxz:
+      
+           max1.append(x1[i])
+          
+           n1=n1+1
+           print(n1)
+      
+  
+       
+    if n1!=0:
+      
+       filecur=open('{}/damagetu'.format(SimDict['CALC_DIR']),'a')
+       filecur.write(str(beamid) +' '+ str(max(max1))+' '+ str(n1)+"\n")
+
+    if n1==0:
+ 
+       filecur=open('{}/damagetu'.format(SimDict['CALC_DIR']),'a')
+       filecur.write(str(beamid) +' '+ str(0)+' '+ str(n1)+"\n")
+FIN()
+
+
+
+
+

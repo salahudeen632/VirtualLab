@@ -1,0 +1,194 @@
+DEBUT(PAR_LOT = 'NON',LANG='EN')
+import sys
+import os
+import aster
+import aster_core
+from Utilitai import partition
+import string
+import numpy as N
+import AsterFunc
+
+SimDict = AsterFunc.GetSimDict()
+Parameters = SimDict['Parameters']
+
+
+Mesh_1 = LIRE_MAILLAGE(FORMAT='MED',
+                    )
+
+
+
+
+
+Mesh_1=DEFI_GROUP (
+reuse =Mesh_1 ,
+MAILLAGE=Mesh_1 ,
+CREA_GROUP_NO =(
+                
+                 _F(GROUP_MA = 'cu1',),
+  _F(GROUP_MA = 'cu2',),
+  _F(GROUP_MA = 'cu3',),
+      _F(GROUP_MA = 'cu',),                  
+                ),)
+
+
+Mesh_1 = DEFI_GROUP (reuse = Mesh_1, MAILLAGE= Mesh_1,
+
+CREA_GROUP_MA= (_F(NOM= 'vol',UNION=('cu1','cu2','cu3','cu')),
+),)
+
+myPath='/home/salahudeen/VirtualLab/dpa'
+myFileName ='tt'+str(int(getattr(Parameters,'dpa',None)))+ '.vtk'
+
+
+myFileName1 ='points'+str(int(getattr(Parameters,'dpa',None)))
+
+
+myFileName2 ='heating'+str(int(getattr(Parameters,'dpa',None)))
+myFile2 = open(myPath+'/'+myFileName2,'w')
+
+
+infile = open(myPath+'/'+myFileName, 'r')
+outfile= open(myPath+'/'+myFileName1, 'w')
+copy = False
+for line in infile:
+    if line.strip() == "POINTS 6250 float":
+        copy = True
+    elif line.strip() == "METADATA":
+        copy = False
+    elif copy:
+        outfile.write(line)
+outfile= open(myPath+'/'+myFileName1, 'r')
+infile = open(myPath+'/'+myFileName, 'r')
+outfile1= open(myPath+'/'+myFileName2, 'w')
+copy = False
+for line in infile:
+    if line.strip() == "heating_on_3D_mesh 1 6250 double":
+        copy = True
+    elif line.strip() == "METADATA":
+        copy = False
+    elif copy:
+        outfile1.write(line)
+outfile1= open(myPath+'/'+myFileName2, 'r')
+file = open(myPath+'/'+myFileName1, "r")
+
+flat_list=[float(word) for line in file for word in line.split()] 
+print(len(flat_list))
+xd=23/25
+yd=30/25
+zd=12/10
+x=[]
+for i in range(int(len(flat_list)/3)):
+    x.append((flat_list[i*3]))
+    x.append((flat_list[i*3]+(xd/2)))
+    x.append((flat_list[i*3]+(xd/2)))
+    x.append((flat_list[i*3]-(xd/2)))
+    x.append((flat_list[i*3]-(xd/2)))
+    x.append((flat_list[i*3]+(xd/2)))
+    x.append((flat_list[i*3]+(xd/2)))
+    x.append((flat_list[i*3]-(xd/2)))
+    x.append((flat_list[i*3]-(xd/2)))  
+y=[]
+for i in range(int(len(flat_list)/3)):
+    y.append((flat_list[i*3+1]))
+    y.append((flat_list[i*3+1]-(yd/2)))
+    y.append((flat_list[i*3+1]+(yd/2)))
+    y.append((flat_list[i*3+1]-(yd/2)))
+    y.append((flat_list[i*3+1]+(yd/2)))
+    y.append((flat_list[i*3+1]-(yd/2)))
+    y.append((flat_list[i*3+1]+(yd/2)))
+    y.append((flat_list[i*3+1]-(yd/2)))
+    y.append((flat_list[i*3+1]+(yd/2)))
+z=[]
+for i in range(int(len(flat_list)/3)):
+    z.append((flat_list[i*3+2]))
+    z.append((flat_list[i*3+2]+(zd/2)))
+    z.append((flat_list[i*3+2]+(zd/2)))
+    z.append((flat_list[i*3+2]+(zd/2)))
+    z.append((flat_list[i*3+2]+(zd/2)))
+    z.append((flat_list[i*3+2]-(zd/2)))
+    z.append((flat_list[i*3+2]-(zd/2)))
+    z.append((flat_list[i*3+2]-(zd/2)))
+    z.append((flat_list[i*3+2]-(zd/2)))
+file = open(myPath+'/'+myFileName2, "r")
+
+flat_list=[float(word) for line in file for word in line.split()] 
+
+x1=[]
+for i in range(int(len(flat_list))):
+    x1.append((flat_list[i]))
+    x1.append((flat_list[i]))
+    x1.append((flat_list[i]))  
+    x1.append((flat_list[i]))
+    x1.append((flat_list[i]))
+    x1.append((flat_list[i]))
+    x1.append((flat_list[i]))  
+    x1.append((flat_list[i]))
+    x1.append((flat_list[i])) 
+mesh1 = partition.MAIL_PY ( )
+mesh1.FromAster ( 'Mesh_1' )
+xcoor = [ None ]*( 8 ) ;
+ycoor = [ None ]*( 8 ) ;
+zcoor = [ None ]*(8 ) ;
+heating = [ None ]*(1 ) ;
+#first for 1D elements
+print(len(z))
+print(len(x1))
+myFilecucr ='tempneu'+str(int(getattr(Parameters,'dpa',None)))+ '.dat'
+myFilecucr1 = open(myPath+'/'+myFilecucr,'w')
+beamgm=mesh1.gma.get('vol')
+totlong = 0 ;
+lgth=len (beamgm)
+heating = [ None ]*(lgth );
+
+for j in range (0,lgth):
+    heating[j]=0
+    max1=[]
+    
+    beamid=beamgm [j]
+    print(max1)
+    n1=0
+    for k in range (0,8):
+        nodeid= mesh1.co[beamid][k]
+        
+        nodecoord= mesh1.cn[nodeid]
+        xcoor[k] = ( mesh1.cn [nodeid,0])
+        ycoor[k] = ( mesh1.cn [nodeid,1])
+        zcoor[k] = ( mesh1.cn [nodeid,2]) 
+    maxx=max(xcoor[0],xcoor[1],xcoor[2],xcoor[3],xcoor[4],xcoor[5],xcoor[6],xcoor[7])
+    maxy=max(ycoor[0],ycoor[1],ycoor[2],ycoor[3],ycoor[4],ycoor[5],ycoor[6],ycoor[7])
+    maxz=max(zcoor[0],zcoor[1],zcoor[2],zcoor[3],zcoor[4],zcoor[5],zcoor[6],zcoor[7])
+
+    minx=min(xcoor[0],xcoor[1],xcoor[2],xcoor[3],xcoor[4],xcoor[5],xcoor[6],xcoor[7])
+    miny=min(ycoor[0],ycoor[1],ycoor[2],ycoor[3],ycoor[4],ycoor[5],ycoor[6],ycoor[7])
+    minz=min(zcoor[0],zcoor[1],zcoor[2],zcoor[3],zcoor[4],zcoor[5],zcoor[6],zcoor[7])
+
+    
+    for i in range(int(len(x1))): 
+        if x[i]>=minx and x[i]<=maxx and  y[i]>=miny and y[i]<=maxy and z[i]>=minz and z[i]<=maxz:
+      
+           max1.append(x1[i])
+          
+           n1=n1+1
+           print(n1)
+      
+  
+        
+    
+    if n1!=0:
+      
+      file = open(myPath+'/'+myFilecucr,"a") 
+      file.write(str(beamid) +' '+ str(max(max1))+"\n")
+
+    if n1==0:
+ 
+      file = open(myPath+'/'+myFilecucr,"a") 
+      file.write(str(beamid) +' '+ str(0)+"\n") 
+
+
+   
+FIN()
+
+
+
+
+

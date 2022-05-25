@@ -10,7 +10,7 @@ from importlib import reload
 import inspect
 from contextlib import redirect_stderr, redirect_stdout
 import pathos.multiprocessing as pathosmp
-from pyina.launchers import MpiPool
+#from pyina.launchers import MpiPool
 
 from Scripts.Common import Analytics
 import VLconfig

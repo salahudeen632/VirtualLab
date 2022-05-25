@@ -1,0 +1,860 @@
+DEBUT(PAR_LOT = 'NON',LANG='EN')
+import sys
+import os
+import aster
+import aster_core
+from Utilitai import partition
+import string
+import numpy as N
+import AsterFunc
+
+SimDict = AsterFunc.GetSimDict()
+Parameters = SimDict['Parameters']
+
+mono = LIRE_MAILLAGE(FORMAT='MED'
+                    )
+
+
+
+
+mono=DEFI_GROUP (
+reuse =mono ,
+MAILLAGE=mono ,
+CREA_GROUP_NO =(
+                 _F(GROUP_MA = 'fixed',), 
+                
+               
+  _F(GROUP_MA = 'cu3',),
+ _F(GROUP_MA = 'cu',),_F(GROUP_MA = 'cu1',),
+                     _F(GROUP_MA = 'cu2',),
+              _F(GROUP_MA = 'load',),     _F(GROUP_MA = 'conv',),
+             
+                
+        
+                ),)
+
+
+mono = DEFI_GROUP (reuse = mono, MAILLAGE= mono,
+
+CREA_GROUP_MA= (_F(NOM= 'cu4',UNION=('cu2', 'cu3')),
+),)
+
+
+mono=DEFI_GROUP (
+reuse =mono ,
+MAILLAGE=mono ,
+CREA_GROUP_NO =(
+                 _F(GROUP_MA = 'fixed',), 
+          _F(GROUP_MA = 'cu1',),      
+   _F(GROUP_MA = 'cu2',),            
+  _F(GROUP_MA = 'cu3',),
+ _F(GROUP_MA = 'cu',),_F(GROUP_MA = 'cu4',),
+                     _F(GROUP_MA = 'conv',),
+              _F(GROUP_MA = 'load',),    
+        
+                ),)
+
+
+macmod1=AFFE_MODELE (
+MAILLAGE=mono ,
+AFFE=_F ( TOUT='OUI' , PHENOMENE='THERMIQUE' , MODELISATION='3D' , ) ,
+)
+
+
+
+
+
+         
+CONDFtun=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   -263.6832298	,	.2064220183	,
+-235.7329193	,	.2029816514	,
+-207.7826087	,	.1995412844	,
+-179.8322981	,	.1961009174	,
+-145.6708075	,	.1915137615	,
+-120.826087	,	.1880733945	,
+-86.66459627	,	.1846330275	,
+-55.60869565	,	.1811926606	,
+-21.44720497	,	.1766055046	,
+3.397515528	,	.1743119266	,
+28.24223602	,	.1720183486	,
+53.08695652	,	.1697247706	,
+74.82608696	,	.1674311927	,
+105.8819876	,	.1639908257	,
+130.7267081	,	.1616972477	,
+155.5714286	,	.1594036697	,
+186.6273292	,	.1571100917	,
+217.6832298	,	.1536697248	,
+261.1614907	,	.1502293578	,
+292.2173913	,	.1479357798	,
+332.5900621	,	.1444954128	,
+354.3291925	,	.1433486239	,
+382.2795031	,	.1410550459	,
+410.2298137	,	.1387614679	,
+435.0745342	,	.1376146789	,
+466.1304348	,	.1353211009	,
+503.3975155	,	.1330275229	,
+525.136646	,	.1318807339	,
+546.8757764	,	.130733945	,
+587.2484472	,	.128440367	,
+615.1987578	,	.126146789	,
+652.4658385	,	.123853211	,
+695.9440994	,	.122706422	,
+730.1055901	,	.119266055	,
+779.7950311	,	.1181192661	,
+826.378882	,	.1169724771	,
+879.173913	,	.1158256881	,
+919.5465839	,	.1146788991	,
+975.447205	,	.1135321101	,
+1018.925466	,	.1112385321	,
+1068.614907	,	.1112385321	,
+1102.776398	,	.1089449541	,
+1158.677019	,	.1089349541	,
+1189.732919	,	.1066513761	,
+1214.57764	,	.1066513761	,
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+CONDF1cu=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( -266.7888199	,	.4220183486	,
+-235.7329193	,	.4197247706	,
+-195.3602484	,	.4174311927	,
+-148.7763975	,	.4128440367	,
+-111.5093168	,	.4105504587	,
+-58.71428571	,	.4082568807	,
+-18.34161491	,	.4036697248	,
+18.92546584	,	.4013761468	,
+59.29813665	,	.3990825688	,
+105.8819876	,	.3956422018	,
+155.5714286	,	.3922018349	,
+202.1552795	,	.3899082569	,
+245.6335404	,	.3864678899	,
+286.0062112	,	.3841743119	,
+317.0621118	,	.3818807339	,
+348.1180124	,	.379587156	,
+382.2795031	,	.376146789	,
+425.757764	,	.375	,
+
+
+                                        ),
+                                         PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+         
+CONDFcur=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(  -266.7888199	,	.3383027523	,
+-248.1552795	,	.3383027523	,
+-226.4161491	,	.3394495413	,
+-182.9378882	,	.3405963303	,
+-151.8819876	,	.3383027523	,
+-111.5093168	,	.3371559633	,
+-74.24223602	,	.3337155963	,
+-33.86956522	,	.3291284404	,
+9.608695652	,	.3245412844	,
+65.50931677	,	.3153669725	,
+105.8819876	,	.3084862385	,
+146.2546584	,	.3004587156	,
+183.5217391	,	.2935779817	,
+217.6832298	,	.2844036697	,
+251.8447205	,	.2763761468	,
+286.0062112	,	.2694954128	,
+326.378882	,	.2580275229	,
+357.4347826	,	.248853211	,
+385.3850932	,	.2431192661	,
+404.0186335	,	.2385321101	,
+425.757764	,	.2339449541	,
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+SPETUN=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( -256.8709677	,	0.002309086	,
+-231.0645161	,	0.002309086	,
+-195.5806452	,	0.00235481	,
+-147.1935484	,	0.002400534	,
+-82.67741935	,	0.002446259	,
+-11.70967742	,	0.002491983	,
+56.03225806	,	0.002537708	,
+162.483871	,	0.002606295	,
+249.5806452	,	0.002629157	,
+336.6774194	,	0.002697743	,
+397.9677419	,	0.002743468	,
+488.2903226	,	0.002789192	,
+572.1612903	,	0.002880641	,
+646.3548387	,	0.002880641	,
+730.2258065	,	0.002949228	,
+810.8709677	,	0.003040677	,
+904.4193548	,	0.003063539	,
+981.8387097	,	0.003086401	,
+1039.903226	,	0.003063539	,
+1075.387097	,	0.003086401	,
+1127	,	0.003109264	,
+1162.483871	,	0.003132126	,
+1204.419355	,	0.00317785	,
+
+                                        ),
+                                         PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+SPECUCR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( -269.7741935	,	0.003288171	,
+-234.2903226	,	0.003330736	,
+-185.9032258	,	0.003383943	,
+-118.1612903	,	0.003415867	,
+-47.19354839	,	0.003469074	,
+17.32258065	,	0.003511639	,
+88.29032258	,	0.003564846	,
+162.483871	,	0.003639335	,
+239.9032258	,	0.0036819	,
+291.516129	,	0.003745748	,
+349.5806452	,	0.003809596	,
+388.2903226	,	0.003830879	,
+407.6451613	,	0.003862803	,
+
+
+                                        ),
+                                         PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+MAT=[]
+dpa=[]
+path1 = os.path.join('{}'+'/'+'dpatot')
+f=open(path1.format(SimDict['CALC_DIR']),"r")
+lines=f.readlines()
+for line in lines:
+    dpa.append(float(line))
+lend=len(dpa)
+f.close()
+
+dpa1=[]
+for i in range(lend):
+    dpa1.append(i)
+dpaf, dpaf1 = zip(*sorted(zip(dpa, dpa1)))
+dpan=[]
+for i in range(int(getattr(Parameters,'loop',None)),int(getattr(Parameters,'loop1',None))):
+    dpan.append(i) 
+
+dpalen=len(dpan)
+AC=[None]*15
+AC1=[None]*15
+
+for i in range(15):
+    meshg=[]
+    condtu=[]
+    path1 = os.path.join('{}'+'/'+'dpatu'+ str(int(getattr(Parameters,'dpa',None))))
+    f=open(path1.format(SimDict['CALC_DIR']),"r")
+    lines=f.readlines()
+    temp1 = [(line.strip().split())for line in lines]
+    
+    for j in range(len(dpa1)):
+        pathm = os.path.join('{}'+'/'+'thermcondtu')
+        f5=open(pathm.format(SimDict['MATERIAL_DIR']),"r")
+        lines=f5.readlines()
+        tempm = [(line.strip().split())for line in lines]
+        if (int(dpan[i])==int(dpaf1[j])):
+         
+           for k in range(len(tempm[j])-1):
+               condtu.append(float(tempm[j][k+1]))
+               
+    AC[i]=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( condtu ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+    AC1[i] = DEFI_MATERIAU (  THER_NL=_F(LAMBDA=AC[i],
+                             RHO_CP=SPETUN))
+    path1 = os.path.join('{}'+'/'+'damagetu'+ str(int(getattr(Parameters,'dpa',None)))+'_dpa'+str(i))
+    f6=open(path1.format(SimDict['CALC_DIR']),"r")
+    lines=f6.readlines()
+    tempg = [(line.strip().split())for line in lines]
+    for kk in range(len(tempg)):
+        meshg.append('M'+str(int(tempg[kk][2])))
+    MAT.append({'MAILLE':meshg, 'MATER': AC1[i]})
+   
+
+f.close()
+f6.close()
+f5.close()
+
+
+
+
+
+
+dpa=[]
+path1 = os.path.join('{}'+'/'+'dpatotcu')
+f=open(path1.format(SimDict['CALC_DIR']),"r")
+lines=f.readlines()
+for line in lines:
+    dpa.append(float(line))
+lend=len(dpa)
+
+
+dpa1=[]
+for i in range(lend):
+    dpa1.append(i)
+dpaf, dpaf1 = zip(*sorted(zip(dpa, dpa1)))
+dpan=[]
+for i in range(int(getattr(Parameters,'loopcu',None)),int(getattr(Parameters,'loopcu1',None))):
+    dpan.append(i) 
+
+
+
+dpalen=len(dpan)
+ACU=[None]*10
+ACU1=[None]*10
+
+for i in range(10):
+    meshg=[]
+    condcu=[]
+    path1 = os.path.join('{}'+'/'+'dpacu'+ str(int(getattr(Parameters,'dpa',None))))
+    f=open(path1.format(SimDict['CALC_DIR']),"r")
+    lines=f.readlines()
+    temp1 = [(line.strip().split())for line in lines]
+    
+    for j in range(len(dpa1)):
+        pathm = os.path.join('{}'+'/'+'thermcondcu')
+        f5=open(pathm.format(SimDict['MATERIAL_DIR']),"r")
+        lines=f5.readlines()
+        tempm = [(line.strip().split())for line in lines]
+        if (int(dpan[i])==int(dpaf1[j])):
+           print(len(tempm[j]))
+           for k in range(len(tempm[j])-1):
+               condcu.append(float(tempm[j][k+1]))
+                 
+    ACU[i]=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( condcu ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+    ACU1[i] = DEFI_MATERIAU (  THER_NL=_F(LAMBDA=ACU[i],
+                             RHO_CP=SPECUCR))
+    path1 = os.path.join('{}'+'/'+'damagecu'+ str(int(getattr(Parameters,'dpa',None)))+'_dpa'+str(i))
+    f6=open(path1.format(SimDict['CALC_DIR']),"r")
+    lines=f6.readlines()
+    tempg = [(line.strip().split())for line in lines]
+    for kk in range(len(tempg)):
+        meshg.append('M'+str(int(tempg[kk][2])))
+    MAT.append({'MAILLE':meshg, 'MATER': ACU1[i]})
+
+
+f.close()
+f5.close()
+f6.close()       
+
+
+
+ACUR = DEFI_MATERIAU (  THER_NL=_F(LAMBDA=CONDFcur,
+                             RHO_CP=SPECUCR))
+
+
+MAT.append({'GROUP_MA':'cu2', 'MATER': ACUR})
+MAT.append({'GROUP_MA':'cu3', 'MATER': ACUR})
+
+
+
+maclreel =DEFI_LIST_REEL(  DEBUT=0,
+                        INTERVALLE=(
+                        _F( PAS =  .02,    JUSQU_A = 10),
+                       
+)
+)
+
+Conv= AFFE_CHAR_THER( ECHANGE=_F(COEF_H=1e-1,
+                                     GROUP_MA=('conv', ),
+                                     TEMP_EXT=80),
+                          MODELE=macmod1)
+
+
+
+Plasma= AFFE_CHAR_THER(MODELE=macmod1,     
+                       FLUX_REP = (
+                              _F(GROUP_MA=('load', ),       ## Heat flux defined by a formula     
+                                    FLUN = 10,),
+                             ),);
+SOURCE=CREA_CHAMP(TYPE_CHAM='ELGA_SOUR_R', #important
+MODELE=macmod1,
+OPERATION='AFFE',
+AFFE=_F(TOUT='OUI',
+NOM_CMP='SOUR',
+VALE=0,),);
+
+
+
+
+
+path1 = os.path.join('{}'+'/'+'heatingneu'+'.dat')
+
+f=open(path1.format(SimDict['CALC_DIR']),"r")
+lines=f.readlines()
+noden1 = [(line.strip().split())for line in lines]
+e=len(noden1)
+
+
+TT42=[]
+TT22=[]
+TT12=[]
+TT32=[]
+for j in range(0,e):
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+ 
+
+    
+    TT12.append((float(noden1[j][1])/1e9)) 
+    TT12.append((float(noden1[j][1])/1e9)) 
+    TT12.append((float(noden1[j][1])/1e9)) 
+    TT12.append((float(noden1[j][1])/1e9)) 
+    TT12.append((float(noden1[j][1])/1e9)) 
+    TT12.append((float(noden1[j][1])/1e9)) 
+    TT12.append((float(noden1[j][1])/1e9)) 
+    TT12.append((float(noden1[j][1])/1e9))
+    TT22.append((int(1))) 
+    TT22.append((int(2))) 
+    TT22.append((int(3))) 
+    TT22.append((int(4))) 
+    TT22.append((int(5))) 
+    TT22.append((int(6))) 
+    TT22.append((int(7))) 
+    TT22.append((int(8)))
+ 
+     
+  
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1)))
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1)))
+    
+
+
+
+    
+TAB12=CREA_TABLE (LISTE= (_F (PARA='MAILLE',LISTE_K= TT42,TYPE_K='K8',),_F (PARA='POINT',LISTE_I= ((TT22) ),),_F (PARA='SOUS_POINT',LISTE_I= ((TT32) ),),
+		           
+		              _F (PARA='SOUR',LISTE_R= ((TT12) ),),     ),) 
+
+IMPR_TABLE (UNITE=81,TABLE=TAB12,FORMAT='ASTER')
+         
+TT6=LIRE_TABLE (UNITE=81,                  
+                 FORMAT='ASTER', )
+
+
+DE5=CREA_CHAMP(MODELE=macmod1,
+	        MAILLAGE=mono, OPERATION='EXTR',OPTION='SOUR_ELGA',PROL_ZERO='OUI',
+ TABLE=TT6, TYPE_CHAM='ELGA_SOUR_R') 
+
+CH_THER=AFFE_CHAR_THER(MODELE=macmod1,
+SOURCE=_F(SOUR_CALCULEE=DE5,), 
+);
+
+
+
+mac = AFFE_MATERIAU(MAILLAGE = mono ,
+                       
+                       AFFE=MAT)
+                                 
+
+
+TEMPI=80
+
+    
+rth=THER_NON_LINE(MODELE=macmod1,
+                       CHAM_MATER=mac,
+                      EXCIT=(
+                    _F(CHARGE=CH_THER), 
+                     _F(CHARGE=Conv),_F(CHARGE=Plasma),   
+                       ),INCREMENT=_F ( LIST_INST=maclreel , ) 
+                ,ETAT_INIT=_F(VALE=80),SOLVEUR=_F(RENUM='PORD',METHODE='MUMPS'), 
+                       CONVERGENCE=_F(
+                                     
+                                      ITER_GLOB_MAXI=100,),
+                      );
+     
+      
+S22=CREA_CHAMP(TYPE_CHAM='NOEU_TEMP_R',
+                OPERATION='EXTR',
+              
+               RESULTAT=rth,
+                NOM_CHAM=('TEMP',),
+                                 
+                      NUME_ORDRE=500,
+)
+
+   
+CH1N=CREA_CHAMP (OPERATION='ASSE', TYPE_CHAM='NOEU_NEUT_R', MAILLAGE=mono,           
+                   ASSE=_F (TOUT='OUI', CHAM_GD = S22,          
+                    NOM_CMP = ('TEMP',),  NOM_CMP_RESU = ('X1',)),  )
+
+CHXG= CREA_CHAMP (OPERATION='DISC', TYPE_CHAM='ELNO_NEUT_R',PROL_ZERO='OUI',MODELE=macmod1, CHAM_GD= CH1N)
+
+CHXY= CREA_CHAMP (OPERATION='DISC', TYPE_CHAM='ELGA_NEUT_R',PROL_ZERO='OUI',MODELE=macmod1, CHAM_GD= CHXG)
+
+
+TEM1=CHXY.EXTR_COMP('X1',['cu'],1).valeurs
+
+TEM2=CHXY.EXTR_COMP('X1',['cu'],1).maille
+TEM3=CHXY.EXTR_COMP('X1',['cu'],1).point
+N.savetxt('{}/tem1.txt'.format(SimDict['CALC_DIR']), TEM1, delimiter = '\t')  
+N.savetxt('{}/tem2.txt'.format(SimDict['CALC_DIR']), TEM2, fmt="%d")  
+N.savetxt('{}/tem3.txt'.format(SimDict['CALC_DIR']), TEM3, fmt="%d")  
+TEM1cu=CHXY.EXTR_COMP('X1',['cu1'],1).valeurs
+TEM2cu=CHXY.EXTR_COMP('X1',['cu1'],1).maille
+N.savetxt('{}/tem1cu.txt'.format(SimDict['CALC_DIR']), TEM1cu, delimiter = '\t')  
+N.savetxt('{}/tem2cu.txt'.format(SimDict['CALC_DIR']), TEM2cu, fmt="%d")  
+
+
+
+TEM1cur=CHXY.EXTR_COMP('X1',['cu4'],1).valeurs
+
+TEM2cur=CHXY.EXTR_COMP('X1',['cu4'],1).maille
+N.savetxt('{}/tem1cur.txt'.format(SimDict['CALC_DIR']), TEM1cur, delimiter = '\t')  
+N.savetxt('{}/tem2cur.txt'.format(SimDict['CALC_DIR']), TEM2cur, fmt="%d")  
+
+resultsth='temp'+'.rmed'
+
+
+
+path11 ='./REPE_OUT/'
+pathy1=os.path.join(path11,resultsth) 
+    
+
+
+DEFI_FICHIER(FICHIER=pathy1, UNITE=72)
+IMPR_RESU (
+FORMAT='MED' ,
+RESU = (
+#the result for 3D is from the-projected results
+_F (
+RESULTAT=rth ,
+NOM_CHAM = ( 'TEMP') ,
+),
+
+),
+UNITE=72
+);
+dpa=[]
+path1 = os.path.join('{}'+'/'+'dpatot')
+f=open(path1.format(SimDict['CALC_DIR']),"r")
+lines=f.readlines()
+for line in lines:
+    dpa.append(float(line))
+lend=len(dpa)
+f.close()
+
+dpa1=[]
+for i in range(lend):
+    dpa1.append(i)
+dpaf, dpaf1 = zip(*sorted(zip(dpa, dpa1)))
+dpan=[]
+for i in range(int(getattr(Parameters,'loop',None)),int(getattr(Parameters,'loop1',None))):
+    dpan.append(i) 
+
+dpalen=len(dpan)
+pathte = os.path.join('{}'+'/'+'tm1.txt'+ str(int(getattr(Parameters,'dpa',None))))
+fm=open(pathte.format(SimDict['CALC_DIR']),"w")
+fm.close()
+for i in range(15):
+    meshg=[]
+    condte=[]
+    cond1=[]
+    path1 = os.path.join('{}'+'/'+'dpatu'+ str(int(getattr(Parameters,'dpa',None))))
+    f=open(path1.format(SimDict['CALC_DIR']),"r")
+    lines=f.readlines()
+    temp1 = [(line.strip().split())for line in lines]
+    f.close()
+    for j in range(len(dpa1)):
+        pathm = os.path.join('{}'+'/'+'thermcondtu')
+        f=open(pathm.format(SimDict['MATERIAL_DIR']),"r")
+        lines=f.readlines()
+        tempm = [(line.strip().split())for line in lines]
+        f.close()
+        if (int(dpan[i])==int(dpaf1[j])):
+           
+           for k in range(int((len(tempm[j])-1)/2)):
+               condte.append(float(tempm[j][2*k+1]))
+               cond1.append(float(tempm[j][2*k+2]))
+              
+
+    pathtem2 = os.path.join('{}'+'/'+'tem2.txt')
+    pathtem1 = os.path.join('{}'+'/'+'tem1.txt')
+    path1 = os.path.join('{}'+'/'+'damagetu'+ str(int(getattr(Parameters,'dpa',None)))+'_dpa'+str(i))
+    f=open(path1.format(SimDict['CALC_DIR']),"r")
+    lines=f.readlines()
+    tempg = [(line.strip().split())for line in lines]
+    f.close()
+    e=open(pathtem1.format(SimDict['CALC_DIR']),"r")
+    lines=e.readlines()
+    tempe = [(line.strip().split())for line in lines]
+    e.close()
+    e1=open(pathtem2.format(SimDict['CALC_DIR']),"r")
+    lines=e1.readlines()
+    tempe1 = [(line.strip().split())for line in lines]
+    e1.close()
+    fm2=open(pathte.format(SimDict['CALC_DIR']),"a")
+    io=0
+    for kk1 in range(len(tempg)):
+        for kk in range(int(len(tempe1)/8)):
+            if (int(tempg[kk1][2])==int(tempe1[8*kk][0])):
+              
+               ty=(float(tempe[8*kk][0])+float(tempe[8*kk+1][0])+float(tempe[8*kk+2][0])+float(tempe[8*kk+3][0])+float(tempe[8*kk+4][0])+float(tempe[8*kk+5][0])+float(tempe[8*kk+6][0])+float(tempe[8*kk+7][0]))/8
+               
+             
+               
+   
+
+               pn=N.interp(ty, condte,cond1)
+
+               
+               fm2.write(str(int(tempg[kk1][2])) +" "+str(float(pn)) +" "+"\n")
+               
+
+
+dpa=[]
+path1 = os.path.join('{}'+'/'+'dpatotcu')
+f=open(path1.format(SimDict['CALC_DIR']),"r")
+lines=f.readlines()
+for line in lines:
+    dpa.append(float(line))
+lend=len(dpa)
+
+
+dpa1=[]
+for i in range(lend):
+    dpa1.append(i)
+dpaf, dpaf1 = zip(*sorted(zip(dpa, dpa1)))
+dpan=[]
+for i in range(int(getattr(Parameters,'loopcu',None)),int(getattr(Parameters,'loopcu1',None))):
+    dpan.append(i) 
+
+
+for i in range(10):
+    meshg=[]
+    condte=[]
+    cond1=[]
+    path1 = os.path.join('{}'+'/'+'dpacu'+ str(int(getattr(Parameters,'dpa',None))))
+    f=open(path1.format(SimDict['CALC_DIR']),"r")
+    lines=f.readlines()
+    temp1 = [(line.strip().split())for line in lines]
+    f.close()
+    for j in range(len(dpa1)):
+        pathm = os.path.join('{}'+'/'+'thermcondcu')
+        f=open(pathm.format(SimDict['MATERIAL_DIR']),"r")
+        lines=f.readlines()
+        tempm = [(line.strip().split())for line in lines]
+        f.close()
+        if (int(dpan[i])==int(dpaf1[j])):
+           
+           for k in range(int((len(tempm[j])-1)/2)):
+               condte.append(float(tempm[j][2*k+1]))
+               cond1.append(float(tempm[j][2*k+2]))
+              
+
+    pathtem2 = os.path.join('{}'+'/'+'tem2cu.txt')
+    pathtem1 = os.path.join('{}'+'/'+'tem1cu.txt')
+    path1 = os.path.join('{}'+'/'+'damagecu'+ str(int(getattr(Parameters,'dpa',None)))+'_dpa'+str(i))
+    f=open(path1.format(SimDict['CALC_DIR']),"r")
+    lines=f.readlines()
+    tempg = [(line.strip().split())for line in lines]
+    f.close()
+    e=open(pathtem1.format(SimDict['CALC_DIR']),"r")
+    lines=e.readlines()
+    tempe = [(line.strip().split())for line in lines]
+    e.close()
+    e1=open(pathtem2.format(SimDict['CALC_DIR']),"r")
+    lines=e1.readlines()
+    tempe1 = [(line.strip().split())for line in lines]
+    e1.close()
+    fm2=open(pathte.format(SimDict['CALC_DIR']),"a")
+    for kk1 in range(len(tempg)):
+        for kk in range(int(len(tempe1)/8)):
+            if (int(tempg[kk1][2])==int(tempe1[8*kk][0])):
+              
+               ty=(float(tempe[8*kk][0])+float(tempe[8*kk+1][0])+float(tempe[8*kk+2][0])+float(tempe[8*kk+3][0])+float(tempe[8*kk+4][0])+float(tempe[8*kk+5][0])+float(tempe[8*kk+6][0])+float(tempe[8*kk+7][0]))/8
+               
+             
+               
+   
+
+               pn=N.interp(ty, condte,cond1)
+
+               
+               fm2.write(str(int(tempg[kk1][2])) +" "+str(float(pn)) +" "+"\n")
+    
+
+ 
+
+pathm = os.path.join('{}'+'/'+'thermcondcur')
+f=open(pathm.format(SimDict['MATERIAL_DIR']),"r")
+lines=f.readlines()
+tempm = [(line.strip().split())for line in lines]
+f.close()
+meshg=[]
+condte=[]
+cond1=[]       
+           
+for k in range(int((len(tempm)))):
+    condte.append(float(tempm[k][0]))
+    cond1.append(float(tempm[k][1]))
+              
+
+    pathtem2 = os.path.join('{}'+'/'+'tem2cur.txt')
+    pathtem1 = os.path.join('{}'+'/'+'tem1cur.txt')
+    
+    e=open(pathtem1.format(SimDict['CALC_DIR']),"r")
+    lines=e.readlines()
+    tempe = [(line.strip().split())for line in lines]
+    e.close()
+    e1=open(pathtem2.format(SimDict['CALC_DIR']),"r")
+    lines=e1.readlines()
+    tempe1 = [(line.strip().split())for line in lines]
+    e1.close()
+    fm2=open(pathte.format(SimDict['CALC_DIR']),"a")
+   
+for kk in range(int(len(tempe1)/8)):
+            
+    ty=(float(tempe[8*kk][0])+float(tempe[8*kk+1][0])+float(tempe[8*kk+2][0])+float(tempe[8*kk+3][0])+float(tempe[8*kk+4][0])+float(tempe[8*kk+5][0])+float(tempe[8*kk+6][0])+float(tempe[8*kk+7][0]))/8
+               
+             
+               
+   
+
+    pn=N.interp(ty, condte,cond1)
+
+               
+    fm2.write(str(int(tempe1[8*kk][0])) +" "+str(float(pn)) +" "+"\n")
+    
+fm2.close()
+
+epma=[]
+f1=open(pathte.format(SimDict['CALC_DIR']),"r")
+lines=f1.readlines()
+tempe = [(line.strip().split())for line in lines]
+for i in range(len(tempe)):   
+    epma.append('M'+ str(int(tempe[i][0])))
+    epma.append('M'+ str(int(tempe[i][0])))
+    epma.append('M'+ str(int(tempe[i][0])))
+    epma.append('M'+ str(int(tempe[i][0])))
+    epma.append('M'+ str(int(tempe[i][0])))
+    epma.append('M'+ str(int(tempe[i][0])))
+    epma.append('M'+ str(int(tempe[i][0])))
+    epma.append('M'+ str(int(tempe[i][0])))
+epg=[]
+epp=[]
+eps=[]
+for i in range(len(tempe)):   
+    epg.append(int(1))
+    epg.append(int(2))
+    epg.append(int(3))
+    epg.append(int(4))
+    epg.append(int(5))
+    epg.append(int(6))
+    epg.append(int(7))
+    epg.append(int(8))
+
+for i in range(len(tempe)):   
+    epp.append(int(1))
+    epp.append(int(1))
+    epp.append(int(1))
+    epp.append(int(1))
+    epp.append(int(1))
+    epp.append(int(1))
+    epp.append(int(1))
+    epp.append(int(1))
+epv=[]
+for i in range(len(tempe)):   
+    epv.append(int(0))
+    epv.append(int(0))
+    epv.append(int(0))
+    epv.append(int(0))
+    epv.append(int(0))
+    epv.append(int(0))
+    epv.append(int(0))
+    epv.append(int(0))
+
+for i in range(len(tempe)):   
+    eps.append(float(tempe[i][1]))
+    eps.append(float(tempe[i][1]))
+    eps.append(float(tempe[i][1]))
+    eps.append(float(tempe[i][1]))
+    eps.append(float(tempe[i][1]))
+    eps.append(float(tempe[i][1]))
+    eps.append(float(tempe[i][1]))
+    eps.append(float(tempe[i][1]))
+
+
+TAB1234=CREA_TABLE (LISTE= (_F (PARA='MAILLE',LISTE_K= epma,TYPE_K='K8',),_F (PARA='POINT',LISTE_I= ((epg) ),),_F (PARA='SOUS_POINT',LISTE_I= ((epp) ),),
+		           
+		              _F (PARA='FLUX',LISTE_R= ((eps) ),), _F (PARA='FLUY',LISTE_R= ((epv) ),), _F (PARA='FLUZ',LISTE_R= ((epv) ),),     ),) 
+
+IMPR_TABLE (UNITE=86,TABLE=TAB1234,FORMAT='ASTER')
+         
+TT654=LIRE_TABLE (UNITE=86,                  
+                 FORMAT='ASTER', )
+
+
+DE564=CREA_CHAMP(INFO=2,MODELE=macmod1,
+	        MAILLAGE=mono, OPERATION='EXTR',OPTION='FLUX_ELGA',
+ TABLE=TT654, TYPE_CHAM='ELGA_FLUX_R') 
+CHXG4= CREA_CHAMP (OPERATION='DISC', TYPE_CHAM='NOEU_FLUX_R',MODELE=macmod1, CHAM_GD= DE564)
+
+rth4 = CREA_RESU(
+		    OPERATION = 'AFFE',
+		    TYPE_RESU = 'EVOL_THER',
+		    NOM_CHAM = 'FLUX_NOEU',
+		    AFFE = _F(
+			CHAM_GD =CHXG4,
+				INST = .1
+		    )
+		)                        
+     
+
+  
+ 
+
+resultsth='thermacond'+'.rmed'
+
+
+
+path11 ='./REPE_OUT/'
+pathy1=os.path.join(path11,resultsth) 
+    
+
+
+DEFI_FICHIER(FICHIER=pathy1, UNITE=73)
+
+
+
+
+
+
+IMPR_RESU (
+FORMAT='MED' ,
+RESU = (
+#the result for 3D is from the-projected results
+_F (
+RESULTAT=rth4 ,
+NOM_CHAM = ( 'FLUX_NOEU') ,
+),
+
+),
+UNITE=73
+);
+FIN()
+
+
+

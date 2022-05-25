@@ -13,7 +13,7 @@ from importlib import import_module, reload
 import VLconfig
 from . import Analytics
 from .VLFunctions import ErrorMessage, WarningMessage
-from .VLTypes import Mesh as MeshFn, Sim as SimFn, DA as DAFn
+from .VLTypes import Mesh as MeshFn, Sim as SimFn, DA as DAFn, DD as DDFn, DPA as DPAFn, Paramak as ParamakFn, openmc as openmcFn
 
 class VLSetup():
 	def __init__(self, Simulation, Project):
@@ -138,7 +138,7 @@ class VLSetup():
 			self._SetMaterialDir(kwargs['MaterialDir'])
 
 	def Parameters(self, Parameters_Master, Parameters_Var=None,
-					RunMesh=True, RunSim=True, RunDA=True):
+					RunMesh=True, RunSim=True, RunDA=True, RunDD=True,RunDPA=True,RunParamak=True,Runopenmc=True):
 
 		# Update args with parsed args
 		Parameters_Master = self._ParsedArgs.get('Parameters_Master',Parameters_Master)
@@ -146,15 +146,20 @@ class VLSetup():
 		RunMesh = self._ParsedArgs.get('RunMesh',RunMesh)
 		RunSim = self._ParsedArgs.get('RunSim',RunSim)
 		RunDA = self._ParsedArgs.get('RunDA',RunDA)
-
-		# Create variables based on the namespaces (NS) in the Parameters file(s) provided
-		VLNamespaces = ['Mesh','Sim','DA']
+		RunDD = self._ParsedArgs.get('RunDD',RunDD)
+		RunDPA = self._ParsedArgs.get('RunDPA',RunDPA)
+		RunParamak = self._ParsedArgs.get('RunParamak',RunParamak)
+		Runopenmc = self._ParsedArgs.get('Runopenmc',Runopenmc)
+		VLNamespaces = ['Mesh','Sim','DA','DD','DPA', 'Paramak','openmc']
 		self.GetParams(Parameters_Master, Parameters_Var, VLNamespaces)
 
 		MeshFn.Setup(self,RunMesh)
 		SimFn.Setup(self,RunSim)
 		DAFn.Setup(self,RunDA)
-
+		DDFn.Setup(self,RunDD)
+		DPAFn.Setup(self,RunDPA)
+		ParamakFn.Setup(self,RunParamak)
+		openmcFn.Setup(self,Runopenmc)
 	def Mesh(self,**kwargs):
 		kwargs = self._UpdateArgs(kwargs)
 		return MeshFn.Run(self,**kwargs)
@@ -178,6 +183,39 @@ class VLSetup():
 	def devDA(self,**kwargs):
 		kwargs = self._UpdateArgs(kwargs)
 		return DAFn.Run(self,**kwargs)
+
+
+	def DD(self,**kwargs):
+		kwargs = self._UpdateArgs(kwargs)
+		return DDFn.Run(self,**kwargs)
+
+	def devDD(self,**kwargs):
+		kwargs = self._UpdateArgs(kwargs)
+		return DDFn.Run(self,**kwargs)
+
+	def DPA(self,**kwargs):
+		kwargs = self._UpdateArgs(kwargs)
+		return DPAFn.Run(self,**kwargs)
+
+	def devDPA(self,**kwargs):
+		kwargs = self._UpdateArgs(kwargs)
+		return DPAFn.Run(self,**kwargs)
+
+	def Paramak(self,**kwargs):
+		kwargs = self._UpdateArgs(kwargs)
+		return ParamakFn.Run(self,**kwargs)
+
+	def openmc(self,**kwargs):
+		kwargs = self._UpdateArgs(kwargs)
+		return openmcFn.Run(self,**kwargs)
+
+	def devParamak(self,**kwargs):
+		kwargs = self._UpdateArgs(kwargs)
+		return ParamakFn.Run(self,**kwargs)
+
+	def devopenmc(self,**kwargs):
+		kwargs = self._UpdateArgs(kwargs)
+		return openmcFn.Run(self,**kwargs)
 
 	def Logger(self,Text='',**kwargs):
 		Prnt = kwargs.get('Print',False)
@@ -209,24 +247,28 @@ class VLSetup():
 	def Cleanup(self,KeepDirs=[]):
 		# Report overview of VirtualLab usage
 		if hasattr(self,'_Analytics') and VLconfig.VL_ANALYTICS=="True":
+
 			MeshNb = self._Analytics.get('Mesh',0)
 			SimNb = self._Analytics.get('Sim',0)
 			DANb = self._Analytics.get('DANb',0)
+			DDNb = self._Analytics.get('DDNb',0)
+			DPANb=self._Analytics.get('DPANb',0)
+			ParamakNb=self._Analytics.get('ParamakNb',0)
+			openmcNb=self._Analytics.get('openmcNb',0)
 			Category = "{}_Overview".format(self.Simulation)
-			Action = "{}_{}_{}".format(MeshNb,SimNb,DANb)
+			Action = "{}_{}_{}".format(MeshNb,SimNb,DANb,DDNb,DPANb,ParamakNb,openmcNb)
 			Analytics.Run(Category,Action,self._ID)
-
 		if os.path.isdir(self.TEMP_DIR):
-			if KeepDirs:
-				kept = []
-				for ct in os.listdir(self.TEMP_DIR):
-					SubDir = '{}/{}'.format(self.TEMP_DIR,ct)
-					if os.path.isdir(SubDir):
-						if ct in KeepDirs: kept.append(SubDir)
-						else : shutil.rmtree(SubDir)
-				self.Logger("The following tmp directories have not been deleted:\n{}".format(kept),Print=True)
-			else:
-				shutil.rmtree(self.TEMP_DIR)
+                        if KeepDirs:
+                                kept = []
+                                for ct in os.listdir(self.TEMP_DIR):
+                                        SubDir = '{}/{}'.format(self.TEMP_DIR,ct)
+                                        if os.path.isdir(SubDir):
+                                                if ct in KeepDirs: kept.append(SubDir)
+                                                else : shutil.rmtree(SubDir)
+                                self.Logger("The following tmp directories have not been deleted:\n{}".format(kept),Print=True)
+                        else:
+                                shutil.rmtree(self.TEMP_DIR)
 
 		# self.Logger('### VirtualLab Finished###\n',Print=True)
 

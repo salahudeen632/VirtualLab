@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/lustrehome/home/s.s.mohamedkunju/VirtualLab/Scripts/Common/VLParallel.py", line 39, in PoolWrap
+    err = fn(VL,Dict,*args)
+  File "/lustrehome/home/s.s.mohamedkunju/VirtualLab/Scripts/Common/VLTypes/DD.py", line 68, in PoolRun
+    err = DDSgl(VL,DDDict)
+  File "/home/s.s.mohamedkunju/VirtualLab/Scripts/DisD/DD/DDD.py", line 196, in microstructure
+    shutil.copyfile(original, target)
+  File "/home/s.s.mohamedkunju/.conda/envs/VirtualLab/lib/python3.6/shutil.py", line 120, in copyfile
+    with open(src, 'rb') as fsrc:
+FileNotFoundError: [Errno 2] No such file or directory: '/home/salahudeen/VirtualLab/microstructureGenerator'

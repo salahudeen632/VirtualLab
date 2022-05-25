@@ -1,0 +1,460 @@
+DEBUT(PAR_LOT = 'NON',LANG='EN')
+import sys
+import os
+import aster
+import aster_core
+from Utilitai import partition
+import string
+import numpy as N
+import AsterFunc
+
+SimDict = AsterFunc.GetSimDict()
+Parameters = SimDict['Parameters']
+
+
+Mesh_1r = LIRE_MAILLAGE(FORMAT='MED',
+                      UNITE=20)
+
+
+
+Mesh_1r=DEFI_GROUP (
+reuse =Mesh_1r ,
+MAILLAGE=Mesh_1r ,
+CREA_GROUP_NO = ( 
+_F ( GROUP_MA='fix1s' , ) ,
+ _F(GROUP_MA = 'vol',),
+),
+)
+
+
+
+SYZ1=[]
+f=open('/home/salahudeen/VirtualLab/homogenization/dudy1tu2.txt',"r")
+for line in f:
+    SYZ1.append(float(line.strip('\n')))
+
+gaussdwdy=N.array(SYZ1)
+
+
+npt1=len(gaussdwdy)
+epma4=[]
+f=open('/home/salahudeen/VirtualLab/homogenization/epmatu2.txt',"r")
+for line in f:
+    epma4.append(float(line))
+
+
+tann3=N.zeros((npt1,37))
+
+
+
+
+mesh = partition . MAIL_PY ( )
+mesh.FromAster ( 'Mesh_1r' )
+
+
+mod1=AFFE_MODELE (
+MAILLAGE=Mesh_1r ,
+AFFE=_F ( TOUT='OUI' , PHENOMENE='MECANIQUE' , MODELISATION='3D' , ) ,
+)
+
+s235elpl=DEFI_FONCTION (
+NOM_PARA='EPSI' , NOM_RESU='SIGMA' ,
+VALE = (
+
+0.00114 , 240.0 ,
+0.0012 , 241.0 ,
+0.0020 , 241.6 ,
+0.0050 , 244.0 ,
+0.0100 , 248.0 ,
+0.0150 , 252.0 ,
+0.0500 , 280.0 ,
+0.1000 , 320.0 ,
+0.1500 , 360.0 ,
+0.2000 , 380.0 ,
+0.4000 , 420.0 ,
+
+),
+INTERPOL='LIN' ,
+PROL_DROITE='LINEAIRE' ,
+PROL_GAUCHE='CONSTANT' ,
+)
+s235elp1=DEFI_FONCTION (
+NOM_PARA='EPSI' , NOM_RESU='SIGMA' ,
+VALE = (
+
+0.00061831 , 290.0 ,
+0.00061832 , 290.0001 ,
+0.00061833 , 290.0002 ,
+0.00061834 , 290.0003 ,
+0.00061835 , 290.0004,
+0.00061836 , 290.0005 ,
+0.00061837 , 290.0006 ,
+0.00061838 , 290.0007 ,
+0.00061839, 290.0008 ,
+0.0006184 , 290.0009 ,
+0.000618405 , 290.001 ,
+
+),
+INTERPOL='LIN' ,
+PROL_DROITE='LINEAIRE' ,
+PROL_GAUCHE='CONSTANT' ,
+)
+
+steel1= DEFI_MATERIAU(
+            ELAS=_F ( E=400000 ,NU = 0.3 ,  ) ,
+           TRACTION=_F ( SIGM=s235elp1 , ) ,
+           )
+rhe= DEFI_MATERIAU(
+            ELAS=_F ( E=461000 ,NU = 0.3 ,  ) ,
+           TRACTION=_F ( SIGM=s235elpl , ) ,
+           )
+
+steel2=DEFI_MATERIAU(
+                 ELAS_HYPER=_F(
+                         C10=.80517,
+                         C01=0,
+                         C20=0,
+                         RHO=0,
+                        NU=.4983,
+                     
+                         ),
+                 );
+
+
+mate=AFFE_MATERIAU (
+MAILLAGE=Mesh_1r,
+AFFE=(_F ( GROUP_MA='vol' , MATER=steel1 , )  ,
+
+),)
+
+
+epma=getattr(Parameters,'epma',None) 
+epgpoint=getattr(Parameters,'epgpoint',None)
+eppoint=getattr(Parameters,'eppoint',None)  
+l = getattr(Parameters,'l',None) 
+m = getattr(Parameters,'m',None) 
+n = getattr(Parameters,'n',None)  
+
+
+m1 = getattr(Parameters,'m1',None) 
+n1 = getattr(Parameters,'n1',None)  
+
+ 
+n2 = getattr(Parameters,'n2',None)  
+
+ 
+fm = FORMULE(NOM_PARA=('X','Y','Z'), VALE='l*X + (n1)*Y + (n)*Z',l=l,n1=n1,n=n )
+fm1 = FORMULE(NOM_PARA=('X','Y','Z'), VALE='(n1)*X + m1*Y + (m)*Z',m=m,n1=n1,m1=m1)
+fm2 = FORMULE(NOM_PARA=('X','Y','Z'), VALE='(n)*X + (m)*Y + n2*Z', n=n,n2=n2,m=m)
+
+FOFO = DEFI_FONCTION(NOM_PARA='INST', VALE=(0.0, 0.0, .0001, .1,.0002,.2,.0003,.3,.0004,.4,.0005,.5,.0006,.6,.0007,.7,.0008,.8,.0009,.9,.001,1), 
+              INTERPOL='LIN' ,
+                 PROL_DROITE='LINEAIRE' ,
+               PROL_GAUCHE='CONSTANT' ,);
+
+
+
+bc01=AFFE_CHAR_CINE_F(MODELE=mod1,
+                     MECA_IMPO=_F(GROUP_NO='fix1s',
+                                  DX=fm,DY=fm1,DZ=fm2,),);
+
+
+
+
+
+ll=DEFI_LIST_REEL (
+    DEBUT = 0.0 ,
+    INTERVALLE = (
+    _F ( JUSQU_A = .001 , PAS = .0001 , ) ,
+
+     ),
+     );
+
+
+
+lt= DEFI_LIST_INST (
+
+    DEFI_LIST=_F ( LIST_INST=ll , PAS_MINI=1e-12) ,
+    ECHEC=_F ( SUBD_NIVEAU = 3 ) ,
+    METHODE='AUTO'
+    )
+
+
+rl=STAT_NON_LINE (
+    MODELE=mod1 , 
+    CHAM_MATER=mate ,
+
+    EXCIT = (
+    _F ( CHARGE=bc01  , FONC_MULT=FOFO) ,
+  
+    ),
+ 		     COMPORTEMENT=_F (
+		       RELATION='ELAS' , 
+		      DEFORMATION='PETIT' , 
+			),
+		  
+   
+    INCREMENT=_F ( LIST_INST=ll , ) ,
+    
+    NEWTON=_F (
+    PREDICTION='TANGENTE' ,
+    MATRICE='TANGENTE' ,
+    REAC_ITER=1 , MATR_RIGI_SYME='OUI', 
+    ), SOLVEUR=_F(RENUM='PORD',METHODE='MUMPS'),  CONVERGENCE = _F(ITER_GLOB_MAXI = 0,
+                                    ARRET = 'NON'),
+
+    );
+
+ 
+DI=POST_RELEVE_T(ACTION=_F(OPERATION='EXTRACTION',
+                            INTITULE='displ',
+                            RESULTAT=rl,
+                            NOM_CHAM='DEPL',
+                            PRECISION=1e-06,
+                            INST=.001,
+                            GROUP_NO=('vol',),
+                            TOUT_CMP='OUI'),);
+
+    
+IMPR_TABLE(
+           FORMAT='TABLEAU',
+           TABLE=DI,
+           UNITE=8
+          ) 
+
+
+    
+    
+mat2=DI.EXTR_TABLE();
+coorx = mat2.values()['COOR_X']
+coory = mat2.values()['COOR_Y']
+coorz = mat2.values()['COOR_Z']
+dispx = mat2.values()['DX']
+dispy = mat2.values()['DY']
+dispz= mat2.values()['DZ']
+
+rl = CALC_CHAMP(
+    reuse =rl,
+
+    RESULTAT=rl,
+    FORCE=('REAC_NODA'),
+     ) 
+    
+FE = POST_RELEVE_T(
+       ACTION=(_F(
+      GROUP_NO=('fix1s'),
+      INTITULE='1',
+      NOM_CHAM='REAC_NODA',
+      OPERATION=('EXTRACTION', ),
+      RESULTAT=rl,
+      INST=.001,
+      TOUT_CMP='OUI'
+     ),),
+      ) 
+
+
+
+   
+ 
+ND = NUME_DDL(MODELE=mod1,) 
+                 
+                      
+U1 = CREA_CHAMP(TYPE_CHAM='NOEU_DEPL_R', OPERATION='EXTR',
+                RESULTAT=rl, NOM_CHAM='DEPL', INST=0.0009,  )
+noeud=U1.EXTR_COMP('DX',[],1).noeud
+N.savetxt('/home/salahudeen/VirtualLab/homogenization/node34.txt', noeud,fmt="%d")
+U2 = CREA_CHAMP(TYPE_CHAM='NOEU_DEPL_R', OPERATION='EXTR',
+                RESULTAT=rl, NOM_CHAM='DEPL', INST=.001,  )
+DU = CREA_CHAMP(TYPE_CHAM='NOEU_DEPL_R', OPERATION='ASSE',
+                NUME_DDL=ND, MAILLAGE=Mesh_1r,
+                ASSE=(
+                    _F(TOUT='OUI', CHAM_GD=U2, CUMUL='OUI', COEF_R=1.0, ),
+                    _F(TOUT='OUI', CHAM_GD=U1, CUMUL='OUI', COEF_R=-1.0, ),
+                    ),
+                )
+SI = CREA_CHAMP(TYPE_CHAM='ELGA_SIEF_R', OPERATION='EXTR',
+                   RESULTAT=rl, NOM_CHAM='SIEF_ELGA', INST=.001,  )
+VAP1 = CREA_CHAMP(TYPE_CHAM='ELGA_VARI_R', OPERATION='EXTR',
+                    RESULTAT=rl, NOM_CHAM='VARI_ELGA', INST=.001,  )
+epma1=SI.EXTR_COMP('SIXX',[],1).maille 
+  
+CONT = CALCUL(OPTION=('MATR_TANG_ELEM'),
+              MODELE=mod1,
+              CHAM_MATER=mate,
+              
+              EXCIT=(_F(CHARGE=bc01,  
+                               ), 
+                           
+                             ),
+		     COMPORTEMENT=_F (
+		       RELATION='ELAS' , 
+		      DEFORMATION='PETIT' , 
+			),
+		  
+               INCREMENT=_F(LIST_INST=ll,NUME_ORDRE=10),
+               DEPL = U1,
+               INCR_DEPL = DU,
+               SIGM = SI,
+               VARI = VAP1,
+               
+              )
+MATR = EXTR_TABLE(TYPE_RESU='MATR_ELEM_DEPL_R',
+                  TABLE=CONT, NOM_PARA='NOM_SD',
+                  FILTRE=_F(NOM_PARA='NOM_OBJET', VALE_K='MATR_TANG_ELEM'),
+                  )         
+MASR = ASSE_MATRICE(MATR_ELEM=MATR, NUME_DDL=ND, );
+
+K=MASR.EXTR_MATR()   
+                 
+
+boundarylist1=[];
+interiorlist1=[];
+NodeGroup = mesh.gno
+boundarylist = list(NodeGroup['fix1s'])
+
+fulllist=list(NodeGroup['vol'])
+
+
+
+boundarylist1.append(boundarylist)
+
+boundarylist2 = [int(i * 3) for i in boundarylist ]
+boundarylist21 = [int((i * 3)+1) for i in boundarylist ]
+boundarylist22 = [int((i * 3)+2) for i in boundarylist ]
+totbou1=boundarylist2+boundarylist21+boundarylist22
+totbou=sorted(totbou1)
+
+
+
+interiorlist=list(set(fulllist)-set(boundarylist))
+
+interiorlist2 = [int(i * 3) for i in interiorlist ]
+interiorlist21 = [int((i * 3)+1) for i in interiorlist ] 
+interiorlist22 = [int((i * 3)+2) for i in interiorlist ]  
+totint1=interiorlist2+interiorlist21+interiorlist22
+totint=sorted(totint1)
+    
+boundary = N.array(boundarylist1)
+interior = N.array(interiorlist1)
+
+boundary = N.array(boundarylist1)
+interiorlist1.append(interiorlist)
+    
+boundary = N.array(boundarylist1)
+interior = N.array(interiorlist1)
+lenboun=len(boundary[0])
+leninte=len(interior[0])
+totint2=[int(i) for i in range(3*leninte)]
+totbou2=[int(i) for i in range(3*lenboun)]
+total=lenboun+leninte
+t=3*leninte
+tb=3*lenboun
+tot=t+tb
+print(total)
+
+D=N.zeros((tb,6))
+
+F=N.zeros((tb,1))  
+
+Kii=N.zeros((t,t),dtype=N.float32)
+Kbb=N.zeros((tb,tb),dtype=N.float32)
+Kbi=N.zeros((tb,t),dtype=N.float32)
+Kib=N.zeros((t,tb),dtype=N.float32)  
+
+Kbi[N.ix_(totbou2,totint2)]=K[N.ix_(totbou,totint)]
+Kib[N.ix_(totint2,totbou2)]=K[N.ix_(totint,totbou)]
+Kii[N.ix_(totint2,totint2)]=K[N.ix_(totint,totint)]
+Kbb[N.ix_(totbou2,totbou2)]=K[N.ix_(totbou,totbou)]
+   
+
+Ainv= N.linalg.inv(Kii)      
+
+
+
+Ktotal=N.matmul(Kbi, Ainv)
+Kinv=N.matmul(Ktotal, Kib)
+
+KCOND=Kbb-Kinv
+defcoorx = coorx
+defcoory = coory
+defcoorz = coorz
+
+volume=8e-6
+volume1=1/volume 
+for rr4 in range(lenboun):
+        
+
+    ii4=(int(boundary[0,rr4]))
+    D[3*rr4,0]=defcoorx[ii4] 
+    D[3*rr4+1,1]=defcoory[ii4] 
+    D[3*rr4+2,2]=defcoorz[ii4] 
+    D[3*rr4,3]=0.5*defcoory[ii4]
+    D[3*rr4+1,3]=0.5*defcoorx[ii4]
+    D[3*rr4,4]=0.5*defcoorz[ii4]
+    D[3*rr4+2,4]=0.5*defcoorx[ii4]
+    D[3*rr4+1,5]=0.5*defcoorz[ii4]
+    D[3*rr4+2,5]=0.5*defcoory[ii4]
+
+
+D1=D.transpose()
+tann=N.matmul(KCOND, D)
+tann1=N.matmul(D1, tann)
+tann2=volume1*tann1
+
+tann31=tann2[0,0]
+tann32=tann2[0,1]
+tann33=tann2[0,2]
+tann34=tann2[0,3]
+tann35=tann2[0,4]
+tann36=tann2[0,5]
+tann37=tann2[1,0]
+tann38=tann2[1,1]
+tann39=tann2[1,2]
+tann40=tann2[1,3]
+tann41=tann2[1,4]
+tann42=tann2[1,5]
+tann43=tann2[2,0]
+tann44=tann2[2,1]
+tann45=tann2[2,2]
+tann46=tann2[2,3]
+tann47=tann2[2,4]
+tann48=tann2[2,5]
+tann49=tann2[3,0]
+tann50=tann2[3,1]
+tann51=tann2[3,2]
+tann52=tann2[3,3]
+tann53=tann2[3,4]
+tann54=tann2[3,5]
+tann55=tann2[4,0]
+tann56=tann2[4,1]
+tann57=tann2[4,2]
+tann58=tann2[4,3]
+tann59=tann2[4,4]
+tann60=tann2[4,5]
+tann61=tann2[5,0]
+tann62=tann2[5,1]
+tann63=tann2[5,2]
+tann64=tann2[5,3]
+tann65=tann2[5,4]
+tann66=tann2[5,5]
+tann67=int(epma)
+tann68=int(epgpoint)
+tann69=int(eppoint)
+f = open("/home/salahudeen/VirtualLab/homogenization/tan1.dat","a") 
+f.write(str(tann31) +' '+ str(tann32)+' '+ str(tann33)+' '+str(tann34) +' '+ str(tann35)+' '+ str(tann36)+' '+str(tann37) +' '+ str(tann38)+' '+ str(tann39)+' '+str(tann40) +' '+ str(tann41)+' '+ str(tann42)+' '+str(tann43) +' '+ str(tann44)+' '+ str(tann45)+' '+str(tann46) +' '+ str(tann47)+' '+ str(tann48)+' '+str(tann49) +' '+ str(tann50)+' '+ str(tann51)+
+' '+ str(tann52)+' '+ str(tann53)+' '+str(tann54) +' '+ str(tann55)+' '+ str(tann56)+' '+str(tann57) +' '+ str(tann58)+' '+ str(tann59)+' '+str(tann60) +' '+ str(tann61)+' '+ str(tann62)+' '+ str(tann63)+' '+ str(tann64)+' '+str(tann65) +' '+ str(tann66)+' '+str(tann67)+' '+str(tann68)+ "\n")
+
+f.close()
+
+   
+
+            
+
+
+     
+FIN()
+
+
+
+
+

@@ -1,0 +1,427 @@
+DEBUT(PAR_LOT = 'NON',LANG='EN')
+import sys
+import os
+import aster
+import aster_core
+from Utilitai import partition
+import string
+import numpy as N
+
+Mesh_2 = LIRE_MAILLAGE(FORMAT='MED',
+                      UNITE=20)
+
+
+
+
+Mesh_2=DEFI_GROUP (
+reuse =Mesh_2 ,
+MAILLAGE=Mesh_2 ,
+CREA_GROUP_NO =(
+                 _F(GROUP_MA = 'fix1s',), 
+                 _F(GROUP_MA = 'load1',),
+                 _F(GROUP_MA = 'cu1',),
+  _F(GROUP_MA = 'cu2',),
+  _F(GROUP_MA = 'cu3',),_F(GROUP_MA = 'cu4',),
+                     _F(GROUP_MA = 'cov',),
+              _F(GROUP_MA = 'insu',),    
+     _F(GROUP_MA = 'po',),  _F(GROUP_MA = 'po1',),       
+                ),)
+
+
+
+
+tab=0
+tab1=0
+macmod1=AFFE_MODELE (
+MAILLAGE=Mesh_2 ,
+AFFE=_F ( TOUT='OUI' , PHENOMENE='THERMIQUE' , MODELISATION='3D' , ) ,
+)
+
+
+
+
+LOAD= AFFE_CHAR_THER(MODELE=macmod1,     
+                       FLUX_REP = (
+                              _F(GROUP_MA='load1',       ## Heat flux defined by a formula     
+                                    FLUN = .1,),
+                             ),);
+
+
+
+S=CREA_CHAMP(INFO=2,TYPE_CHAM='ELGA_FLUX_R',
+                OPERATION='AFFE',
+                MODELE=macmod1,
+                AFFE=_F(TOUT='OUI',
+                        NOM_CMP=('FLUX','FLUY','FLUZ',
+                                 ),
+                        VALE=(0.,0.,0.,),),);
+
+
+
+
+    
+
+
+
+
+CONDF=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   20.0,    .170,
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+CONDF1=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   20.0,    .00243,
+                                        ),
+                                         PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+         
+
+
+Alum1 = DEFI_MATERIAU(
+                     THER_NL=_F(LAMBDA=CONDF	,
+                             RHO_CP=CONDF1))
+
+mac = AFFE_MATERIAU(MAILLAGE = Mesh_2 ,
+                       
+                       AFFE=(
+
+_F(TOUT='OUI' , MATER=(Alum1, ),),),)
+                                 
+
+
+
+
+maclreel =DEFI_LIST_REEL(  DEBUT=0,
+                        INTERVALLE=(
+                        _F( PAS =  1,    JUSQU_A = 1),
+                       
+)
+)
+
+Conv= AFFE_CHAR_THER( ECHANGE=_F(COEF_H=5e-2,
+                                     GROUP_MA=('cov', ),
+                                     TEMP_EXT=20),
+                          MODELE=macmod1)
+
+
+
+TEP= AFFE_CHAR_THER(MODELE=macmod1,     
+                       TEMP_IMPO = (
+                              _F(GROUP_MA=('po1', ),       ## Heat flux defined by a formula     
+                                    TEMP = 150,),
+                             ),);
+
+
+
+INSU= AFFE_CHAR_THER(MODELE=macmod1,     
+                       FLUX_REP = (
+                              _F(GROUP_MA=('po',  'insu',),       ## Heat flux defined by a formula     
+                                    FLUN = 0,),
+                             ),);
+
+INSU1= AFFE_CHAR_THER(MODELE=macmod1,     
+                       FLUX_REP = (
+                              _F(GROUP_MA=('fix1s', ),       ## Heat flux defined by a formula     
+                                    FLUN = 0,),
+                             ),);
+
+ESSAI=AFFE_CARA_ELEM(MODELE=macmod1,
+
+                MASSIF=_F( 
+                GROUP_MA = ('cu1','cu2','cu3','cu4'),
+                ANGL_REP = (0.,  0.))
+                )
+
+
+
+
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/noden3.txt',"r")
+lines=f.readlines()
+noden = [(line.strip().split())for line in lines]
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/trp.txt',"r")
+lines=f.readlines()
+
+temp = [(line.strip().split())for line in lines]
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/node3.txt',"r")
+lines=f.readlines()
+
+temp1 = [(line.strip().split())for line in lines]
+f.close()
+
+
+nd=[]
+for i in range(int(noden[0][0])):
+    nd.append('N'+str(int(temp1[i][0])))
+
+
+nd1=[]
+for i in range(int(noden[0][0])):
+    nd1.append(float(temp[i][0]))
+
+
+
+
+TAB=CREA_TABLE (LISTE= (_F (PARA='NOEUD',LISTE_K= nd,TYPE_K='K8',),
+		           
+		              _F (PARA='TEMP',LISTE_R= ((nd1) ),),                ),) 
+
+
+
+
+       
+
+IMPR_TABLE (UNITE=78,TABLE=TAB,FORMAT='ASTER')
+         
+TT2=LIRE_TABLE (UNITE=78,                 
+                 FORMAT='ASTER', )  
+                        
+
+
+
+S1=CREA_CHAMP(INFO=2,MODELE=macmod1,
+	        MAILLAGE=Mesh_2, OPERATION='EXTR', TABLE=TT2, TYPE_CHAM='NOEU_TEMP_R') 
+
+
+
+
+
+
+
+
+
+
+SOURCE=CREA_CHAMP(INFO=2,TYPE_CHAM='ELGA_SOUR_R', #important
+MODELE=macmod1,
+OPERATION='AFFE',
+AFFE=_F(TOUT='OUI',
+NOM_CMP='SOUR',
+VALE=0,),);
+
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/heatingneu.dat',"r")
+lines=f.readlines()
+noden1 = [(line.strip().split())for line in lines]
+e=len(noden1)
+
+
+
+
+TT4=[]
+TT2=[]
+TT1=[]
+TT3=[]
+for j in range(0,e):
+    TT4.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT4.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT4.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT4.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT4.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT4.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT4.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT4.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT1.append((float(noden1[j][1])/2.6496)) 
+    TT1.append((float(noden1[j][1])/2.6496)) 
+    TT1.append((float(noden1[j][1])/2.6496)) 
+    TT1.append((float(noden1[j][1])/2.6496)) 
+    TT1.append((float(noden1[j][1])/2.6496)) 
+    TT1.append((float(noden1[j][1])/2.6496)) 
+    TT1.append((float(noden1[j][1])/2.6496)) 
+    TT1.append((float(noden1[j][1])/2.6496)) 
+    TT2.append((int(1))) 
+    TT2.append((int(2))) 
+    TT2.append((int(3))) 
+    TT2.append((int(4))) 
+    TT2.append((int(5))) 
+    TT2.append((int(6))) 
+    TT2.append((int(7))) 
+    TT2.append((int(8))) 
+    TT3.append((int(1))) 
+    TT3.append((int(1))) 
+    TT3.append((int(1))) 
+    TT3.append((int(1)))
+    TT3.append((int(1))) 
+    TT3.append((int(1))) 
+    TT3.append((int(1))) 
+    TT3.append((int(1)))
+   
+
+
+
+
+
+
+
+
+
+    
+TAB1=CREA_TABLE (LISTE= (_F (PARA='MAILLE',LISTE_K= TT4,TYPE_K='K8',),_F (PARA='POINT',LISTE_I= ((TT2) ),),_F (PARA='SOUS_POINT',LISTE_I= ((TT3) ),),
+		           
+		              _F (PARA='SOUR',LISTE_R= ((TT1) ),),     ),) 
+
+IMPR_TABLE (UNITE=81,TABLE=TAB1,FORMAT='ASTER')
+         
+TT6=LIRE_TABLE (UNITE=81,                  
+                 FORMAT='ASTER', )
+
+
+DE=CREA_CHAMP(INFO=2,MODELE=macmod1,
+	        MAILLAGE=Mesh_2, OPERATION='EXTR',OPTION='SOUR_ELGA', TABLE=TT6, TYPE_CHAM='ELGA_SOUR_R') 
+
+CH_THER=AFFE_CHAR_THER(MODELE=macmod1,
+SOURCE=_F(SOUR_CALCULEE=DE,), #important
+);
+
+
+
+
+     
+                        
+     
+rth=THER_NON_LINE(MODELE=macmod1,
+                       CHAM_MATER=mac,
+                      EXCIT=(
+                      _F(CHARGE=CH_THER),
+                     _F(CHARGE=Conv),
+ 
+                 
+ 
+ 
+                       ),INCREMENT=_F ( LIST_INST=maclreel , ) ,ETAT_INIT=_F(CHAM_NO=S1),SOLVEUR=_F(RENUM='PORD',METHODE='MUMPS'), 
+                       CONVERGENCE=_F(
+                                     
+                                      ITER_GLOB_MAXI=100,),
+                      );
+     
+       
+S2=CREA_CHAMP(TYPE_CHAM='NOEU_TEMP_R',
+                OPERATION='EXTR',
+              
+               RESULTAT=rth,
+                NOM_CHAM=('TEMP',),
+                                 
+                      NUME_ORDRE=1,
+
+
+                        )      
+
+
+rt=S2.EXTR_COMP('TEMP',[],1).valeurs
+
+
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/trp.txt', rt, delimiter = '\t')  
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/trp.txt',"r") 
+
+
+CH1N=CREA_CHAMP (OPERATION='ASSE', TYPE_CHAM='NOEU_NEUT_R', MAILLAGE=Mesh_2,           
+                   ASSE=_F (GROUP_MA = ('cu3'), CHAM_GD = S2,          
+                    NOM_CMP = ('TEMP',),  NOM_CMP_RESU = ('X1',)),  )
+
+CHXG= CREA_CHAMP (OPERATION='DISC', TYPE_CHAM='ELNO_NEUT_R',PROL_ZERO='OUI',MODELE=macmod1, CHAM_GD= CH1N)
+
+CHXY= CREA_CHAMP (OPERATION='DISC', TYPE_CHAM='ELGA_NEUT_R',PROL_ZERO='OUI',MODELE=macmod1, CHAM_GD= CHXG)
+
+
+TEM1=CHXY.EXTR_COMP('X1',['cu3'],1).valeurs
+
+TEM2=CHXY.EXTR_COMP('X1',['cu3'],1).maille
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/tem1.txt', TEM1, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/tem2.txt', TEM2, delimiter = '\t')  
+
+
+
+
+
+
+    
+
+
+rth= CALC_CHAMP(
+                     reuse=rth,
+                     RESULTAT=rth,
+                     THERMIQUE=('FLUX_ELGA','FLUX_NOEU'))
+
+IMPR_RESU(FORMAT='MED',
+		RESU=_F(MAILLAGE=Mesh_2,
+		RESULTAT=rth,
+		NOM_CHAM=('TEMP','FLUX_NOEU'),
+		),UNITE=80
+);
+ST =CREA_CHAMP (OPERATION='EXTR', TYPE_CHAM='ELGA_FLUX_R',NOM_CHAM='FLUX_ELGA', RESULTAT=rth,NUME_ORDRE=1)
+         
+Stu = CREA_CHAMP(TYPE_CHAM ='ELGA_FLUX_R',
+              OPERATION= 'ASSE', MODELE = macmod1 , PROL_ZERO='OUI',INFO=2,
+              ASSE = (_F( CHAM_GD = ST, GROUP_MA = 'cu3', CUMUL='OUI', COEF_R = 1.),
+                     ))
+
+
+Scu = CREA_CHAMP(TYPE_CHAM ='ELGA_FLUX_R',
+              OPERATION= 'ASSE', MODELE = macmod1 , PROL_ZERO='OUI',INFO=2,
+              ASSE = (_F( CHAM_GD = ST, GROUP_MA = 'cu2', CUMUL='OUI', COEF_R = 1.),
+                     ))
+
+
+Scucr = CREA_CHAMP(TYPE_CHAM ='ELGA_FLUX_R',
+              OPERATION= 'ASSE', MODELE = macmod1 , PROL_ZERO='OUI',INFO=2,
+              ASSE = (_F( CHAM_GD = ST, GROUP_MA = 'cu1', CUMUL='OUI', COEF_R = 1.),
+                     ))
+
+
+
+
+
+
+
+
+
+       
+flxx=ST.EXTR_COMP('FLUX',['cu3'],1).valeurs
+flyy=ST.EXTR_COMP('FLUY',['cu3'],1).valeurs
+flzz=ST.EXTR_COMP('FLUZ',['cu3'],1).valeurs
+
+
+flxxtu=ST.EXTR_COMP('FLUX',['cu4'],1).valeurs
+flyytu=ST.EXTR_COMP('FLUY',['cu4'],1).valeurs
+flzztu=ST.EXTR_COMP('FLUZ',['cu4'],1).valeurs
+	
+flxxcu=ST.EXTR_COMP('FLUX',['cu2'],1).valeurs
+flyycu=ST.EXTR_COMP('FLUY',['cu2'],1).valeurs
+flzzcu=ST.EXTR_COMP('FLUZ',['cu2'],1).valeurs
+  
+flxxcur=ST.EXTR_COMP('FLUX',['cu1'],1).valeurs
+flyycur=ST.EXTR_COMP('FLUY',['cu1'],1).valeurs
+flzzcur=ST.EXTR_COMP('FLUZ',['cu1'],1).valeurs
+       
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flxx.txt', flxx, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flyy.txt', flyy, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flzz.txt', flzz, delimiter = '\t')  
+
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flxxtu.txt', flxxtu, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flyytu.txt', flyytu, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flzztu.txt', flzztu, delimiter = '\t')           
+         
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flxxcu.txt', flxxcu, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flyycu.txt', flyycu, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flzzcu.txt', flzzcu, delimiter = '\t')  
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flxxcur.txt', flxxcur, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flyycur.txt', flyycur, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dislocation_tm1/flzzcur.txt', flzzcur, delimiter = '\t')               
+      
+     
+FIN()
+
+
+
+
+

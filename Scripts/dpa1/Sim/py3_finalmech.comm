@@ -1,0 +1,1493 @@
+DEBUT(PAR_LOT = 'NON',LANG='EN')
+import sys
+import os
+import aster
+import aster_core
+from Utilitai import partition
+import string
+import numpy as N
+import AsterFunc
+
+SimDict = AsterFunc.GetSimDict()
+Parameters = SimDict['Parameters']
+
+Mesh_21 = LIRE_MAILLAGE(FORMAT='MED',UNITE=20
+                    )
+
+
+
+
+Mesh_21=DEFI_GROUP (
+reuse =Mesh_21 ,
+MAILLAGE=Mesh_21 ,
+CREA_GROUP_NO =(
+                 _F(GROUP_MA = 'fixed',), 
+                
+               
+  _F(GROUP_MA = 'cu3',),
+ _F(GROUP_MA = 'cu',),_F(GROUP_MA = 'cu4',),
+                     _F(GROUP_MA = 'cov',),
+              _F(GROUP_MA = 'load1',),     _F(GROUP_MA = 'fix1s',),
+                _F(GROUP_MA = 'po',),
+              _F(GROUP_MA = 'po1',),  _F(GROUP_MA = 'insu',),
+                
+        
+                ),)
+
+macmod1=AFFE_MODELE (
+MAILLAGE=Mesh_21 ,
+AFFE=_F ( TOUT='OUI' , PHENOMENE='THERMIQUE' , MODELISATION='3D' , ) ,
+)
+
+
+
+
+
+         
+CONDFtun=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   -263.6832298	,	.2064220183	,
+-235.7329193	,	.2029816514	,
+-207.7826087	,	.1995412844	,
+-179.8322981	,	.1961009174	,
+-145.6708075	,	.1915137615	,
+-120.826087	,	.1880733945	,
+-86.66459627	,	.1846330275	,
+-55.60869565	,	.1811926606	,
+-21.44720497	,	.1766055046	,
+3.397515528	,	.1743119266	,
+28.24223602	,	.1720183486	,
+53.08695652	,	.1697247706	,
+74.82608696	,	.1674311927	,
+105.8819876	,	.1639908257	,
+130.7267081	,	.1616972477	,
+155.5714286	,	.1594036697	,
+186.6273292	,	.1571100917	,
+217.6832298	,	.1536697248	,
+261.1614907	,	.1502293578	,
+292.2173913	,	.1479357798	,
+332.5900621	,	.1444954128	,
+354.3291925	,	.1433486239	,
+382.2795031	,	.1410550459	,
+410.2298137	,	.1387614679	,
+435.0745342	,	.1376146789	,
+466.1304348	,	.1353211009	,
+503.3975155	,	.1330275229	,
+525.136646	,	.1318807339	,
+546.8757764	,	.130733945	,
+587.2484472	,	.128440367	,
+615.1987578	,	.126146789	,
+652.4658385	,	.123853211	,
+695.9440994	,	.122706422	,
+730.1055901	,	.119266055	,
+779.7950311	,	.1181192661	,
+826.378882	,	.1169724771	,
+879.173913	,	.1158256881	,
+919.5465839	,	.1146788991	,
+975.447205	,	.1135321101	,
+1018.925466	,	.1112385321	,
+1068.614907	,	.1112385321	,
+1102.776398	,	.1089449541	,
+1158.677019	,	.1089349541	,
+1189.732919	,	.1066513761	,
+1214.57764	,	.1066513761	,
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+CONDF1cu=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( -266.7888199	,	.4220183486	,
+-235.7329193	,	.4197247706	,
+-195.3602484	,	.4174311927	,
+-148.7763975	,	.4128440367	,
+-111.5093168	,	.4105504587	,
+-58.71428571	,	.4082568807	,
+-18.34161491	,	.4036697248	,
+18.92546584	,	.4013761468	,
+59.29813665	,	.3990825688	,
+105.8819876	,	.3956422018	,
+155.5714286	,	.3922018349	,
+202.1552795	,	.3899082569	,
+245.6335404	,	.3864678899	,
+286.0062112	,	.3841743119	,
+317.0621118	,	.3818807339	,
+348.1180124	,	.379587156	,
+382.2795031	,	.376146789	,
+425.757764	,	.375	,
+
+
+                                        ),
+                                         PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+         
+CONDFcur=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(  -266.7888199	,	.3383027523	,
+-248.1552795	,	.3383027523	,
+-226.4161491	,	.3394495413	,
+-182.9378882	,	.3405963303	,
+-151.8819876	,	.3383027523	,
+-111.5093168	,	.3371559633	,
+-74.24223602	,	.3337155963	,
+-33.86956522	,	.3291284404	,
+9.608695652	,	.3245412844	,
+65.50931677	,	.3153669725	,
+105.8819876	,	.3084862385	,
+146.2546584	,	.3004587156	,
+183.5217391	,	.2935779817	,
+217.6832298	,	.2844036697	,
+251.8447205	,	.2763761468	,
+286.0062112	,	.2694954128	,
+326.378882	,	.2580275229	,
+357.4347826	,	.248853211	,
+385.3850932	,	.2431192661	,
+404.0186335	,	.2385321101	,
+425.757764	,	.2339449541	,
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+SPETUN=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( -256.8709677	,	0.002309086	,
+-231.0645161	,	0.002309086	,
+-195.5806452	,	0.00235481	,
+-147.1935484	,	0.002400534	,
+-82.67741935	,	0.002446259	,
+-11.70967742	,	0.002491983	,
+56.03225806	,	0.002537708	,
+162.483871	,	0.002606295	,
+249.5806452	,	0.002629157	,
+336.6774194	,	0.002697743	,
+397.9677419	,	0.002743468	,
+488.2903226	,	0.002789192	,
+572.1612903	,	0.002880641	,
+646.3548387	,	0.002880641	,
+730.2258065	,	0.002949228	,
+810.8709677	,	0.003040677	,
+904.4193548	,	0.003063539	,
+981.8387097	,	0.003086401	,
+1039.903226	,	0.003063539	,
+1075.387097	,	0.003086401	,
+1127	,	0.003109264	,
+1162.483871	,	0.003132126	,
+1204.419355	,	0.00317785	,
+
+                                        ),
+                                         PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+SPECUCR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( -269.7741935	,	0.003288171	,
+-234.2903226	,	0.003330736	,
+-185.9032258	,	0.003383943	,
+-118.1612903	,	0.003415867	,
+-47.19354839	,	0.003469074	,
+17.32258065	,	0.003511639	,
+88.29032258	,	0.003564846	,
+162.483871	,	0.003639335	,
+239.9032258	,	0.0036819	,
+291.516129	,	0.003745748	,
+349.5806452	,	0.003809596	,
+388.2903226	,	0.003830879	,
+407.6451613	,	0.003862803	,
+
+
+                                        ),
+                                         PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+Alum1 = DEFI_MATERIAU(
+                     THER_NL=_F(LAMBDA=CONDFtun	,
+                             RHO_CP=SPETUN))
+
+Alum2 = DEFI_MATERIAU(
+                     THER_NL=_F(LAMBDA=CONDF1cu	,
+                             RHO_CP=SPECUCR))
+
+Alum3 = DEFI_MATERIAU(
+                     THER_NL=_F(LAMBDA=CONDFcur	,
+                             RHO_CP=SPECUCR))
+
+mac = AFFE_MATERIAU(MAILLAGE = Mesh_21 ,
+                       
+                       AFFE=(
+
+_F(GROUP_MA='cu' , MATER=Alum1),_F(GROUP_MA='cu3' , MATER=Alum2),_F(GROUP_MA='cu4' , MATER=Alum3),),)
+                                 
+
+maclreel =DEFI_LIST_REEL(  DEBUT=0,
+                        INTERVALLE=(
+                        _F( PAS =  .02,    JUSQU_A = 10),
+                       
+)
+)
+
+Conv= AFFE_CHAR_THER( ECHANGE=_F(COEF_H=5e-2,
+                                     GROUP_MA=('cov', ),
+                                     TEMP_EXT=100),
+                          MODELE=macmod1)
+
+
+
+
+
+
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/noden3.txt',"r")
+lines=f.readlines()
+noden = [(line.strip().split())for line in lines]
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/trp.txt',"r")
+lines=f.readlines()
+
+temp = [(line.strip().split())for line in lines]
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/node3.txt',"r")
+lines=f.readlines()
+
+temp1 = [(line.strip().split())for line in lines]
+f.close()
+
+
+nd=[]
+for i in range(int(noden[0][0])):
+    nd.append('N'+str(int(temp1[i][0])))
+
+
+nd1=[]
+for i in range(int(noden[0][0])):
+    nd1.append(float(temp[i][0]))
+
+
+
+
+TAB13=CREA_TABLE (LISTE= (_F (PARA='NOEUD',LISTE_K= nd,TYPE_K='K8',),
+		           
+		              _F (PARA='TEMP',LISTE_R= ((nd1) ),),                ),) 
+
+
+
+
+       
+
+IMPR_TABLE (UNITE=78,TABLE=TAB13,FORMAT='ASTER')
+         
+TT21=LIRE_TABLE (UNITE=78,                 
+                 FORMAT='ASTER', )  
+                        
+
+
+
+S12=CREA_CHAMP(MODELE=macmod1,
+	        MAILLAGE=Mesh_21, OPERATION='EXTR', TABLE=TT21, TYPE_CHAM='NOEU_TEMP_R') 
+
+
+
+
+
+
+INSU1= AFFE_CHAR_THER(MODELE=macmod1,     
+                       FLUX_REP = (
+                              _F(GROUP_MA=('load1', ),       ## Heat flux defined by a formula     
+                                    FLUN = 10,),
+                             ),);
+
+
+
+
+
+SOURCE=CREA_CHAMP(TYPE_CHAM='ELGA_SOUR_R', #important
+MODELE=macmod1,
+OPERATION='AFFE',
+AFFE=_F(TOUT='OUI',
+NOM_CMP='SOUR',
+VALE=0,),);
+
+
+myPath='/home/s.s.mohamedkunju/VirtualLab/dpa'
+
+
+path1 = os.path.join(myPath,'tempneu'+'.dat')
+
+f=open(path1,"r")
+lines=f.readlines()
+noden1 = [(line.strip().split())for line in lines]
+e=len(noden1)
+
+
+TT42=[]
+TT22=[]
+TT12=[]
+TT32=[]
+for j in range(0,e):
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+ 
+
+    
+    TT12.append((float(noden1[j][1])/15)) 
+    TT12.append((float(noden1[j][1])/15)) 
+    TT12.append((float(noden1[j][1])/15)) 
+    TT12.append((float(noden1[j][1])/15)) 
+    TT12.append((float(noden1[j][1])/15)) 
+    TT12.append((float(noden1[j][1])/15)) 
+    TT12.append((float(noden1[j][1])/15)) 
+    TT12.append((float(noden1[j][1])/15))
+    TT22.append((int(1))) 
+    TT22.append((int(2))) 
+    TT22.append((int(3))) 
+    TT22.append((int(4))) 
+    TT22.append((int(5))) 
+    TT22.append((int(6))) 
+    TT22.append((int(7))) 
+    TT22.append((int(8)))
+ 
+     
+  
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1)))
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1)))
+    
+
+
+
+    
+TAB12=CREA_TABLE (LISTE= (_F (PARA='MAILLE',LISTE_K= TT42,TYPE_K='K8',),_F (PARA='POINT',LISTE_I= ((TT22) ),),_F (PARA='SOUS_POINT',LISTE_I= ((TT32) ),),
+		           
+		              _F (PARA='SOUR',LISTE_R= ((TT12) ),),     ),) 
+
+IMPR_TABLE (UNITE=81,TABLE=TAB12,FORMAT='ASTER')
+         
+TT6=LIRE_TABLE (UNITE=81,                  
+                 FORMAT='ASTER', )
+
+
+DE5=CREA_CHAMP(MODELE=macmod1,
+	        MAILLAGE=Mesh_21, OPERATION='EXTR',OPTION='SOUR_ELGA',PROL_ZERO='OUI',
+ TABLE=TT6, TYPE_CHAM='ELGA_SOUR_R') 
+
+CH_THER=AFFE_CHAR_THER(MODELE=macmod1,
+SOURCE=_F(SOUR_CALCULEE=DE5,), #important
+);
+
+     
+rth=THER_NON_LINE(MODELE=macmod1,
+                       CHAM_MATER=mac,
+                      EXCIT=(
+                    _F(CHARGE=CH_THER), 
+                     _F(CHARGE=Conv),  _F(CHARGE=INSU1),  
+
+ 
+                 
+ 
+ 
+                       ),INCREMENT=_F ( LIST_INST=maclreel , ) ,ETAT_INIT=_F(CHAM_NO=S12),SOLVEUR=_F(RENUM='PORD',METHODE='MUMPS'), 
+                       CONVERGENCE=_F(
+                                     
+                                      ITER_GLOB_MAXI=100,),
+                      );
+     
+
+
+resultsth='resultsth'+str(int(getattr(Parameters,'dpa',None)))+'.rmed'
+
+
+
+path11 ='./REPE_OUT/'
+pathy1=os.path.join(path11,resultsth) 
+    
+
+
+DEFI_FICHIER(FICHIER=pathy1, UNITE=72)
+
+
+
+
+
+
+IMPR_RESU (
+FORMAT='MED' ,
+RESU = (
+#the result for 3D is from the-projected results
+_F (
+RESULTAT=rth ,
+NOM_CHAM = ( 'TEMP') ,
+),
+
+),
+UNITE=72
+);
+
+
+
+
+         
+YTU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(  80	,	242000	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+NUTU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.3	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+ALTU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.000005	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+DSTU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	0	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+TEMPI=80
+
+
+macmod2=AFFE_MODELE (
+MAILLAGE=Mesh_21 ,
+AFFE=_F ( TOUT='OUI' , PHENOMENE='MECANIQUE' , MODELISATION='3D' , ) ,
+)
+E=400000
+NU=0.3
+
+myPath='/home/s.s.mohamedkunju/VirtualLab/dpa'
+
+dpa=[]
+path1 = os.path.join(myPath,'dpatot')
+f=open(path1,"r")
+lines=f.readlines()
+for line in lines:
+    dpa.append(float(line))
+lend=len(dpa)
+
+
+dpa1=[]
+for i in range(lend):
+    dpa1.append(i)
+dpaf, dpaf1 = zip(*sorted(zip(dpa, dpa1)))
+dpan=[]
+for i in range(int(getattr(Parameters,'loop',None)),int(getattr(Parameters,'loop1',None))):
+    dpan.append(i) 
+
+
+
+dpalen=len(dpan)
+AC=[None]*15
+AC1=[None]*15
+MAT=[]
+for i in range(15):
+    meshg=[]
+    yield1=[]
+    path1 = os.path.join(myPath,'dpatu'+ str(int(getattr(Parameters,'dpa',None))))
+    f=open(path1,"r")
+    lines=f.readlines()
+    temp1 = [(line.strip().split())for line in lines]
+    
+    for j in range(len(dpa1)):
+        pathm = os.path.join(myPath,'materialstu.txt')
+        f=open(pathm,"r")
+        lines=f.readlines()
+        tempm = [(line.strip().split())for line in lines]
+        if (int(dpan[i])==int(dpaf1[j])):
+           print(len(tempm[j]))
+           for k in range(len(tempm[j])-1):
+               yield1.append(float(tempm[j][k+1]))
+               print(yield1)   
+    AC[i]=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( yield1 ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+    AC1[i] = DEFI_MATERIAU ( ELAS_FO=_F ( E=YTU ,NU = NUTU ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALTU ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSTU,SY=AC[i]) ,)
+    path1 = os.path.join(myPath,'heatingneutu'+ str(int(getattr(Parameters,'dpa',None)))+'_dpa'+str(i))
+    f=open(path1,"r")
+    lines=f.readlines()
+    tempg = [(line.strip().split())for line in lines]
+    for kk in range(len(tempg)):
+        meshg.append('M'+str(int(tempg[kk][2])))
+    MAT.append({'MAILLE':meshg, 'MATER': AC1[i]})
+    print(MAT)
+
+
+
+
+         
+YCU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(  80	,	128000	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+NUCU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.3	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+ALCU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.000023	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+DSCU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	0	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+TEMPI=80
+
+
+
+myPath='/home/s.s.mohamedkunju/VirtualLab/dpa'
+
+dpa=[]
+path1 = os.path.join(myPath,'dpatotcu')
+f=open(path1,"r")
+lines=f.readlines()
+for line in lines:
+    dpa.append(float(line))
+lend=len(dpa)
+
+
+dpa1=[]
+for i in range(lend):
+    dpa1.append(i)
+dpaf, dpaf1 = zip(*sorted(zip(dpa, dpa1)))
+dpan=[]
+for i in range(int(getattr(Parameters,'loopcu',None)),int(getattr(Parameters,'loopcu1',None))):
+    dpan.append(i) 
+
+
+
+dpalen=len(dpan)
+ACU=[None]*10
+ACU1=[None]*10
+
+for i in range(10):
+    meshg=[]
+    yield1=[]
+    path1 = os.path.join(myPath,'dpacu'+ str(int(getattr(Parameters,'dpa',None))))
+    f=open(path1,"r")
+    lines=f.readlines()
+    temp1 = [(line.strip().split())for line in lines]
+    
+    for j in range(len(dpa1)):
+        pathm = os.path.join(myPath,'materialscu.txt')
+        f=open(pathm,"r")
+        lines=f.readlines()
+        tempm = [(line.strip().split())for line in lines]
+        if (int(dpan[i])==int(dpaf1[j])):
+           print(len(tempm[j]))
+           for k in range(len(tempm[j])-1):
+               yield1.append(float(tempm[j][k+1]))
+               print(yield1)   
+    ACU[i]=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( yield1 ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+    ACU1[i] = DEFI_MATERIAU ( ELAS_FO=_F ( E=YCU ,NU = NUCU ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALCU ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSCU,SY=ACU[i]) ,)
+    path1 = os.path.join(myPath,'heatingneucu'+ str(int(getattr(Parameters,'dpa',None)))+'_dpa'+str(i))
+    f=open(path1,"r")
+    lines=f.readlines()
+    tempg = [(line.strip().split())for line in lines]
+    for kk in range(len(tempg)):
+        meshg.append('M'+str(int(tempg[kk][2])))
+    MAT.append({'MAILLE':meshg, 'MATER': ACU1[i]})
+    print(MAT)
+
+        
+YCUR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(  80	,	128000	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+NUCUR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.3	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+ALCUR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.000023	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+DSCUR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	0	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+YSCUR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   
+-253.7280514	,	479.7641996	,
+-234.4561028	,	471.4048839	,
+-189.4882227	,	464.1721811	,
+-144.5203426	,	454.5641813	,
+-102.764454	,	443.7761626	,
+-61.00856531	,	431.8004954	,
+-32.1006424	,	421.0429944	,
+-3.192719486	,	412.6607903	,
+19.29122056	,	407.8567904	,
+44.98715203	,	400.6698642	,
+89.95503212	,	385.1236223	,
+118.862955	,	377.9290666	,
+141.3468951	,	369.5621214	,
+189.5267666	,	352.8206015	,
+221.6466809	,	339.6801742	,
+276.2505353	,	318.1728016	,
+318.006424	,	301.4465406	,
+359.7623126	,	290.6585218	,
+391.882227	,	278.7057429	,
+414.366167	,	269.1511492	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+TEMPI=80
+
+
+
+ACUR = DEFI_MATERIAU ( ELAS_FO=_F ( E=YCUR ,NU = NUCUR ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALCUR ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSCU,SY=YSCUR) ,)
+
+
+MAT.append({'GROUP_MA':'cu4', 'MATER': ACUR})
+
+
+
+
+DX1=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/dxx.txt',"r")
+for line in f:
+    DX1.append(float(line.strip('\n')))
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/dxxcu.txt',"r")
+for line in f:
+    DX1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/dxxcuz.txt',"r")
+for line in f:
+    DX1.append(float(line.strip('\n')))
+f.close()
+
+
+DY1=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/dyy.txt',"r")
+for line in f:
+    DY1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/dyycu.txt',"r")
+for line in f:
+    DY1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/dyycuz.txt',"r")
+for line in f:
+    DY1.append(float(line.strip('\n')))
+f.close()
+
+DZ1=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/dzz.txt',"r")
+for line in f:
+    DZ1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/dzzcu.txt',"r")
+for line in f:
+    DZ1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/dzzcuz.txt',"r")
+for line in f:
+    DZ1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/noden.txt',"r")
+lines=f.readlines()
+noden = [(line.strip().split())for line in lines]
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/nodencu.txt',"r")
+lines=f.readlines()
+nodencu = [(line.strip().split())for line in lines]
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/nodencuz.txt',"r")
+lines=f.readlines()
+nodencuz = [(line.strip().split())for line in lines]
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/node.txt',"r")
+lines=f.readlines()
+
+temp1 = [(line.strip().split())for line in lines]
+f.close()
+
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/nodecu.txt',"r")
+lines=f.readlines()
+
+temp2 = [(line.strip().split())for line in lines]
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/nodecuz.txt',"r")
+lines=f.readlines()
+
+temp3 = [(line.strip().split())for line in lines]
+f.close()
+
+for i in range(int(noden[0][0])):
+    nd.append('N'+str(int(temp1[i][0])))
+
+for i in range(int(nodencu[0][0])):
+    nd.append('N'+str(int(temp2[i][0])))
+for i in range(int(nodencuz[0][0])):
+    nd.append('N'+str(int(temp3[i][0])))
+
+TAB=CREA_TABLE (LISTE= (_F (PARA='NOEUD',LISTE_K= nd,TYPE_K='K8',),
+		           
+		              _F (PARA='DX',LISTE_R= ((DX1) ),),  _F (PARA='DY',LISTE_R= ((DY1) ),), _F (PARA='DZ',LISTE_R= ((DZ1) ),),               ),) 
+
+
+IMPR_TABLE (UNITE=79,TABLE=TAB,FORMAT='ASTER')
+         
+TT2=LIRE_TABLE (UNITE=79,                  
+                 FORMAT='ASTER', ) 
+
+sxx1=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sixx.txt',"r")
+for line in f:
+    sxx1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sixxcu.txt',"r")
+for line in f:
+    sxx1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sixxcuz.txt',"r")
+for line in f:
+    sxx1.append(float(line.strip('\n')))
+
+f.close()
+
+
+
+syy1=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/siyy.txt',"r")
+for line in f:
+    syy1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/siyycu.txt',"r")
+for line in f:
+    syy1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/siyycuz.txt',"r")
+for line in f:
+    syy1.append(float(line.strip('\n')))
+f.close()
+
+
+szz1=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sizz.txt',"r")
+for line in f:
+    szz1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sizzcu.txt',"r")
+for line in f:
+    szz1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sizzcuz.txt',"r")
+for line in f:
+    szz1.append(float(line.strip('\n')))
+f.close()  
+    
+sxy1=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sixy.txt',"r")
+for line in f:
+    sxy1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sixycu.txt',"r")
+for line in f:
+    sxy1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sixycuz.txt',"r")
+for line in f:
+    sxy1.append(float(line.strip('\n')))
+f.close()
+
+
+syz1=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/siyz.txt',"r")
+for line in f:
+    syz1.append(float(line.strip('\n')))
+f.close()
+
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/siyzcu.txt',"r")
+for line in f:
+    syz1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/siyzcuz.txt',"r")
+for line in f:
+    syz1.append(float(line.strip('\n')))
+
+sxz1=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sixz.txt',"r")
+for line in f:
+    sxz1.append(float(line.strip('\n'))) 
+f.close() 
+  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sixzcu.txt',"r")
+for line in f:
+    sxz1.append(float(line.strip('\n')))
+f.close() 
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/sixzcuz.txt',"r")
+for line in f:
+    sxz1.append(float(line.strip('\n')))  
+f.close() 
+
+epma=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/epma.txt',"r")
+for line in f:
+    epma.append('M'+ str(int(line.strip('\n'))))
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/epmacu.txt',"r")
+for line in f:
+    epma.append('M'+ str(int(line.strip('\n'))))
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/epmacuz.txt',"r")
+for line in f:
+    epma.append('M'+ str(int(line.strip('\n'))))
+f.close()
+
+epgpoint=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/epgpoint.txt',"r")
+for line in f:
+    epgpoint.append(int(line.strip('\n')))
+f.close()
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/epgpointcu.txt',"r")
+for line in f:
+    epgpoint.append(int(line.strip('\n')))
+f.close()
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/epgpointcuz.txt',"r")
+for line in f:
+    epgpoint.append(int(line.strip('\n')))
+f.close()
+
+print(len(epgpoint))
+eppoint=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/eppoint.txt',"r")
+for line in f:
+    eppoint.append(int(line.strip('\n')))
+f.close()
+  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/eppointcu.txt',"r")
+for line in f:
+    eppoint.append(int(line.strip('\n'))) 
+f.close()  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/eppointcuz.txt',"r")
+for line in f:
+    eppoint.append(int(line.strip('\n')))   
+f.close()
+
+print(len(eppoint))
+v1=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v1.txt',"r")
+for line in f:
+    v1.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v1cu.txt',"r")
+for line in f:
+    v1.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v1cuz.txt',"r")
+for line in f:
+    v1.append(float(line.strip('\n')))      
+f.close()
+
+v2=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v2.txt',"r")
+for line in f:
+    v2.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v2cu.txt',"r")
+for line in f:
+    v2.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v2cuz.txt',"r")
+for line in f:
+    v2.append(float(line.strip('\n')))      
+f.close()
+
+
+v3=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v3.txt',"r")
+for line in f:
+    v3.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v3cu.txt',"r")
+for line in f:
+    v3.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v3cuz.txt',"r")
+for line in f:
+    v3.append(float(line.strip('\n')))      
+f.close()
+
+v4=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v4.txt',"r")
+for line in f:
+    v4.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v4cu.txt',"r")
+for line in f:
+    v4.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v4cuz.txt',"r")
+for line in f:
+    v4.append(float(line.strip('\n')))      
+f.close()
+
+
+v5=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v5.txt',"r")
+for line in f:
+    v5.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v5cu.txt',"r")
+for line in f:
+    v5.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v5cuz.txt',"r")
+for line in f:
+    v5.append(float(line.strip('\n')))      
+f.close()
+
+v6=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v6.txt',"r")
+for line in f:
+    v6.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v6cu.txt',"r")
+for line in f:
+    v6.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v6cuz.txt',"r")
+for line in f:
+    v6.append(float(line.strip('\n')))      
+f.close()
+
+v7=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v7.txt',"r")
+for line in f:
+    v7.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v7cu.txt',"r")
+for line in f:
+    v7.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v7cuz.txt',"r")
+for line in f:
+    v7.append(float(line.strip('\n')))      
+f.close()
+
+v8=[]
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v8.txt',"r")
+for line in f:
+    v8.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v8cu.txt',"r")
+for line in f:
+    v8.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/v8cuz.txt',"r")
+for line in f:
+    v8.append(float(line.strip('\n')))      
+f.close()
+
+TAB1=CREA_TABLE (LISTE= (_F (PARA='MAILLE',LISTE_K= epma,TYPE_K='K8',),_F (PARA='POINT',LISTE_I= ((epgpoint) ),),_F (PARA='SOUS_POINT',LISTE_I= ((eppoint) ),),
+		           
+		              _F (PARA='SIXX',LISTE_R= ((sxx1) ),),  _F (PARA='SIYY',LISTE_R= ((syy1) ),), _F (PARA='SIZZ',LISTE_R= ((szz1) ),),  _F (PARA='SIXY',LISTE_R= ((sxy1) ),), _F (PARA='SIYZ',LISTE_R= ((syz1) ),), _F (PARA='SIXZ',LISTE_R= ((sxz1) ),),              ),) 
+
+
+IMPR_TABLE (UNITE=85,TABLE=TAB1,FORMAT='ASTER')
+         
+TT3=LIRE_TABLE (UNITE=85,                  
+                 FORMAT='ASTER', )
+
+
+VAB2=CREA_TABLE (LISTE= (_F (PARA='MAILLE',LISTE_K= epma,TYPE_K='K8',),_F (PARA='POINT',LISTE_I= ((epgpoint) ),),_F (PARA='SOUS_POINT',LISTE_I= ((eppoint) ),),
+		           
+		              _F (PARA='V1',LISTE_R= ((v1) ),),   _F (PARA='V2',LISTE_R= ((v2) ),),   _F (PARA='V3',LISTE_R= ((v3) ),),   _F (PARA='V4',LISTE_R= ((v4) ),),   _F (PARA='V5',LISTE_R= ((v5) ),),   _F (PARA='V6',LISTE_R= ((v6) ),),   _F (PARA='V7',LISTE_R= ((v7) ),),    _F (PARA='V8',LISTE_R= ((v8) ),),           ),) 
+
+IMPR_TABLE (UNITE=92,TABLE=VAB2,FORMAT='ASTER')
+         
+TT4=LIRE_TABLE (UNITE=92,                  
+                 FORMAT='ASTER',)
+
+DE2=CREA_CHAMP(MODELE=macmod2,
+	        MAILLAGE=Mesh_21, OPERATION='EXTR', TABLE=TT2, TYPE_CHAM='NOEU_DEPL_R') 
+
+
+Sl=CREA_CHAMP(MODELE=macmod2,
+	        MAILLAGE=Mesh_21, OPERATION='EXTR',OPTION='SIEF_ELGA', TABLE=TT3, TYPE_CHAM='ELGA_SIEF_R')
+
+
+
+Vl=CREA_CHAMP(MODELE=macmod2,
+	        MAILLAGE=Mesh_21, OPERATION='EXTR',OPTION='VARI_ELGA', TABLE=TT4, TYPE_CHAM='ELGA_VARI_R')
+
+
+         
+macl=DEFI_LIST_REEL(  DEBUT=0.0,
+		INTERVALLE=(
+		_F( PAS =.02,       JUSQU_A = 10),
+
+		)
+		)
+li= DEFI_LIST_INST (
+
+		    DEFI_LIST=_F ( LIST_INST=macl , PAS_MINI=1e-5) ,
+		     ECHEC=_F ( SUBD_NIVEAU = 3 ) ,
+		     METHODE='AUTO'
+		       )
+
+ProjTher=PROJ_CHAMP(RESULTAT=rth, 
+                
+                    MAILLAGE_1=Mesh_21,
+                    MAILLAGE_2=Mesh_21,
+                    INFO=2); 
+
+
+
+macBLOC = AFFE_CHAR_MECA (MODELE = macmod2,
+                       DDL_IMPO=(
+                                 
+                                  _F(GROUP_MA ='po',DX=0,),_F(GROUP_MA ='fix1s',DX=0), _F(GROUP_MA ='insu',DZ=0,),_F(GROUP_MA ='fixed',
+                                 
+                                  LIAISON='ENCASTRE'
+                                  ),
+
+                       ),PRES_REP=_F(GROUP_MA ='cov',
+                                   PRES=3.3),)
+
+ui=AFFE_MATERIAU(MAILLAGE=Mesh_21,
+                      AFFE=MAT,
+                      AFFE_VARC=(_F(GROUP_MA='cu4',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu3',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),),);
+ 
+
+coeffi= DEFI_CONSTANTE (VALE = 0. )
+coeffm= DEFI_CONSTANTE (VALE = -1. )
+coeffb= DEFI_CONSTANTE (VALE = 1. )
+touche=DEFI_CONTACT(
+	MODELE=macmod2,
+	FORMULATION='LIAISON_UNIL',
+	ZONE=_F(
+		GROUP_NO=('fixed',),
+		NOM_CMP='DZ',
+		COEF_IMPO=coeffi,
+		COEF_MULT=coeffb,
+		#SANS_GROUP_NO=('botp',),
+	),
+);
+
+ 
+
+#2.1.3 Calcul mecanique du premier pas de temps
+P=STAT_NON_LINE(MODELE=macmod2,
+                           CHAM_MATER=ui,
+                           INCREMENT=_F(LIST_INST=li,
+                                      ), 
+                           NEWTON    =_F(
+                                   PREDICTION ='TANGENTE',MATRICE ='TANGENTE',
+                                REAC_ITER= 1,
+                                ),
+                          CONVERGENCE = _F(ITER_GLOB_MAXI =100,
+		                ), ETAT_INIT=_F(DEPL=DE2,SIGM=Sl,VARI=Vl), 
+                      
+                           COMPORTEMENT=(_F (GROUP_MA='cu',
+		          RELATION='VMIS_ISOT_LINE' ,   DEFORMATION='SIMO_MIEHE',
+		     
+		      
+			),_F (GROUP_MA=('cu4'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),_F(GROUP_MA=('cu3'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),
+			),
+		  
+                           EXCIT=_F(CHARGE=macBLOC ,
+                                    ),);
+
+vari=P.LIST_VARI_ACCES()
+para=P.LIST_PARA()
+inst=vari['INST']
+iter_glob=para['ITER_GLOB']
+# write results to file in order to check
+myPath='/home/s.s.mohamedkunju/VirtualLab'
+myFileName ='list_inst.csv'
+myFile = open(myPath+'/'+myFileName,'w')
+for i in range(0,len(inst)):
+ newLine = '%14.5E; %6i\n' % (inst[i], iter_glob[i])
+ myFile.write(newLine)
+##
+myFile.close() 
+
+P= CALC_CHAMP(
+		reuse =P,
+                
+			RESULTAT=P,
+		FORCE=('REAC_NODA',),CRITERES=('SIEQ_NOEU','EPEQ_NOEU'),CONTRAINTE = ('SIEF_NOEU','SIGM_NOEU'),VARI_INTERNE='VARI_NOEU',)
+
+
+
+R1=CREA_CHAMP(
+                   CRITERE='RELATIF',
+                   RESULTAT=P,
+                   NOM_CHAM='REAC_NODA',
+                   INTERPOL='NON',
+                   
+                   TYPE_CHAM='NOEU_DEPL_R',
+                   OPERATION='EXTR',
+                 INST=10,
+                   );
+
+
+
+
+
+V=CREA_CHAMP(INFO=2,TYPE_CHAM='ELGA_VARI_R',
+		OPERATION='EXTR',
+		RESULTAT=P,
+		
+		NOM_CHAM='VARI_ELGA',
+		NUME_ORDRE=len(inst)-1)
+
+
+
+
+
+
+
+
+
+
+S=CREA_CHAMP(TYPE_CHAM='ELGA_SIEF_R',
+		     OPERATION='EXTR',
+		    RESULTAT=P,
+		
+		NOM_CHAM='SIEF_ELGA',
+		NUME_ORDRE=len(inst)-1)
+
+DE=CREA_CHAMP(TYPE_CHAM='NOEU_DEPL_R',
+		OPERATION='EXTR',
+		RESULTAT=P,
+		
+		NOM_CHAM='DEPL',
+		INST=10)
+
+
+
+results='resultsmec'+str(int(getattr(Parameters,'dpa',None)))+'.rmed'
+
+
+
+path11 ='./REPE_OUT/'
+pathy1=os.path.join(path11,results) 
+    
+
+
+DEFI_FICHIER(FICHIER=pathy1, UNITE=71)
+
+
+
+
+
+
+IMPR_RESU (
+FORMAT='MED' ,
+RESU = (
+#the result for 3D is from the-projected results
+_F (
+RESULTAT=P ,
+
+NOM_CHAM = ('SIEQ_NOEU','EPEQ_NOEU' ,'SIGM_NOEU') ,
+),
+
+),
+UNITE=71
+);
+
+
+
+
+
+
+epma=S.EXTR_COMP('SIXX',['cu'],1).maille
+noeud=DE.EXTR_COMP('DX',['cu'],1).noeud
+dxx=DE.EXTR_COMP('DX',['cu'],1).valeurs
+dyy=DE.EXTR_COMP('DY',['cu'],1).valeurs
+dzz=DE.EXTR_COMP('DZ',['cu'],1).valeurs
+sixx=S.EXTR_COMP('SIXX',['cu'],1).valeurs
+siyy=S.EXTR_COMP('SIYY',['cu'],1).valeurs
+sizz=S.EXTR_COMP('SIZZ',['cu'],1).valeurs
+sixy=S.EXTR_COMP('SIXY',['cu'],1).valeurs
+siyz=S.EXTR_COMP('SIYZ',['cu'],1).valeurs
+sixz=S.EXTR_COMP('SIXZ',['cu'],1).valeurs
+v1=V.EXTR_COMP('V1',['cu'],1).valeurs
+v2=V.EXTR_COMP('V2',['cu'],1).valeurs
+v3=V.EXTR_COMP('V3',['cu'],1).valeurs
+v4=V.EXTR_COMP('V4',['cu'],1).valeurs
+v5=V.EXTR_COMP('V5',['cu'],1).valeurs
+v6=V.EXTR_COMP('V6',['cu'],1).valeurs
+v7=V.EXTR_COMP('V7',['cu'],1).valeurs
+v8=V.EXTR_COMP('V8',['cu'],1).valeurs
+
+elements=len(epma)
+node=len(noeud)
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/dxx.txt', dxx, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/dyy.txt', dyy, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/dzz.txt', dzz, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sixx.txt', sixx, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/siyy.txt', siyy, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sizz.txt', sizz, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sixy.txt', sixy, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/siyz.txt', siyz, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sixz.txt', sixz, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v1.txt', v1, delimiter = '\t')
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v2.txt', v2, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v3.txt', v3, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v4.txt', v4, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v5.txt', v5, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v6.txt', v6, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v7.txt', v7, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v8.txt', v8, delimiter = '\t')
+epgpoint=S.EXTR_COMP('SIXX',['cu'],1).point
+eppoint=S.EXTR_COMP('SIXX',['cu'],1).sous_point
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/epgpoint.txt', epgpoint, fmt="%d")  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/eppoint.txt', eppoint, fmt="%d") 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/epma.txt', epma,fmt="%d")
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/node.txt', noeud,fmt="%d")
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/node.txt', noeud,fmt="%d")
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/noden.txt',"w")
+f.write(str(int(node)))
+f.close()
+
+
+
+
+
+epmacu=S.EXTR_COMP('SIXX',['cu3'],1).maille
+noeudcu=DE.EXTR_COMP('DX',['cu3'],1).noeud
+dxxcu=DE.EXTR_COMP('DX',['cu3'],1).valeurs
+dyycu=DE.EXTR_COMP('DY',['cu3'],1).valeurs
+dzzcu=DE.EXTR_COMP('DZ',['cu3'],1).valeurs
+sixxcu=S.EXTR_COMP('SIXX',['cu3'],1).valeurs
+siyycu=S.EXTR_COMP('SIYY',['cu3'],1).valeurs
+sizzcu=S.EXTR_COMP('SIZZ',['cu3'],1).valeurs
+sixycu=S.EXTR_COMP('SIXY',['cu3'],1).valeurs
+siyzcu=S.EXTR_COMP('SIYZ',['cu3'],1).valeurs
+sixzcu=S.EXTR_COMP('SIXZ',['cu3'],1).valeurs
+v1cu=V.EXTR_COMP('V1',['cu3'],1).valeurs
+
+
+
+v2cu=V.EXTR_COMP('V2',['cu3'],1).valeurs
+v3cu=V.EXTR_COMP('V3',['cu3'],1).valeurs
+v4cu=V.EXTR_COMP('V4',['cu3'],1).valeurs
+v5cu=V.EXTR_COMP('V5',['cu3'],1).valeurs
+v6cu=V.EXTR_COMP('V6',['cu3'],1).valeurs
+v7cu=V.EXTR_COMP('V7',['cu3'],1).valeurs
+v8cu=V.EXTR_COMP('V8',['cu3'],1).valeurs
+elementscu=len(epmacu)
+nodecu=len(noeudcu)
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/dxxcu.txt', dxxcu, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/dyycu.txt', dyycu, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/dzzcu.txt', dzzcu, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sixxcu.txt', sixxcu, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/siyycu.txt', siyycu, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sizzcu.txt', sizzcu, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sixycu.txt', sixycu, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/siyzcu.txt', siyzcu, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sixzcu.txt', sixzcu, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v1cu.txt', v1cu, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v2cu.txt', v2cu, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v3cu.txt', v3cu, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v4cu.txt', v4cu, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v5cu.txt', v5cu, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v6cu.txt', v6cu, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v7cu.txt', v7cu, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v8cu.txt', v8cu, delimiter = '\t')
+
+
+epgpointcu=S.EXTR_COMP('SIXX',['cu3'],1).point
+eppointcu=S.EXTR_COMP('SIXX',['cu3'],1).sous_point
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/epgpointcu.txt', epgpointcu, fmt="%d")  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/eppointcu.txt', eppointcu, fmt="%d") 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/epmacu.txt', epmacu,fmt="%d")
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/nodecu.txt', noeudcu,fmt="%d")
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/nodecu.txt', noeudcu,fmt="%d")
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/nodencu.txt',"w")
+f.write(str(int(nodecu)))
+f.close()
+
+
+
+epmacuz=S.EXTR_COMP('SIXX',['cu4'],1).maille
+noeudcuz=DE.EXTR_COMP('DX',['cu4'],1).noeud
+dxxcuz=DE.EXTR_COMP('DX',['cu4'],1).valeurs
+dyycuz=DE.EXTR_COMP('DY',['cu4'],1).valeurs
+dzzcuz=DE.EXTR_COMP('DZ',['cu4'],1).valeurs
+sixxcuz=S.EXTR_COMP('SIXX',['cu4'],1).valeurs
+siyycuz=S.EXTR_COMP('SIYY',['cu4'],1).valeurs
+sizzcuz=S.EXTR_COMP('SIZZ',['cu4'],1).valeurs
+sixycuz=S.EXTR_COMP('SIXY',['cu4'],1).valeurs
+siyzcuz=S.EXTR_COMP('SIYZ',['cu4'],1).valeurs
+sixzcuz=S.EXTR_COMP('SIXZ',['cu4'],1).valeurs
+
+
+v1cuz=V.EXTR_COMP('V1',['cu4'],1).valeurs
+
+
+
+v2cuz=V.EXTR_COMP('V2',['cu4'],1).valeurs
+v3cuz=V.EXTR_COMP('V3',['cu4'],1).valeurs
+v4cuz=V.EXTR_COMP('V4',['cu4'],1).valeurs
+v5cuz=V.EXTR_COMP('V5',['cu4'],1).valeurs
+v6cuz=V.EXTR_COMP('V6',['cu4'],1).valeurs
+v7cuz=V.EXTR_COMP('V7',['cu4'],1).valeurs
+v8cuz=V.EXTR_COMP('V8',['cu4'],1).valeurs
+
+elementscuz=len(epmacuz)
+nodecuz=len(noeudcuz)
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/dxxcuz.txt', dxxcuz, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/dyycuz.txt', dyycuz, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/dzzcuz.txt', dzzcuz, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sixxcuz.txt', sixxcuz, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/siyycuz.txt', siyycuz, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sizzcuz.txt', sizzcuz, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sixycuz.txt', sixycuz, delimiter = '\t')  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/siyzcuz.txt', siyzcuz, delimiter = '\t') 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/sixzcuz.txt', sixzcuz, delimiter = '\t') 
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v1cuz.txt', v1cuz, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v2cuz.txt', v2cuz, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v3cuz.txt', v3cuz, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v4cuz.txt', v4cuz, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v5cuz.txt', v5cuz, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v6cuz.txt', v6cuz, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v7cuz.txt', v7cuz, delimiter = '\t')
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/v8cuz.txt', v8cuz, delimiter = '\t')
+
+
+epgpointcuz=S.EXTR_COMP('SIXX',['cu4'],1).point
+eppointcuz=S.EXTR_COMP('SIXX',['cu4'],1).sous_point
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/epgpointcuz.txt', epgpointcuz, fmt="%d")  
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/eppointcuz.txt', eppointcuz, fmt="%d") 
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/epmacuz.txt', epmacuz,fmt="%d")
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/nodecuz.txt', noeudcuz,fmt="%d")
+
+N.savetxt('/home/s.s.mohamedkunju/VirtualLab/dpa/nodecuz.txt', noeudcuz,fmt="%d")
+f=open('/home/s.s.mohamedkunju/VirtualLab/dpa/nodencuz.txt',"w")
+f.write(str(int(nodecuz)))
+f.close()
+
+
+
+
+
+
+FIN()
+
+
+

@@ -9,6 +9,8 @@ import shutil
 import pickle
 
 from Scripts.Common.VLPackages.Salome import Salome
+
+
 from Scripts.Common.VLPackages.CodeAster import Aster
 import Scripts.Common.VLFunctions as VLF
 from Scripts.Common.VLParallel import VLPool

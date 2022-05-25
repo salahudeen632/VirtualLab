@@ -1,0 +1,259 @@
+DEBUT(PAR_LOT = 'NON',LANG='EN')
+import sys
+import os
+import aster
+import aster_core
+from Utilitai import partition
+import string
+import numpy as N
+
+
+
+
+
+Mesh_21 = LIRE_MAILLAGE(FORMAT='MED'
+                    
+                   )
+
+
+
+
+
+Mesh_21=DEFI_GROUP (
+reuse =Mesh_21 ,
+MAILLAGE=Mesh_21 ,
+CREA_GROUP_NO =(
+                 _F(GROUP_MA = 'fix1s',), 
+                
+                 _F(GROUP_MA = 'cu1',), _F(GROUP_MA = 'fixed',),
+  _F(GROUP_MA = 'cu2',),
+  _F(GROUP_MA = 'tu2',),_F(GROUP_MA = 'cu3',),_F(GROUP_MA = 'cu4',),
+                     _F(GROUP_MA = 'cov',),
+              _F(GROUP_MA = 'insu',),    
+     _F(GROUP_MA = 'po',),  _F(GROUP_MA = 'po1',),       
+                ),)
+
+
+Mesh_21 = DEFI_GROUP (reuse = Mesh_21, MAILLAGE= Mesh_21,
+
+CREA_GROUP_MA= (_F(NOM= 'cu31',DIFFE=('cu3', 'tu2')),
+),)
+
+Mesh_21=DEFI_GROUP (
+reuse =Mesh_21 ,
+MAILLAGE=Mesh_21 ,
+CREA_GROUP_NO =(
+                 _F(GROUP_MA = 'fix1s',), 
+                
+                 _F(GROUP_MA = 'cu1',), _F(GROUP_MA = 'fixed',),
+  _F(GROUP_MA = 'cu2',),
+  _F(GROUP_MA = 'tu2',),_F(GROUP_MA = 'cu31',),_F(GROUP_MA = 'cu4',),
+                     _F(GROUP_MA = 'cov',),
+              _F(GROUP_MA = 'insu',),    
+     _F(GROUP_MA = 'po',),  _F(GROUP_MA = 'po1',),       
+                ),)
+
+
+tab=0
+tab1=0
+macmod1=AFFE_MODELE (
+MAILLAGE=Mesh_21 ,
+AFFE=_F ( TOUT='OUI' , PHENOMENE='THERMIQUE' , MODELISATION='3D' , ) ,
+)
+
+
+
+
+
+
+
+
+
+ST=CREA_CHAMP(INFO=2,TYPE_CHAM='ELGA_FLUX_R',
+                OPERATION='AFFE',
+                MODELE=macmod1,
+                AFFE=_F(TOUT='OUI',
+                        NOM_CMP=('FLUX','FLUY','FLUZ',
+                                 ),
+                        VALE=(0.,0.,0.,),),);
+
+
+
+
+                        
+S1=CREA_CHAMP(INFO=2,TYPE_CHAM='NOEU_TEMP_R',
+                OPERATION='AFFE',
+                MODELE=macmod1,
+                AFFE=_F(TOUT='OUI',
+                        NOM_CMP=('TEMP',
+                                 ),
+                        VALE=(80.),
+
+
+                        ),);
+
+
+tungstenc=.17
+cuc=.4
+cucr=.4
+tmo=80
+tungstenrho=2.43e-3
+curho=3.43e-3
+cucrho=3.43e-3
+
+
+epmatu2=ST.EXTR_COMP('FLUX',['tu2'],1).maille
+elementstu2=len(epmatu2)
+epmatu=ST.EXTR_COMP('FLUX',['cu31'],1).maille
+elementstu=len(epmatu)
+epmatu1=ST.EXTR_COMP('FLUX',['cu4'],1).maille
+elementstu1=len(epmatu1)
+epmacu=ST.EXTR_COMP('FLUX',['cu2'],1).maille
+elementscu=len(epmacu)
+
+epmacucr=ST.EXTR_COMP('FLUX',['cu1'],1).maille
+elementscucr=len(epmacucr)
+
+
+
+noeud=S1.EXTR_COMP('TEMP',[],1).noeud
+node=len(noeud)
+
+
+
+
+epgpointu2=ST.EXTR_COMP('FLUX',['tu2'],1).point
+eppointu2=ST.EXTR_COMP('FLUX',['tu2'],1).sous_point
+epgpointu=ST.EXTR_COMP('FLUX',['cu31'],1).point
+eppointu=ST.EXTR_COMP('FLUX',['cu31'],1).sous_point
+epgpointu1=ST.EXTR_COMP('FLUX',['cu4'],1).point
+eppointu1=ST.EXTR_COMP('FLUX',['cu4'],1).sous_point
+
+epgpoincu=ST.EXTR_COMP('FLUX',['cu2'],1).point
+eppoincu=ST.EXTR_COMP('FLUX',['cu2'],1).sous_point
+
+
+epgpoincucr=ST.EXTR_COMP('FLUX',['cu1'],1).point
+eppoincucr=ST.EXTR_COMP('FLUX',['cu1'],1).sous_point
+
+N.savetxt('/home/salahudeen/VirtualLab/neutron/epgpointu.txt', epgpointu, delimiter = '\t')  
+N.savetxt('/home/salahudeen/VirtualLab/neutron/eppointu.txt', eppointu, delimiter = '\t') 
+N.savetxt('/home/salahudeen/VirtualLab/neutron/epmatu.txt', epmatu,fmt="%d")
+
+
+N.savetxt('/home/salahudeen/VirtualLab/neutron/epgpointu2.txt', epgpointu2, delimiter = '\t')  
+N.savetxt('/home/salahudeen/VirtualLab/neutron/eppointu2.txt', eppointu2, delimiter = '\t') 
+N.savetxt('/home/salahudeen/VirtualLab/neutron/epmatu2.txt', epmatu2,fmt="%d")
+
+N.savetxt('/home/salahudeen/VirtualLab/neutron/epgpointu1.txt', epgpointu1, delimiter = '\t')  
+N.savetxt('/home/salahudeen/VirtualLab/neutron/eppointu1.txt', eppointu1, delimiter = '\t') 
+N.savetxt('/home/salahudeen/VirtualLab/neutron/epmatu1.txt', epmatu1,fmt="%d")
+
+N.savetxt('/home/salahudeen/VirtualLab/neutron/epgpoincu.txt', epgpoincu, delimiter = '\t')  
+N.savetxt('/home/salahudeen/VirtualLab/neutron/eppoincu.txt', eppoincu, delimiter = '\t') 
+N.savetxt('/home/salahudeen/VirtualLab/neutron/epmacu.txt', epmacu,fmt="%d")
+
+
+N.savetxt('/home/salahudeen/VirtualLab/neutron/epgpoincucr.txt', epgpoincucr, delimiter = '\t')  
+N.savetxt('/home/salahudeen/VirtualLab/neutron/eppoincucr.txt', eppoincucr, delimiter = '\t') 
+N.savetxt('/home/salahudeen/VirtualLab/neutron/epmacucr.txt', epmacucr,fmt="%d")
+
+
+
+
+
+N.savetxt('/home/salahudeen/VirtualLab/neutron/node.txt', noeud,fmt="%d")
+f=open('/home/salahudeen/VirtualLab/neutron/noden.txt',"w")
+f.write(str(int(node)))
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/neutron/epmatu.txt',"r")
+lines=f.readlines()
+
+
+y = [(line.strip().split())for line in lines]
+f.close()
+f=open('/home/salahudeen/VirtualLab/neutron/ctu.txt',"w")
+for i in range(0,elementstu):
+    
+    f.write(str(y[i][0]) +' '+ str(tungstenc)+' '+ str(tungstenc)+' '+ str(tungstenc)+' '+ str(tungstenrho)+ "\n")
+
+f.close()
+
+
+
+f=open('/home/salahudeen/VirtualLab/neutron/epmatu2.txt',"r")
+lines=f.readlines()
+
+
+y = [(line.strip().split())for line in lines]
+f.close()
+f=open('/home/salahudeen/VirtualLab/neutron/ctu2.txt',"w")
+for i in range(0,elementstu2):
+    
+    f.write(str(y[i][0]) +' '+ str(tungstenc)+' '+ str(tungstenc)+' '+ str(tungstenc)+' '+ str(tungstenrho)+ "\n")
+
+f.close()
+
+
+
+
+f=open('/home/salahudeen/VirtualLab/neutron/epmatu1.txt',"r")
+lines=f.readlines()
+
+
+y = [(line.strip().split())for line in lines]
+f.close()
+f=open('/home/salahudeen/VirtualLab/neutron/ctu1.txt',"w")
+for i in range(0,elementstu1):
+    
+    f.write(str(y[i][0]) +' '+ str(tungstenc)+' '+ str(tungstenc)+' '+ str(tungstenc)+' '+ str(tungstenrho)+ "\n")
+
+f.close()
+
+
+
+f=open('/home/salahudeen/VirtualLab/neutron/epmacu.txt',"r")
+lines=f.readlines()
+
+
+y = [(line.strip().split())for line in lines]
+f.close()
+f=open('/home/salahudeen/VirtualLab/neutron/ccu.txt',"w")
+for i in range(0,elementscu):
+    
+    f.write(str(y[i][0]) +' '+ str(cuc)+' '+ str(cuc)+' '+ str(cuc)+ ' '+ str(curho)+ "\n")
+
+f.close()
+
+
+f=open('/home/salahudeen/VirtualLab/neutron/epmacucr.txt',"r")
+lines=f.readlines()
+
+
+y = [(line.strip().split())for line in lines]
+f.close()
+f=open('/home/salahudeen/VirtualLab/neutron/ccucr.txt',"w")
+for i in range(0,elementscucr):
+    
+    f.write(str(y[i][0]) +' '+ str(cucr)+' '+ str(cucr)+' '+ str(cucr)+' '+ str(cucrho)+ "\n")
+
+f.close()
+
+
+
+
+
+f=open('/home/salahudeen/VirtualLab/neutron/trp.txt',"w")
+for i in range(0,node):
+    
+    f.write(str(tmo) + "\n")
+f.close()      
+        
+     
+FIN()
+
+
+
+
+

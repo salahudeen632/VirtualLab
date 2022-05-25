@@ -1,0 +1,457 @@
+DEBUT(PAR_LOT = 'NON',LANG='EN')
+import sys
+import os
+import aster
+import aster_core
+from Utilitai import partition
+import string
+import numpy as N
+
+
+
+
+
+Mesh_21 = LIRE_MAILLAGE(FORMAT='MED',UNITE=21
+                    )
+
+
+
+
+
+Mesh_21=DEFI_GROUP (
+reuse =Mesh_21 ,
+MAILLAGE=Mesh_21 ,
+CREA_GROUP_NO =(
+                 _F(GROUP_MA = 'fixed',), 
+                
+                 _F(GROUP_MA = 'cu1',),
+  _F(GROUP_MA = 'cu3',),
+ _F(GROUP_MA = 'cu2',),_F(GROUP_MA = 'cu',),
+                     _F(GROUP_MA = 'conv',),
+              _F(GROUP_MA = 'load1',),    
+        
+                ),)
+
+
+Mesh_21 = DEFI_GROUP (reuse = Mesh_21, MAILLAGE= Mesh_21,
+
+CREA_GROUP_MA= (_F(NOM= 'cu4',DIFFE=('cu2', 'cu1')),
+),)
+
+
+Mesh_21=DEFI_GROUP (
+reuse =Mesh_21 ,
+MAILLAGE=Mesh_21 ,
+CREA_GROUP_NO =(
+                 _F(GROUP_MA = 'fixed',), 
+                
+               
+  _F(GROUP_MA = 'cu3',),
+ _F(GROUP_MA = 'cu',),_F(GROUP_MA = 'cu4',),
+                     _F(GROUP_MA = 'conv',),
+              _F(GROUP_MA = 'load1',),    
+        
+                ),)
+
+
+macmod2=AFFE_MODELE (
+MAILLAGE=Mesh_21 ,
+AFFE=_F ( TOUT='OUI' , PHENOMENE='THERMIQUE' , MODELISATION='3D' , ) ,
+)
+
+
+
+
+
+
+
+
+
+
+                        
+S1=CREA_CHAMP(INFO=2,TYPE_CHAM='NOEU_TEMP_R',
+                OPERATION='AFFE',
+                MODELE=macmod2,
+                AFFE=_F(TOUT='OUI',
+                        NOM_CMP=('TEMP',
+                                 ),
+                        VALE=(80.),
+
+
+                        ),);
+
+
+
+noeud=S1.EXTR_COMP('TEMP',[],1).noeud
+node=len(noeud)
+
+
+
+
+
+
+
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/node3.txt', noeud,fmt="%d")
+f=open('/home/salahudeen/temp_case/dislocation_tm2/noden3.txt',"w")
+f.write(str(int(node)))
+f.close()
+
+tmo=80
+
+
+f=open('/home/salahudeen/temp_case/dislocation_tm2/trp.txt',"w")
+for i in range(0,node):
+    
+    f.write(str(tmo) + "\n")
+f.close()      
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+macmod1=AFFE_MODELE (
+MAILLAGE=Mesh_21 ,
+AFFE=_F ( TOUT='OUI' , PHENOMENE='MECANIQUE' , MODELISATION='3D' , ) ,
+)
+E=400000
+NU=0.3
+
+LAMBDA=DEFI_CONSTANTE( VALE= E )
+MU=DEFI_CONSTANTE( VALE= NU )
+ZE=DEFI_CONSTANTE( VALE=0. )
+
+
+
+UMAT = DEFI_MATERIAU(
+            ELAS=_F ( E=400000 ,NU = 0.3 , ) ,
+            UMAT_FO=_F( LISTE_COEF = (LAMBDA,  MU, ZE)),
+           )
+
+
+
+
+LAMBDA6=DEFI_CONSTANTE( VALE= E )
+MU6=DEFI_CONSTANTE( VALE= NU )
+
+
+
+UMAT6 = DEFI_MATERIAU(
+            ELAS=_F ( E=400000 ,NU = 0.3 , ) ,
+            UMAT_FO=_F( LISTE_COEF = (LAMBDA6,  MU6, ZE)),
+           )
+
+
+           
+E3=400000
+NU3=0.3
+
+LAMBDA5=DEFI_CONSTANTE( VALE= E3 )
+MU5=DEFI_CONSTANTE( VALE= NU3 )
+ZE5=DEFI_CONSTANTE( VALE=0. )
+
+
+
+UMAT3 = DEFI_MATERIAU(
+            ELAS=_F ( E=400000 ,NU = 0.3 , ) ,
+            UMAT_FO=_F( LISTE_COEF = (LAMBDA5,  MU5, ZE5)),
+           )
+
+
+
+
+E1=128000
+NU1=0.34
+
+LAMBDA1=DEFI_CONSTANTE( VALE= E1 )
+MU1=DEFI_CONSTANTE( VALE= NU1 )
+
+
+
+
+UMAT1 = DEFI_MATERIAU(
+            ELAS=_F ( E=128000 ,NU = 0.3 , ) ,
+            UMAT_FO=_F( LISTE_COEF = (LAMBDA1,  MU1, ZE)),
+           )
+
+           
+
+
+
+
+
+E2=130000
+NU2=0.34
+
+LAMBDA2=DEFI_CONSTANTE( VALE= E2 )
+MU2=DEFI_CONSTANTE( VALE= NU2 )
+
+
+
+
+UMAT2 = DEFI_MATERIAU(
+            ELAS=_F ( E=130000 ,NU = 0.3 , ) ,
+            UMAT_FO=_F( LISTE_COEF = (LAMBDA2,  MU2, ZE)),
+           )
+
+           
+
+
+macmate=AFFE_MATERIAU (MAILLAGE=Mesh_21,
+AFFE=(_F ( GROUP_MA='cu' , MATER=UMAT , ) ,_F ( GROUP_MA='cu3' , MATER=UMAT2 , ),_F ( GROUP_MA='cu4' , MATER=UMAT2 , )  
+             ),)
+
+
+
+
+
+macBLOC = AFFE_CHAR_MECA (MODELE = macmod1,
+                       DDL_IMPO=(
+                                 _F(GROUP_MA ='fixed',DY=0,DX=0,DY=0),
+                                 
+
+                       ),)
+
+
+
+
+maclreel =DEFI_LIST_REEL(  DEBUT=0.0,
+                        INTERVALLE=(
+                        _F( PAS = 1,       JUSQU_A = 1),
+                       
+)
+)
+
+#####################################################
+
+
+DE=CREA_CHAMP(TYPE_CHAM='NOEU_DEPL_R',
+             OPERATION='AFFE',
+             MODELE=macmod1,
+             AFFE=_F(TOUT= 'OUI',
+                     NOM_CMP=('DX','DY','DZ',),
+                     VALE=(0.,0.,0.,),
+                     ),);
+
+
+S=CREA_CHAMP(INFO=2,TYPE_CHAM='ELGA_SIEF_R',
+                OPERATION='AFFE',
+                MODELE=macmod1,
+                AFFE=_F(TOUT= 'OUI',
+                        NOM_CMP=('SIXX','SIYY','SIZZ',
+                                 'SIXY','SIYZ','SIXZ',),
+                        VALE=(0.,0.,0.,0.,0.,0.,),
+                        ),);
+
+
+V=CREA_CHAMP(OPERATION='AFFE',
+                 TYPE_CHAM='ELGA_VARI_R',
+                 MODELE=macmod1,
+                 AFFE=_F(TOUT= 'OUI',
+                         NOM_CMP=('V1','V2','V3',
+                                 'V4','V5','V6','V7','V8'),
+                         VALE =   (  0.,0, 0 ,0,0,0,0,0))
+                 )
+
+
+ 
+
+
+epma=S.EXTR_COMP('SIXX',['cu'],1).maille
+noeud=DE.EXTR_COMP('DX',['cu'],1).noeud
+dxx=DE.EXTR_COMP('DX',['cu'],1).valeurs
+dyy=DE.EXTR_COMP('DY',['cu'],1).valeurs
+dzz=DE.EXTR_COMP('DZ',['cu'],1).valeurs
+sixx=S.EXTR_COMP('SIXX',['cu'],1).valeurs
+siyy=S.EXTR_COMP('SIYY',['cu'],1).valeurs
+sizz=S.EXTR_COMP('SIZZ',['cu'],1).valeurs
+sixy=S.EXTR_COMP('SIXY',['cu'],1).valeurs
+siyz=S.EXTR_COMP('SIYZ',['cu'],1).valeurs
+sixz=S.EXTR_COMP('SIXZ',['cu'],1).valeurs
+v1=V.EXTR_COMP('V1',['cu'],1).valeurs
+v2=V.EXTR_COMP('V2',['cu'],1).valeurs
+v3=V.EXTR_COMP('V3',['cu'],1).valeurs
+v4=V.EXTR_COMP('V4',['cu'],1).valeurs
+v5=V.EXTR_COMP('V5',['cu'],1).valeurs
+v6=V.EXTR_COMP('V6',['cu'],1).valeurs
+v7=V.EXTR_COMP('V7',['cu'],1).valeurs
+v8=V.EXTR_COMP('V8',['cu'],1).valeurs
+
+elements=len(epma)
+node=len(noeud)
+ft1 = open("/home/salahudeen/temp_case/dislocation_tm2/plas.dat","w") 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/dxx.txt', dxx, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/dyy.txt', dyy, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/dzz.txt', dzz, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sixx.txt', sixx, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/siyy.txt', siyy, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sizz.txt', sizz, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sixy.txt', sixy, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/siyz.txt', siyz, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sixz.txt', sixz, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v1.txt', v1, delimiter = '\t')
+
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v2.txt', v2, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v3.txt', v3, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v4.txt', v4, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v5.txt', v5, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v6.txt', v6, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v7.txt', v7, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v8.txt', v8, delimiter = '\t')
+epgpoint=S.EXTR_COMP('SIXX',['cu'],1).point
+eppoint=S.EXTR_COMP('SIXX',['cu'],1).sous_point
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/epgpoint.txt', epgpoint, fmt="%d")  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/eppoint.txt', eppoint, fmt="%d") 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/epma.txt', epma,fmt="%d")
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/node.txt', noeud,fmt="%d")
+
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/node.txt', noeud,fmt="%d")
+f=open('/home/salahudeen/temp_case/dislocation_tm2/noden.txt',"w")
+f.write(str(int(node)))
+f.close()
+
+
+
+
+
+epmacu=S.EXTR_COMP('SIXX',['cu3'],1).maille
+noeudcu=DE.EXTR_COMP('DX',['cu3'],1).noeud
+dxxcu=DE.EXTR_COMP('DX',['cu3'],1).valeurs
+dyycu=DE.EXTR_COMP('DY',['cu3'],1).valeurs
+dzzcu=DE.EXTR_COMP('DZ',['cu3'],1).valeurs
+sixxcu=S.EXTR_COMP('SIXX',['cu3'],1).valeurs
+siyycu=S.EXTR_COMP('SIYY',['cu3'],1).valeurs
+sizzcu=S.EXTR_COMP('SIZZ',['cu3'],1).valeurs
+sixycu=S.EXTR_COMP('SIXY',['cu3'],1).valeurs
+siyzcu=S.EXTR_COMP('SIYZ',['cu3'],1).valeurs
+sixzcu=S.EXTR_COMP('SIXZ',['cu3'],1).valeurs
+v1cu=V.EXTR_COMP('V1',['cu3'],1).valeurs
+
+
+
+v2cu=V.EXTR_COMP('V2',['cu3'],1).valeurs
+v3cu=V.EXTR_COMP('V3',['cu3'],1).valeurs
+v4cu=V.EXTR_COMP('V4',['cu3'],1).valeurs
+v5cu=V.EXTR_COMP('V5',['cu3'],1).valeurs
+v6cu=V.EXTR_COMP('V6',['cu3'],1).valeurs
+v7cu=V.EXTR_COMP('V7',['cu3'],1).valeurs
+v8cu=V.EXTR_COMP('V8',['cu3'],1).valeurs
+elementscu=len(epmacu)
+nodecu=len(noeudcu)
+
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/dxxcu.txt', dxxcu, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/dyycu.txt', dyycu, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/dzzcu.txt', dzzcu, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sixxcu.txt', sixxcu, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/siyycu.txt', siyycu, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sizzcu.txt', sizzcu, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sixycu.txt', sixycu, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/siyzcu.txt', siyzcu, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sixzcu.txt', sixzcu, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v1cu.txt', v1cu, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v2cu.txt', v2cu, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v3cu.txt', v3cu, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v4cu.txt', v4cu, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v5cu.txt', v5cu, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v6cu.txt', v6cu, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v7cu.txt', v7cu, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v8cu.txt', v8cu, delimiter = '\t')
+
+
+epgpointcu=S.EXTR_COMP('SIXX',['cu3'],1).point
+eppointcu=S.EXTR_COMP('SIXX',['cu3'],1).sous_point
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/epgpointcu.txt', epgpointcu, fmt="%d")  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/eppointcu.txt', eppointcu, fmt="%d") 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/epmacu.txt', epmacu,fmt="%d")
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/nodecu.txt', noeudcu,fmt="%d")
+
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/nodecu.txt', noeudcu,fmt="%d")
+f=open('/home/salahudeen/temp_case/dislocation_tm2/nodencu.txt',"w")
+f.write(str(int(nodecu)))
+f.close()
+
+
+
+
+
+epmacuz=S.EXTR_COMP('SIXX',['cu4'],1).maille
+noeudcuz=DE.EXTR_COMP('DX',['cu4'],1).noeud
+dxxcuz=DE.EXTR_COMP('DX',['cu4'],1).valeurs
+dyycuz=DE.EXTR_COMP('DY',['cu4'],1).valeurs
+dzzcuz=DE.EXTR_COMP('DZ',['cu4'],1).valeurs
+sixxcuz=S.EXTR_COMP('SIXX',['cu4'],1).valeurs
+siyycuz=S.EXTR_COMP('SIYY',['cu4'],1).valeurs
+sizzcuz=S.EXTR_COMP('SIZZ',['cu4'],1).valeurs
+sixycuz=S.EXTR_COMP('SIXY',['cu4'],1).valeurs
+siyzcuz=S.EXTR_COMP('SIYZ',['cu4'],1).valeurs
+sixzcuz=S.EXTR_COMP('SIXZ',['cu4'],1).valeurs
+
+
+v1cuz=V.EXTR_COMP('V1',['cu4'],1).valeurs
+
+
+
+v2cuz=V.EXTR_COMP('V2',['cu4'],1).valeurs
+v3cuz=V.EXTR_COMP('V3',['cu4'],1).valeurs
+v4cuz=V.EXTR_COMP('V4',['cu4'],1).valeurs
+v5cuz=V.EXTR_COMP('V5',['cu4'],1).valeurs
+v6cuz=V.EXTR_COMP('V6',['cu4'],1).valeurs
+v7cuz=V.EXTR_COMP('V7',['cu4'],1).valeurs
+v8cuz=V.EXTR_COMP('V8',['cu4'],1).valeurs
+
+elementscuz=len(epmacuz)
+nodecuz=len(noeudcuz)
+
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/dxxcuz.txt', dxxcuz, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/dyycuz.txt', dyycuz, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/dzzcuz.txt', dzzcuz, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sixxcuz.txt', sixxcuz, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/siyycuz.txt', siyycuz, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sizzcuz.txt', sizzcuz, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sixycuz.txt', sixycuz, delimiter = '\t')  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/siyzcuz.txt', siyzcuz, delimiter = '\t') 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/sixzcuz.txt', sixzcuz, delimiter = '\t') 
+
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v1cuz.txt', v1cuz, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v2cuz.txt', v2cuz, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v3cuz.txt', v3cuz, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v4cuz.txt', v4cuz, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v5cuz.txt', v5cuz, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v6cuz.txt', v6cuz, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v7cuz.txt', v7cuz, delimiter = '\t')
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/v8cuz.txt', v8cuz, delimiter = '\t')
+
+
+epgpointcuz=S.EXTR_COMP('SIXX',['cu4'],1).point
+eppointcuz=S.EXTR_COMP('SIXX',['cu4'],1).sous_point
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/epgpointcuz.txt', epgpointcuz, fmt="%d")  
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/eppointcuz.txt', eppointcuz, fmt="%d") 
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/epmacuz.txt', epmacuz,fmt="%d")
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/nodecuz.txt', noeudcuz,fmt="%d")
+
+N.savetxt('/home/salahudeen/temp_case/dislocation_tm2/nodecuz.txt', noeudcuz,fmt="%d")
+f=open('/home/salahudeen/temp_case/dislocation_tm2/nodencuz.txt',"w")
+f.write(str(int(nodecuz)))
+f.close()
+
+
+
+        
+     
+FIN()
+
+
+
+
+

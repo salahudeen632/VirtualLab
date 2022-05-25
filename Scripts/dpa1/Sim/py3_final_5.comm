@@ -1,0 +1,2236 @@
+DEBUT(PAR_LOT = 'NON',LANG='EN')
+import sys
+import os
+import aster
+import aster_core
+from Utilitai import partition
+import string
+import numpy as N
+import AsterFunc
+
+SimDict = AsterFunc.GetSimDict()
+Parameters = SimDict['Parameters']
+
+
+
+myPath='/home/salahudeen/VirtualLab/dpas2'
+
+
+path1 = os.path.join(myPath,'stress'+str(int(getattr(Parameters,'dpa',None)))+'.dat')
+path2 = os.path.join(myPath,'prin'+str(int(getattr(Parameters,'dpa',None)))+'.dat')
+path3 = os.path.join(myPath,'plastic'+str(int(getattr(Parameters,'dpa',None)))+'.dat')
+path4 = os.path.join(myPath,'temp'+str(int(getattr(Parameters,'dpa',None)))+'.dat')
+path5 = os.path.join(myPath,'stress1'+str(int(getattr(Parameters,'dpa',None)))+'.dat')
+path6 = os.path.join(myPath,'prin1'+str(int(getattr(Parameters,'dpa',None)))+'.dat')
+path7 = os.path.join(myPath,'plastic1'+str(int(getattr(Parameters,'dpa',None)))+'.dat')
+path8 = os.path.join(myPath,'temp1'+str(int(getattr(Parameters,'dpa',None)))+'.dat')
+
+Mesh_21 = LIRE_MAILLAGE(FORMAT='MED',UNITE=20
+                    )
+
+
+
+
+
+
+Mesh_21=DEFI_GROUP (
+reuse =Mesh_21 ,
+MAILLAGE=Mesh_21 ,
+CREA_GROUP_NO =(
+                 _F(GROUP_MA = 'fixed',), 
+                
+               
+  _F(GROUP_MA = 'cu3',),
+ _F(GROUP_MA = 'cu',),_F(GROUP_MA = 'cu4',),
+                     _F(GROUP_MA = 'cov',),
+              _F(GROUP_MA = 'load1',),     _F(GROUP_MA = 'fix1s',),
+                _F(GROUP_MA = 'po',),
+              _F(GROUP_MA = 'po1',),  _F(GROUP_MA = 'insu',),
+                
+        
+                ),)
+
+
+macmod1=AFFE_MODELE (
+MAILLAGE=Mesh_21 ,
+AFFE=_F ( TOUT='OUI' , PHENOMENE='THERMIQUE' , MODELISATION='3D' , ) ,
+)
+
+
+
+
+
+         
+CONDFtun=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   -263.6832298	,	.2064220183	,
+-235.7329193	,	.2029816514	,
+-207.7826087	,	.1995412844	,
+-179.8322981	,	.1961009174	,
+-145.6708075	,	.1915137615	,
+-120.826087	,	.1880733945	,
+-86.66459627	,	.1846330275	,
+-55.60869565	,	.1811926606	,
+-21.44720497	,	.1766055046	,
+3.397515528	,	.1743119266	,
+28.24223602	,	.1720183486	,
+53.08695652	,	.1697247706	,
+74.82608696	,	.1674311927	,
+105.8819876	,	.1639908257	,
+130.7267081	,	.1616972477	,
+155.5714286	,	.1594036697	,
+186.6273292	,	.1571100917	,
+217.6832298	,	.1536697248	,
+261.1614907	,	.1502293578	,
+292.2173913	,	.1479357798	,
+332.5900621	,	.1444954128	,
+354.3291925	,	.1433486239	,
+382.2795031	,	.1410550459	,
+410.2298137	,	.1387614679	,
+435.0745342	,	.1376146789	,
+466.1304348	,	.1353211009	,
+503.3975155	,	.1330275229	,
+525.136646	,	.1318807339	,
+546.8757764	,	.130733945	,
+587.2484472	,	.128440367	,
+615.1987578	,	.126146789	,
+652.4658385	,	.123853211	,
+695.9440994	,	.122706422	,
+730.1055901	,	.119266055	,
+779.7950311	,	.1181192661	,
+826.378882	,	.1169724771	,
+879.173913	,	.1158256881	,
+919.5465839	,	.1146788991	,
+975.447205	,	.1135321101	,
+1018.925466	,	.1112385321	,
+1068.614907	,	.1112385321	,
+1102.776398	,	.1089449541	,
+1158.677019	,	.1089349541	,
+1189.732919	,	.1066513761	,
+1214.57764	,	.1066513761	,
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+CONDF1cu=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( -266.7888199	,	.4220183486	,
+-235.7329193	,	.4197247706	,
+-195.3602484	,	.4174311927	,
+-148.7763975	,	.4128440367	,
+-111.5093168	,	.4105504587	,
+-58.71428571	,	.4082568807	,
+-18.34161491	,	.4036697248	,
+18.92546584	,	.4013761468	,
+59.29813665	,	.3990825688	,
+105.8819876	,	.3956422018	,
+155.5714286	,	.3922018349	,
+202.1552795	,	.3899082569	,
+245.6335404	,	.3864678899	,
+286.0062112	,	.3841743119	,
+317.0621118	,	.3818807339	,
+348.1180124	,	.379587156	,
+382.2795031	,	.376146789	,
+425.757764	,	.375	,
+
+
+                                        ),
+                                         PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+         
+CONDFcur=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(  -266.7888199	,	.3383027523	,
+-248.1552795	,	.3383027523	,
+-226.4161491	,	.3394495413	,
+-182.9378882	,	.3405963303	,
+-151.8819876	,	.3383027523	,
+-111.5093168	,	.3371559633	,
+-74.24223602	,	.3337155963	,
+-33.86956522	,	.3291284404	,
+9.608695652	,	.3245412844	,
+65.50931677	,	.3153669725	,
+105.8819876	,	.3084862385	,
+146.2546584	,	.3004587156	,
+183.5217391	,	.2935779817	,
+217.6832298	,	.2844036697	,
+251.8447205	,	.2763761468	,
+286.0062112	,	.2694954128	,
+326.378882	,	.2580275229	,
+357.4347826	,	.248853211	,
+385.3850932	,	.2431192661	,
+404.0186335	,	.2385321101	,
+425.757764	,	.2339449541	,
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+SPETUN=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( -256.8709677	,	0.002309086	,
+-231.0645161	,	0.002309086	,
+-195.5806452	,	0.00235481	,
+-147.1935484	,	0.002400534	,
+-82.67741935	,	0.002446259	,
+-11.70967742	,	0.002491983	,
+56.03225806	,	0.002537708	,
+162.483871	,	0.002606295	,
+249.5806452	,	0.002629157	,
+336.6774194	,	0.002697743	,
+397.9677419	,	0.002743468	,
+488.2903226	,	0.002789192	,
+572.1612903	,	0.002880641	,
+646.3548387	,	0.002880641	,
+730.2258065	,	0.002949228	,
+810.8709677	,	0.003040677	,
+904.4193548	,	0.003063539	,
+981.8387097	,	0.003086401	,
+1039.903226	,	0.003063539	,
+1075.387097	,	0.003086401	,
+1127	,	0.003109264	,
+1162.483871	,	0.003132126	,
+1204.419355	,	0.00317785	,
+
+                                        ),
+                                         PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+SPECUCR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( -269.7741935	,	0.003288171	,
+-234.2903226	,	0.003330736	,
+-185.9032258	,	0.003383943	,
+-118.1612903	,	0.003415867	,
+-47.19354839	,	0.003469074	,
+17.32258065	,	0.003511639	,
+88.29032258	,	0.003564846	,
+162.483871	,	0.003639335	,
+239.9032258	,	0.0036819	,
+291.516129	,	0.003745748	,
+349.5806452	,	0.003809596	,
+388.2903226	,	0.003830879	,
+407.6451613	,	0.003862803	,
+
+
+                                        ),
+                                         PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+Alum1 = DEFI_MATERIAU(
+                     THER_NL=_F(LAMBDA=CONDFtun	,
+                             RHO_CP=SPETUN))
+
+Alum2 = DEFI_MATERIAU(
+                     THER_NL=_F(LAMBDA=CONDF1cu	,
+                             RHO_CP=SPECUCR))
+
+Alum3 = DEFI_MATERIAU(
+                     THER_NL=_F(LAMBDA=CONDFcur	,
+                             RHO_CP=SPECUCR))
+
+mac = AFFE_MATERIAU(MAILLAGE = Mesh_21 ,
+                       
+                       AFFE=(
+
+_F(GROUP_MA='cu' , MATER=Alum1),_F(GROUP_MA='cu3' , MATER=Alum2),_F(GROUP_MA='cu4' , MATER=Alum3),),)
+                                 
+
+maclreel =DEFI_LIST_REEL(  DEBUT=0,
+                        INTERVALLE=(
+                        _F( PAS =  .02,    JUSQU_A = 10),
+                       
+)
+)
+maclree =DEFI_LIST_REEL(  DEBUT=10,
+                        INTERVALLE=(
+                        _F(     JUSQU_A = 20,NOMBRE=500),
+                       
+)
+)
+Conv= AFFE_CHAR_THER( ECHANGE=_F(COEF_H=1e-1,
+                                     GROUP_MA=('cov', ),
+                                     TEMP_EXT=80),
+                          MODELE=macmod1)
+
+
+
+
+
+
+
+f=open('/home/salahudeen/VirtualLab/dpas/noden3.txt',"r")
+lines=f.readlines()
+noden = [(line.strip().split())for line in lines]
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/trp.txt',"r")
+lines=f.readlines()
+
+temp = [(line.strip().split())for line in lines]
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/node3.txt',"r")
+lines=f.readlines()
+
+temp1 = [(line.strip().split())for line in lines]
+f.close()
+
+
+nd=[]
+for i in range(int(noden[0][0])):
+    nd.append('N'+str(int(temp1[i][0])))
+
+
+nd1=[]
+for i in range(int(noden[0][0])):
+    nd1.append(float(temp[i][0]))
+
+
+
+
+TAB13=CREA_TABLE (LISTE= (_F (PARA='NOEUD',LISTE_K= nd,TYPE_K='K8',),
+		           
+		              _F (PARA='TEMP',LISTE_R= ((nd1) ),),                ),) 
+
+
+
+
+       
+
+IMPR_TABLE (UNITE=78,TABLE=TAB13,FORMAT='ASTER')
+         
+TT21=LIRE_TABLE (UNITE=78,                 
+                 FORMAT='ASTER', )  
+                        
+
+
+
+S12=CREA_CHAMP(MODELE=macmod1,
+	        MAILLAGE=Mesh_21, OPERATION='EXTR', TABLE=TT21, TYPE_CHAM='NOEU_TEMP_R') 
+
+
+
+
+
+
+INSU1= AFFE_CHAR_THER(MODELE=macmod1,     
+                       FLUX_REP = (
+                              _F(GROUP_MA=('load1', ),       ## Heat flux defined by a formula     
+                                    FLUN = 10,),
+                             ),);
+
+
+
+
+
+SOURCE=CREA_CHAMP(TYPE_CHAM='ELGA_SOUR_R', #important
+MODELE=macmod1,
+OPERATION='AFFE',
+AFFE=_F(TOUT='OUI',
+NOM_CMP='SOUR',
+VALE=0,),);
+
+
+myPath='/home/salahudeen/VirtualLab/dpas'
+
+
+path9 = os.path.join(myPath,'tempneu'+'.dat')
+
+f6=open(path9,"r")
+lines=f6.readlines()
+noden1 = [(line.strip().split())for line in lines]
+e=len(noden1)
+
+
+
+TT42=[]
+TT22=[]
+TT12=[]
+TT32=[]
+for j in range(0,e):
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+    TT42.append('M'+ str(int(noden1[j][0])+int(1))) 
+ 
+
+    
+    
+    TT12.append((float(noden1[j][1])/13)) 
+    TT12.append((float(noden1[j][1])/13)) 
+    TT12.append((float(noden1[j][1])/13)) 
+    TT12.append((float(noden1[j][1])/13)) 
+    TT12.append((float(noden1[j][1])/13)) 
+    TT12.append((float(noden1[j][1])/13)) 
+    TT12.append((float(noden1[j][1])/13)) 
+    TT12.append((float(noden1[j][1])/13))
+    TT22.append((int(1))) 
+    TT22.append((int(2))) 
+    TT22.append((int(3))) 
+    TT22.append((int(4))) 
+    TT22.append((int(5))) 
+    TT22.append((int(6))) 
+    TT22.append((int(7))) 
+    TT22.append((int(8)))
+ 
+     
+     
+  
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1)))
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1))) 
+    TT32.append((int(1)))
+    
+
+
+f6.close()
+    
+TAB12=CREA_TABLE (LISTE= (_F (PARA='MAILLE',LISTE_K= TT42,TYPE_K='K8',),_F (PARA='POINT',LISTE_I= ((TT22) ),),_F (PARA='SOUS_POINT',LISTE_I= ((TT32) ),),
+		           
+		              _F (PARA='SOUR',LISTE_R= ((TT12) ),),     ),) 
+
+IMPR_TABLE (UNITE=81,TABLE=TAB12,FORMAT='ASTER')
+         
+TT6=LIRE_TABLE (UNITE=81,                  
+                 FORMAT='ASTER', )
+
+
+DE5=CREA_CHAMP(MODELE=macmod1,
+	        MAILLAGE=Mesh_21, OPERATION='EXTR',OPTION='SOUR_ELGA',PROL_ZERO='OUI',
+ TABLE=TT6, TYPE_CHAM='ELGA_SOUR_R') 
+
+CH_THER=AFFE_CHAR_THER(MODELE=macmod1,
+SOURCE=_F(SOUR_CALCULEE=DE5,), #important
+);
+
+     
+rth=THER_NON_LINE(MODELE=macmod1,
+                       CHAM_MATER=mac,
+                      EXCIT=(
+                    _F(CHARGE=CH_THER), 
+                     _F(CHARGE=Conv),  _F(CHARGE=INSU1),  
+
+ 
+                 
+ 
+ 
+                       ),INCREMENT=_F ( LIST_INST=maclreel , ) ,ETAT_INIT=_F(CHAM_NO=S12),SOLVEUR=_F(RENUM='PORD',METHODE='MUMPS'), 
+                       CONVERGENCE=_F(
+                                     
+                                      ITER_GLOB_MAXI=100,),
+                      );
+     
+
+
+
+
+resultsth='resultsth'+'.rmed'
+
+ 
+
+path11 ='./REPE_OUT/'
+pathy1=os.path.join(path11,resultsth) 
+    
+
+
+DEFI_FICHIER(FICHIER=pathy1, UNITE=72)
+
+
+
+
+
+
+IMPR_RESU (
+FORMAT='MED' ,
+RESU = (
+#the result for 3D is from the-projected results
+_F (
+RESULTAT=rth ,
+NOM_CHAM = ( 'TEMP') ,
+),
+
+),
+UNITE=72
+);
+
+S22=CREA_CHAMP(TYPE_CHAM='NOEU_TEMP_R',
+                OPERATION='EXTR',
+              
+               RESULTAT=rth,
+                NOM_CHAM=('TEMP',),
+                                 
+                      NUME_ORDRE=500,
+
+
+                        )      
+
+
+
+   
+rth1=THER_NON_LINE(MODELE=macmod1,
+                       CHAM_MATER=mac,
+                      EXCIT=(
+                   
+                     _F(CHARGE=Conv), 
+
+ 
+                 
+ 
+ 
+                       ),INCREMENT=_F ( LIST_INST=maclree , ) ,ETAT_INIT=_F(CHAM_NO=S22),SOLVEUR=_F(RENUM='PORD',METHODE='MUMPS'), 
+                       CONVERGENCE=_F(
+                                     
+                                      ITER_GLOB_MAXI=100,),
+                      );
+     
+
+
+
+
+         
+YTU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(  80	,	242000	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+NUTU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.3	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+ALTU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.000005	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+DSTU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	0	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+TEMPI=80
+
+
+macmod2=AFFE_MODELE (
+MAILLAGE=Mesh_21 ,
+AFFE=_F ( TOUT='OUI' , PHENOMENE='MECANIQUE' , MODELISATION='3D' , ) ,
+)
+E=400000
+NU=0.3
+
+
+myPath='/home/salahudeen/VirtualLab/dpas'
+MAT=[]
+dpa=[]
+path1 = os.path.join(myPath,'dpatot')
+f=open(path1,"r")
+lines=f.readlines()
+for line in lines:
+    dpa.append(float(line))
+lend=len(dpa)
+
+f.close()
+dpa1=[]
+for i in range(lend):
+    dpa1.append(i)
+dpaf, dpaf1 = zip(*sorted(zip(dpa, dpa1)))
+dpan=[]
+for i in range(0,15):
+    dpan.append(i) 
+
+YTUN=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   
+100	,	675	,
+250	,	554	,
+750	,	377	,
+1250	,	255	,
+1500	,	192	,
+
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+
+YCOP=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   
+80	,	65	,
+250	,	57	,
+750	,	50	,
+1250	,	49	,
+1500	,	34	,
+
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+TEMPI=80
+
+
+ATUN = DEFI_MATERIAU ( ELAS_FO=_F ( E=YTU ,NU = NUTU ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALTU ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSCU,SY=YTUN) ,)
+ACU = DEFI_MATERIAU ( ELAS_FO=_F ( E=YCU ,NU = NUCU ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALCU ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSCU,SY=YCOP) ,)
+ACUR = DEFI_MATERIAU ( ELAS_FO=_F ( E=YCUR ,NU = NUCUR ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALCUR ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSCU,SY=YSCUR) ,)
+
+
+
+MAT.append({'GROUP_MA':'cu3', 'MATER': ACU})
+
+MAT.append({'GROUP_MA':'cu', 'MATER': ATUN})
+
+
+
+dpalen=len(dpan)
+AC=[None]*15
+AC1=[None]*15
+MAT1=[]
+for i in range(15):
+    meshg=[]
+    yield1=[]
+    path1 = os.path.join(myPath,'dpatu'+ str(0))
+    f=open(path1,"r")
+    lines=f.readlines()
+    temp1 = [(line.strip().split())for line in lines]
+    
+    for j in range(len(dpa1)):
+        pathm = os.path.join(myPath,'materialstu.txt')
+        f5=open(pathm,"r")
+        lines=f5.readlines()
+        tempm = [(line.strip().split())for line in lines]
+        if (int(dpan[i])==int(dpaf1[j])):
+         
+           for k in range(len(tempm[j])-1):
+               yield1.append(float(tempm[j][k+1]))
+               print(yield1)   
+    AC[i]=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( yield1 ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+    AC1[i] = DEFI_MATERIAU ( ELAS_FO=_F ( E=YTU ,NU = NUTU ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALTU ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSTU,SY=AC[i]) ,)
+    path1 = os.path.join(myPath,'heatingneutu'+ str(0)+'_dpa'+str(i))
+    f6=open(path1,"r")
+    lines=f6.readlines()
+    tempg = [(line.strip().split())for line in lines]
+    for kk in range(len(tempg)):
+        meshg.append('M'+str(int(tempg[kk][2])))
+    MAT1.append({'MAILLE':meshg, 'MATER': AC1[i]})
+    print(MAT1)
+
+f.close()
+f6.close()
+f5.close()
+
+
+         
+YCU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(  80	,	128000	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+NUCU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.3	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+ALCU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.000023	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+DSCU=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	0	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+TEMPI=80
+
+
+
+myPath='/home/salahudeen/VirtualLab/dpas'
+
+dpa=[]
+path1 = os.path.join(myPath,'dpatotcu')
+f=open(path1,"r")
+lines=f.readlines()
+for line in lines:
+    dpa.append(float(line))
+lend=len(dpa)
+f.close()
+
+dpa1=[]
+for i in range(lend):
+    dpa1.append(i)
+dpaf, dpaf1 = zip(*sorted(zip(dpa, dpa1)))
+dpan=[]
+for i in range(0,10):
+    dpan.append(i) 
+
+
+
+
+ACU=[None]*10
+ACU1=[None]*10
+
+for i in range(10):
+    meshg=[]
+    yield1=[]
+    path1 = os.path.join(myPath,'dpacu'+ str(0))
+    f=open(path1,"r")
+    lines=f.readlines()
+    temp1 = [(line.strip().split())for line in lines]
+    
+    for j in range(len(dpa1)):
+        pathm = os.path.join(myPath,'materialscu.txt')
+        f5=open(pathm,"r")
+        lines=f5.readlines()
+        tempm = [(line.strip().split())for line in lines]
+        if (int(dpan[i])==int(dpaf1[j])):
+           print(len(tempm[j]))
+           for k in range(len(tempm[j])-1):
+               yield1.append(float(tempm[j][k+1]))
+               print(yield1)   
+    ACU[i]=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( yield1 ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+    ACU1[i] = DEFI_MATERIAU ( ELAS_FO=_F ( E=YCU ,NU = NUCU ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALCU ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSCU,SY=ACU[i]) ,)
+    path1 = os.path.join(myPath,'heatingneucu'+ str(0)+'_dpa'+str(i))
+    f6=open(path1,"r")
+    lines=f6.readlines()
+    tempg = [(line.strip().split())for line in lines]
+    for kk in range(len(tempg)):
+        meshg.append('M'+str(int(tempg[kk][2])))
+    MAT1.append({'MAILLE':meshg, 'MATER': ACU1[i]})
+    print(MAT1)
+
+f.close()
+f5.close()
+f6.close()   
+
+
+
+myPath='/home/salahudeen/VirtualLab/dpas'
+
+dpa=[]
+path1 = os.path.join(myPath,'dpatot')
+f=open(path1,"r")
+lines=f.readlines()
+for line in lines:
+    dpa.append(float(line))
+lend=len(dpa)
+
+f.close()
+dpa1=[]
+for i in range(lend):
+    dpa1.append(i)
+dpaf, dpaf1 = zip(*sorted(zip(dpa, dpa1)))
+dpan=[]
+for i in range(15,30):
+    dpan.append(i) 
+
+BC=[None]*15
+BC1=[None]*15
+MAT2=[]
+for i in range(15):
+    meshg=[]
+    yield1=[]
+    path1 = os.path.join(myPath,'dpatu'+ str(1))
+    f=open(path1,"r")
+    lines=f.readlines()
+    temp1 = [(line.strip().split())for line in lines]
+    
+    for j in range(len(dpa1)):
+        pathm = os.path.join(myPath,'materialstu.txt')
+        f5=open(pathm,"r")
+        lines=f5.readlines()
+        tempm = [(line.strip().split())for line in lines]
+        if (int(dpan[i])==int(dpaf1[j])):
+         
+           for k in range(len(tempm[j])-1):
+               yield1.append(float(tempm[j][k+1]))
+               print(yield1)   
+    BC[i]=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( yield1 ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+    BC1[i] = DEFI_MATERIAU ( ELAS_FO=_F ( E=YTU ,NU = NUTU ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALTU ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSTU,SY=AC[i]) ,)
+    path1 = os.path.join(myPath,'heatingneutu'+ str(1)+'_dpa'+str(i))
+    f6=open(path1,"r")
+    lines=f6.readlines()
+    tempg = [(line.strip().split())for line in lines]
+    for kk in range(len(tempg)):
+        meshg.append('M'+str(int(tempg[kk][2])))
+    MAT2.append({'MAILLE':meshg, 'MATER': AC1[i]})
+    print(MAT2)
+
+f.close()
+f6.close()
+f5.close()
+
+
+myPath='/home/salahudeen/VirtualLab/dpas'
+
+dpa=[]
+path1 = os.path.join(myPath,'dpatotcu')
+f=open(path1,"r")
+lines=f.readlines()
+for line in lines:
+    dpa.append(float(line))
+lend=len(dpa)
+f.close()
+
+dpa1=[]
+for i in range(lend):
+    dpa1.append(i)
+dpaf, dpaf1 = zip(*sorted(zip(dpa, dpa1)))
+dpan=[]
+for i in range(10,20):
+    dpan.append(i) 
+
+
+BCU=[None]*10
+BCU1=[None]*10
+
+for i in range(10):
+    meshg=[]
+    yield1=[]
+    path1 = os.path.join(myPath,'dpacu'+ str(1))
+    f=open(path1,"r")
+    lines=f.readlines()
+    temp1 = [(line.strip().split())for line in lines]
+    
+    for j in range(len(dpa1)):
+        pathm = os.path.join(myPath,'materialscu.txt')
+        f5=open(pathm,"r")
+        lines=f5.readlines()
+        tempm = [(line.strip().split())for line in lines]
+        if (int(dpan[i])==int(dpaf1[j])):
+           print(len(tempm[j]))
+           for k in range(len(tempm[j])-1):
+               yield1.append(float(tempm[j][k+1]))
+               print(yield1)   
+    BCU[i]=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=( yield1 ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+    BCU1[i] = DEFI_MATERIAU ( ELAS_FO=_F ( E=YCU ,NU = NUCU ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALCU ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSCU,SY=ACU[i]) ,)
+    path1 = os.path.join(myPath,'heatingneucu'+ str(1)+'_dpa'+str(i))
+    f6=open(path1,"r")
+    lines=f6.readlines()
+    tempg = [(line.strip().split())for line in lines]
+    for kk in range(len(tempg)):
+        meshg.append('M'+str(int(tempg[kk][2])))
+    MAT2.append({'MAILLE':meshg, 'MATER': ACU1[i]})
+    print(MAT2)
+
+f.close()
+f5.close()
+f6.close() 
+
+
+
+
+
+
+
+
+
+
+
+    
+YCUR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(  80	,	128000	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+NUCUR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.3	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+ALCUR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	.000023	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+DSCUR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   80	,	0	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+YSCUR=DEFI_FONCTION(       NOM_PARA='TEMP',
+                                 VALE=(   
+-253.7280514	,	479.7641996	,
+-234.4561028	,	471.4048839	,
+-189.4882227	,	464.1721811	,
+-144.5203426	,	454.5641813	,
+-102.764454	,	443.7761626	,
+-61.00856531	,	431.8004954	,
+-32.1006424	,	421.0429944	,
+-3.192719486	,	412.6607903	,
+19.29122056	,	407.8567904	,
+44.98715203	,	400.6698642	,
+89.95503212	,	385.1236223	,
+118.862955	,	377.9290666	,
+141.3468951	,	369.5621214	,
+189.5267666	,	352.8206015	,
+221.6466809	,	339.6801742	,
+276.2505353	,	318.1728016	,
+318.006424	,	301.4465406	,
+359.7623126	,	290.6585218	,
+391.882227	,	278.7057429	,
+414.366167	,	269.1511492	,
+
+
+                                          ),
+                                        PROL_DROITE='CONSTANT',
+                                        PROL_GAUCHE='CONSTANT',)
+
+
+TEMPI=80
+
+
+
+ACUR1 = DEFI_MATERIAU ( ELAS_FO=_F ( E=YCUR ,NU = NUCUR ,TEMP_DEF_ALPHA=TEMPI, ALPHA=ALCUR ) , ECRO_LINE_FO=_F (D_SIGM_EPSI=DSCU,SY=YSCUR) ,)
+
+
+MAT1.append({'GROUP_MA':'cu4', 'MATER': ACUR})
+
+MAT.append({'GROUP_MA':'cu4', 'MATER': ACUR})
+
+
+MAT2.append({'GROUP_MA':'cu4', 'MATER': ACUR})
+
+DX1=[]
+f=open('/home/salahudeen/VirtualLab/dpas/dxx.txt',"r")
+for line in f:
+    DX1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/dxxcu.txt',"r")
+for line in f:
+    DX1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/dxxcuz.txt',"r")
+for line in f:
+    DX1.append(float(line.strip('\n')))
+f.close()
+
+
+DY1=[]
+f=open('/home/salahudeen/VirtualLab/dpas/dyy.txt',"r")
+for line in f:
+    DY1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/dyycu.txt',"r")
+for line in f:
+    DY1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/dyycuz.txt',"r")
+for line in f:
+    DY1.append(float(line.strip('\n')))
+f.close()
+
+DZ1=[]
+f=open('/home/salahudeen/VirtualLab/dpas/dzz.txt',"r")
+for line in f:
+    DZ1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/dzzcu.txt',"r")
+for line in f:
+    DZ1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/dzzcuz.txt',"r")
+for line in f:
+    DZ1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/noden.txt',"r")
+lines=f.readlines()
+noden = [(line.strip().split())for line in lines]
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/nodencu.txt',"r")
+lines=f.readlines()
+nodencu = [(line.strip().split())for line in lines]
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/nodencuz.txt',"r")
+lines=f.readlines()
+nodencuz = [(line.strip().split())for line in lines]
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/node.txt',"r")
+lines=f.readlines()
+
+temp1 = [(line.strip().split())for line in lines]
+f.close()
+
+
+f=open('/home/salahudeen/VirtualLab/dpas/nodecu.txt',"r")
+lines=f.readlines()
+
+temp2 = [(line.strip().split())for line in lines]
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/nodecuz.txt',"r")
+lines=f.readlines()
+
+temp3 = [(line.strip().split())for line in lines]
+f.close()
+
+for i in range(int(noden[0][0])):
+    nd.append('N'+str(int(temp1[i][0])))
+
+for i in range(int(nodencu[0][0])):
+    nd.append('N'+str(int(temp2[i][0])))
+for i in range(int(nodencuz[0][0])):
+    nd.append('N'+str(int(temp3[i][0])))
+
+TAB=CREA_TABLE (LISTE= (_F (PARA='NOEUD',LISTE_K= nd,TYPE_K='K8',),
+		           
+		              _F (PARA='DX',LISTE_R= ((DX1) ),),  _F (PARA='DY',LISTE_R= ((DY1) ),), _F (PARA='DZ',LISTE_R= ((DZ1) ),),               ),) 
+
+
+IMPR_TABLE (UNITE=79,TABLE=TAB,FORMAT='ASTER')
+         
+TT2=LIRE_TABLE (UNITE=79,                  
+                 FORMAT='ASTER', ) 
+
+sxx1=[]
+f=open('/home/salahudeen/VirtualLab/dpas/sixx.txt',"r")
+for line in f:
+    sxx1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/sixxcu.txt',"r")
+for line in f:
+    sxx1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/sixxcuz.txt',"r")
+for line in f:
+    sxx1.append(float(line.strip('\n')))
+
+f.close()
+
+
+
+syy1=[]
+f=open('/home/salahudeen/VirtualLab/dpas/siyy.txt',"r")
+for line in f:
+    syy1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/siyycu.txt',"r")
+for line in f:
+    syy1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/siyycuz.txt',"r")
+for line in f:
+    syy1.append(float(line.strip('\n')))
+f.close()
+
+
+szz1=[]
+f=open('/home/salahudeen/VirtualLab/dpas/sizz.txt',"r")
+for line in f:
+    szz1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/sizzcu.txt',"r")
+for line in f:
+    szz1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/sizzcuz.txt',"r")
+for line in f:
+    szz1.append(float(line.strip('\n')))
+f.close()  
+    
+sxy1=[]
+f=open('/home/salahudeen/VirtualLab/dpas/sixy.txt',"r")
+for line in f:
+    sxy1.append(float(line.strip('\n')))
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/sixycu.txt',"r")
+for line in f:
+    sxy1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/sixycuz.txt',"r")
+for line in f:
+    sxy1.append(float(line.strip('\n')))
+f.close()
+
+
+syz1=[]
+f=open('/home/salahudeen/VirtualLab/dpas/siyz.txt',"r")
+for line in f:
+    syz1.append(float(line.strip('\n')))
+f.close()
+
+
+f=open('/home/salahudeen/VirtualLab/dpas/siyzcu.txt',"r")
+for line in f:
+    syz1.append(float(line.strip('\n')))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/siyzcuz.txt',"r")
+for line in f:
+    syz1.append(float(line.strip('\n')))
+
+sxz1=[]
+f=open('/home/salahudeen/VirtualLab/dpas/sixz.txt',"r")
+for line in f:
+    sxz1.append(float(line.strip('\n'))) 
+f.close() 
+  
+f=open('/home/salahudeen/VirtualLab/dpas/sixzcu.txt',"r")
+for line in f:
+    sxz1.append(float(line.strip('\n')))
+f.close() 
+f=open('/home/salahudeen/VirtualLab/dpas/sixzcuz.txt',"r")
+for line in f:
+    sxz1.append(float(line.strip('\n')))  
+f.close() 
+
+epma=[]
+f=open('/home/salahudeen/VirtualLab/dpas/epma.txt',"r")
+for line in f:
+    epma.append('M'+ str(int(line.strip('\n'))))
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/epmacu.txt',"r")
+for line in f:
+    epma.append('M'+ str(int(line.strip('\n'))))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/epmacuz.txt',"r")
+for line in f:
+    epma.append('M'+ str(int(line.strip('\n'))))
+f.close()
+
+epgpoint=[]
+f=open('/home/salahudeen/VirtualLab/dpas/epgpoint.txt',"r")
+for line in f:
+    epgpoint.append(int(line.strip('\n')))
+f.close()
+
+f=open('/home/salahudeen/VirtualLab/dpas/epgpointcu.txt',"r")
+for line in f:
+    epgpoint.append(int(line.strip('\n')))
+f.close()
+f=open('/home/salahudeen/VirtualLab/dpas/epgpointcuz.txt',"r")
+for line in f:
+    epgpoint.append(int(line.strip('\n')))
+f.close()
+
+print(len(epgpoint))
+eppoint=[]
+f=open('/home/salahudeen/VirtualLab/dpas/eppoint.txt',"r")
+for line in f:
+    eppoint.append(int(line.strip('\n')))
+f.close()
+  
+f=open('/home/salahudeen/VirtualLab/dpas/eppointcu.txt',"r")
+for line in f:
+    eppoint.append(int(line.strip('\n'))) 
+f.close()  
+f=open('/home/salahudeen/VirtualLab/dpas/eppointcuz.txt',"r")
+for line in f:
+    eppoint.append(int(line.strip('\n')))   
+f.close()
+
+print(len(eppoint))
+v1=[]
+f=open('/home/salahudeen/VirtualLab/dpas/v1.txt',"r")
+for line in f:
+    v1.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/salahudeen/VirtualLab/dpas/v1cu.txt',"r")
+for line in f:
+    v1.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/salahudeen/VirtualLab/dpas/v1cuz.txt',"r")
+for line in f:
+    v1.append(float(line.strip('\n')))      
+f.close()
+
+v2=[]
+f=open('/home/salahudeen/VirtualLab/dpas/v2.txt',"r")
+for line in f:
+    v2.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/salahudeen/VirtualLab/dpas/v2cu.txt',"r")
+for line in f:
+    v2.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/salahudeen/VirtualLab/dpas/v2cuz.txt',"r")
+for line in f:
+    v2.append(float(line.strip('\n')))      
+f.close()
+
+
+v3=[]
+f=open('/home/salahudeen/VirtualLab/dpas/v3.txt',"r")
+for line in f:
+    v3.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/salahudeen/VirtualLab/dpas/v3cu.txt',"r")
+for line in f:
+    v3.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/salahudeen/VirtualLab/dpas/v3cuz.txt',"r")
+for line in f:
+    v3.append(float(line.strip('\n')))      
+f.close()
+
+v4=[]
+f=open('/home/salahudeen/VirtualLab/dpas/v4.txt',"r")
+for line in f:
+    v4.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/salahudeen/VirtualLab/dpas/v4cu.txt',"r")
+for line in f:
+    v4.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/salahudeen/VirtualLab/dpas/v4cuz.txt',"r")
+for line in f:
+    v4.append(float(line.strip('\n')))      
+f.close()
+
+
+v5=[]
+f=open('/home/salahudeen/VirtualLab/dpas/v5.txt',"r")
+for line in f:
+    v5.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/salahudeen/VirtualLab/dpas/v5cu.txt',"r")
+for line in f:
+    v5.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/salahudeen/VirtualLab/dpas/v5cuz.txt',"r")
+for line in f:
+    v5.append(float(line.strip('\n')))      
+f.close()
+
+v6=[]
+f=open('/home/salahudeen/VirtualLab/dpas/v6.txt',"r")
+for line in f:
+    v6.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/salahudeen/VirtualLab/dpas/v6cu.txt',"r")
+for line in f:
+    v6.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/salahudeen/VirtualLab/dpas/v6cuz.txt',"r")
+for line in f:
+    v6.append(float(line.strip('\n')))      
+f.close()
+
+v7=[]
+f=open('/home/salahudeen/VirtualLab/dpas/v7.txt',"r")
+for line in f:
+    v7.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/salahudeen/VirtualLab/dpas/v7cu.txt',"r")
+for line in f:
+    v7.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/salahudeen/VirtualLab/dpas/v7cuz.txt',"r")
+for line in f:
+    v7.append(float(line.strip('\n')))      
+f.close()
+
+v8=[]
+f=open('/home/salahudeen/VirtualLab/dpas/v8.txt',"r")
+for line in f:
+    v8.append(float(line.strip('\n'))) 
+f.close() 
+
+f=open('/home/salahudeen/VirtualLab/dpas/v8cu.txt',"r")
+for line in f:
+    v8.append(float(line.strip('\n')))
+f.close()  
+f=open('/home/salahudeen/VirtualLab/dpas/v8cuz.txt',"r")
+for line in f:
+    v8.append(float(line.strip('\n')))      
+f.close()
+
+TAB1=CREA_TABLE (LISTE= (_F (PARA='MAILLE',LISTE_K= epma,TYPE_K='K8',),_F (PARA='POINT',LISTE_I= ((epgpoint) ),),_F (PARA='SOUS_POINT',LISTE_I= ((eppoint) ),),
+		           
+		              _F (PARA='SIXX',LISTE_R= ((sxx1) ),),  _F (PARA='SIYY',LISTE_R= ((syy1) ),), _F (PARA='SIZZ',LISTE_R= ((szz1) ),),  _F (PARA='SIXY',LISTE_R= ((sxy1) ),), _F (PARA='SIYZ',LISTE_R= ((syz1) ),), _F (PARA='SIXZ',LISTE_R= ((sxz1) ),),              ),) 
+
+
+IMPR_TABLE (UNITE=85,TABLE=TAB1,FORMAT='ASTER')
+         
+TT3=LIRE_TABLE (UNITE=85,                  
+                 FORMAT='ASTER', )
+
+
+VAB2=CREA_TABLE (LISTE= (_F (PARA='MAILLE',LISTE_K= epma,TYPE_K='K8',),_F (PARA='POINT',LISTE_I= ((epgpoint) ),),_F (PARA='SOUS_POINT',LISTE_I= ((eppoint) ),),
+		           
+		              _F (PARA='V1',LISTE_R= ((v1) ),),   _F (PARA='V2',LISTE_R= ((v2) ),),   _F (PARA='V3',LISTE_R= ((v3) ),),   _F (PARA='V4',LISTE_R= ((v4) ),),   _F (PARA='V5',LISTE_R= ((v5) ),),   _F (PARA='V6',LISTE_R= ((v6) ),),   _F (PARA='V7',LISTE_R= ((v7) ),),    _F (PARA='V8',LISTE_R= ((v8) ),),           ),) 
+
+IMPR_TABLE (UNITE=92,TABLE=VAB2,FORMAT='ASTER')
+         
+TT4=LIRE_TABLE (UNITE=92,                  
+                 FORMAT='ASTER',)
+
+DE2=CREA_CHAMP(MODELE=macmod2,
+	        MAILLAGE=Mesh_21, OPERATION='EXTR', TABLE=TT2, TYPE_CHAM='NOEU_DEPL_R') 
+
+
+Sl=CREA_CHAMP(MODELE=macmod2,
+	        MAILLAGE=Mesh_21, OPERATION='EXTR',OPTION='SIEF_ELGA', TABLE=TT3, TYPE_CHAM='ELGA_SIEF_R')
+
+
+
+Vl=CREA_CHAMP(MODELE=macmod2,
+	        MAILLAGE=Mesh_21, OPERATION='EXTR',OPTION='VARI_ELGA', TABLE=TT4, TYPE_CHAM='ELGA_VARI_R')
+
+
+         
+macl=DEFI_LIST_REEL(  DEBUT=0.0,
+		INTERVALLE=(
+		_F( PAS =.02,       JUSQU_A = 10),
+
+		)
+		)
+li= DEFI_LIST_INST (
+
+		    DEFI_LIST=_F ( LIST_INST=macl , PAS_MINI=1e-5) ,
+		     ECHEC=_F ( SUBD_NIVEAU = 3 ) ,
+		     METHODE='AUTO'
+		       )
+
+
+ProjTher=PROJ_CHAMP(RESULTAT=rth, 
+                
+                    MAILLAGE_1=Mesh_21,
+                    MAILLAGE_2=Mesh_21,
+                    INFO=2); 
+
+
+Ther1=PROJ_CHAMP(RESULTAT=rth1, 
+                
+                    MAILLAGE_1=Mesh_21,
+                    MAILLAGE_2=Mesh_21,
+                    INFO=2); 
+
+
+macBLOC = AFFE_CHAR_MECA (MODELE = macmod2,
+                       DDL_IMPO=(
+                                 
+                                  _F(GROUP_MA ='po',DX=0,),_F(GROUP_MA ='fix1s',DX=0), _F(GROUP_MA ='insu',DZ=0,),_F(GROUP_MA ='fixed',
+                                 
+                                DX=0,DY=0
+                                  ),
+
+                       ),PRES_REP=_F(GROUP_MA ='cov',
+                                   PRES=3.3),)
+
+macl1=DEFI_LIST_REEL(  DEBUT=10.0,
+		INTERVALLE=(
+		_F( PAS =.02,       JUSQU_A = 20),
+
+		)
+		)
+li1= DEFI_LIST_INST (
+
+		    DEFI_LIST=_F ( LIST_INST=macl1 , PAS_MINI=1e-5) ,
+		     ECHEC=_F ( SUBD_NIVEAU = 3 ) ,
+		     METHODE='AUTO'
+		       )
+
+ui=AFFE_MATERIAU(MAILLAGE=Mesh_21,
+                      AFFE=MAT,
+                      AFFE_VARC=(_F(GROUP_MA='cu4',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu3',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),),);
+ 
+
+ui2=AFFE_MATERIAU(MAILLAGE=Mesh_21,
+                      AFFE=MAT1,
+                      AFFE_VARC=(_F(GROUP_MA='cu4',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu3',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),),);
+
+ui3=AFFE_MATERIAU(MAILLAGE=Mesh_21,
+                      AFFE=MAT2,
+                      AFFE_VARC=(_F(GROUP_MA='cu4',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu3',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu',NOM_VARC='TEMP',
+                                   EVOL=ProjTher,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),),);
+
+ui1=AFFE_MATERIAU(MAILLAGE=Mesh_21,
+                      AFFE=MAT,
+                      AFFE_VARC=(_F(GROUP_MA='cu4',NOM_VARC='TEMP',
+                                   EVOL=Ther1,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu3',NOM_VARC='TEMP',
+                                   EVOL=Ther1,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu',NOM_VARC='TEMP',
+                                   EVOL=Ther1,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),),);
+ui21=AFFE_MATERIAU(MAILLAGE=Mesh_21,
+                      AFFE=MAT1,
+                      AFFE_VARC=(_F(GROUP_MA='cu4',NOM_VARC='TEMP',
+                                   EVOL=Ther1,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu3',NOM_VARC='TEMP',
+                                   EVOL=Ther1,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu',NOM_VARC='TEMP',
+                                   EVOL=Ther1,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),),);
+ui31=AFFE_MATERIAU(MAILLAGE=Mesh_21,
+                      AFFE=MAT2,
+                      AFFE_VARC=(_F(GROUP_MA='cu4',NOM_VARC='TEMP',
+                                   EVOL=Ther1,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu3',NOM_VARC='TEMP',
+                                   EVOL=Ther1,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),_F(GROUP_MA='cu',NOM_VARC='TEMP',
+                                   EVOL=Ther1,NOM_CHAM='TEMP',
+                                   VALE_REF=80,),),);
+
+P=STAT_NON_LINE(MODELE=macmod2,
+                           CHAM_MATER=ui,
+                           INCREMENT=_F(LIST_INST=li,
+                                      ), 
+                           NEWTON    =_F(
+                                   PREDICTION ='TANGENTE',MATRICE ='TANGENTE',
+                                REAC_ITER= 1,
+                                ),
+                          CONVERGENCE = _F(ITER_GLOB_MAXI =100,
+		                ), ETAT_INIT=_F(DEPL=DE2,SIGM=Sl,VARI=Vl), 
+                      
+                           COMPORTEMENT=(_F (GROUP_MA='cu4',
+		     RELATION='VMIS_ISOT_LINE' , 
+		   DEFORMATION='SIMO_MIEHE',
+		      
+			),_F (GROUP_MA=('cu'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),_F(GROUP_MA=('cu3'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),
+			),
+		  
+                           EXCIT=_F(CHARGE=macBLOC ,
+                                    ),);
+
+
+
+P2=STAT_NON_LINE(MODELE=macmod2,
+                           CHAM_MATER=ui1,
+                           INCREMENT=_F(LIST_INST=li1,
+                                      ), 
+                           NEWTON    =_F(
+                                   PREDICTION ='TANGENTE',MATRICE ='TANGENTE',
+                                REAC_ITER= 1,
+                                ),
+                          CONVERGENCE = _F(ITER_GLOB_MAXI =100,
+		                ), ETAT_INIT=_F(EVOL_NOLI=P), 
+                      
+                           COMPORTEMENT=(_F (GROUP_MA='cu4',
+		     RELATION='VMIS_ISOT_LINE' , 
+		   DEFORMATION='SIMO_MIEHE',
+		      
+			),_F (GROUP_MA=('cu'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),_F(GROUP_MA=('cu3'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),
+			),
+		  
+                           EXCIT=_F(CHARGE=macBLOC ,
+                                    ),);
+
+
+
+
+P3=STAT_NON_LINE(MODELE=macmod2,
+                           CHAM_MATER=ui2,
+                           INCREMENT=_F(LIST_INST=li,
+                                      ), 
+                           NEWTON    =_F(
+                                   PREDICTION ='TANGENTE',MATRICE ='TANGENTE',
+                                REAC_ITER= 1,
+                                ),
+                          CONVERGENCE = _F(ITER_GLOB_MAXI =100,
+		                ), ETAT_INIT=_F(EVOL_NOLI=P2), 
+                      
+                           COMPORTEMENT=(_F (GROUP_MA='cu4',
+		     RELATION='VMIS_ISOT_LINE' , 
+		   DEFORMATION='SIMO_MIEHE',
+		      
+			),_F (GROUP_MA=('cu'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),_F(GROUP_MA=('cu3'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),
+			),
+		  
+                           EXCIT=_F(CHARGE=macBLOC ,
+                                    ),);
+
+P4=STAT_NON_LINE(MODELE=macmod2,
+                           CHAM_MATER=ui21,
+                           INCREMENT=_F(LIST_INST=li1,
+                                      ), 
+                           NEWTON    =_F(
+                                   PREDICTION ='TANGENTE',MATRICE ='TANGENTE',
+                                REAC_ITER= 1,
+                                ),
+                          CONVERGENCE = _F(ITER_GLOB_MAXI =100,
+		                ), ETAT_INIT=_F(EVOL_NOLI=P3), 
+                      
+                           COMPORTEMENT=(_F (GROUP_MA='cu4',
+		     RELATION='VMIS_ISOT_LINE' , 
+		   DEFORMATION='SIMO_MIEHE',
+		      
+			),_F (GROUP_MA=('cu'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),_F(GROUP_MA=('cu3'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),
+			),
+		  
+                           EXCIT=_F(CHARGE=macBLOC ,
+                                    ),);
+
+
+P5=STAT_NON_LINE(MODELE=macmod2,
+                           CHAM_MATER=ui3,
+                           INCREMENT=_F(LIST_INST=li,
+                                      ), 
+                           NEWTON    =_F(
+                                   PREDICTION ='TANGENTE',MATRICE ='TANGENTE',
+                                REAC_ITER= 1,
+                                ),
+                          CONVERGENCE = _F(ITER_GLOB_MAXI =100,
+		                ), ETAT_INIT=_F(EVOL_NOLI=P4), 
+                      
+                           COMPORTEMENT=(_F (GROUP_MA='cu4',
+		     RELATION='VMIS_ISOT_LINE' , 
+		   DEFORMATION='SIMO_MIEHE',
+		      
+			),_F (GROUP_MA=('cu'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),_F(GROUP_MA=('cu3'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),
+			),
+		  
+                           EXCIT=_F(CHARGE=macBLOC ,
+                                    ),);
+
+P1=STAT_NON_LINE(MODELE=macmod2,
+                           CHAM_MATER=ui31,
+                           INCREMENT=_F(LIST_INST=li1,
+                                      ), 
+                           NEWTON    =_F(
+                                   PREDICTION ='TANGENTE',MATRICE ='TANGENTE',
+                                REAC_ITER= 1,
+                                ),
+                          CONVERGENCE = _F(ITER_GLOB_MAXI =100,
+		                ), ETAT_INIT=_F(EVOL_NOLI=P5), 
+                      
+                           COMPORTEMENT=(_F (GROUP_MA='cu4',
+		     RELATION='VMIS_ISOT_LINE' , 
+		   DEFORMATION='SIMO_MIEHE',
+		      
+			),_F (GROUP_MA=('cu'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),_F(GROUP_MA=('cu3'),
+		            RELATION='VMIS_ISOT_LINE' ,  DEFORMATION='SIMO_MIEHE',
+		    
+				       
+		      
+			),
+			),
+		  
+                           EXCIT=_F(CHARGE=macBLOC ,
+                                    ),);
+vari=P1.LIST_VARI_ACCES()
+para=P1.LIST_PARA()
+inst=vari['INST']
+iter_glob=para['ITER_GLOB']
+# write results to file in order to check
+myPath='/home/salahudeen/VirtualLab'
+myFileName ='list_inst.csv'
+myFile = open(myPath+'/'+myFileName,'w')
+for i in range(0,len(inst)):
+ newLine = '%14.5E; %6i\n' % (inst[i], iter_glob[i])
+ myFile.write(newLine)
+##
+myFile.close() 
+
+P1= CALC_CHAMP(
+		reuse =P1,
+                
+			RESULTAT=P1,
+		CRITERES=('SIEQ_NOEU'),CONTRAINTE = ('SIEF_NOEU'),VARI_INTERNE='VARI_NOEU')
+
+
+
+
+
+
+
+
+
+CY1=[None]*2000
+
+
+ww2=[None]*2000
+
+
+
+
+
+
+
+
+results='resultsmec'+'heating3'+'.rmed'
+
+
+
+path11 ='./REPE_OUT/'
+pathy1=os.path.join(path11,results) 
+    
+
+
+DEFI_FICHIER(FICHIER=pathy1, UNITE=71)
+
+
+
+
+
+
+IMPR_RESU (
+FORMAT='MED' ,
+RESU = (
+#the result for 3D is from the-projected results
+_F (
+RESULTAT=P1 ,
+
+NOM_CHAM = ('SIEQ_NOEU') ,
+),
+
+),
+UNITE=71
+);
+
+
+
+
+
+
+
+for k in range(0,len(inst)): 
+
+    Y2 =CREA_CHAMP (OPERATION='EXTR', TYPE_CHAM='ELGA_VARI_R',NOM_CHAM='VARI_ELGA', RESULTAT=P1,NUME_ORDRE=k) 
+    Y3=CREA_CHAMP (OPERATION='ASSE', TYPE_CHAM='ELGA_NEUT_R', MODELE = macmod2 ,PROL_ZERO='OUI',       
+                   ASSE=_F (TOUT='OUI', CHAM_GD = Y2,          
+                    NOM_CMP = ('V1',),  NOM_CMP_RESU = ('X1',)),  )
+
+    Y1= CREA_CHAMP (OPERATION='DISC', TYPE_CHAM='NOEU_NEUT_R',MODELE=macmod2, CHAM_GD= Y3)
+    
+    
+    tl1 = POST_RELEVE_T(
+		          ACTION=(_F(
+		                 NOEUD=('N25','N566','N567','N568','N569','N570','N571','N572','N37','N636',
+'N637','N638','N639','N640','N641','N642','N41'),
+		                      INTITULE='1',
+		                     NOM_CHAM='VARI_NOEU',
+		   OPERATION=('EXTRACTION', ),
+		   RESULTAT=P1,
+		      INST=inst[k],
+		  TOUT_CMP='OUI'
+		         ),),
+		            ) 
+    mat1=tl1.EXTR_TABLE();
+    tl = mat1.values()['V1']
+    
+    Z17 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N41'),
+			))
+
+
+    Z16 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N642'),
+			))
+
+    Z15 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N641'),
+			))
+    Z14= CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N640'),
+			))
+    Z13 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N639'),
+			))
+    Z12 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N638'),
+			))
+    Z11 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N637'),
+			))
+    Z10 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N636'),))
+
+
+
+    Z9 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N37'),
+			))
+
+
+    Z8 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N572'),
+			))
+
+    Z7 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N571'),
+			))
+    Z6 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N570'),
+			))
+    Z5 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N569'),
+			))
+    Z4 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N568'),
+			))
+    Z3 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N567'),
+			))
+    Z2 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N566'),
+			))
+    Z1 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y1, NOEUD ='N25'),
+			))
+    Z111=Z1.EXTR_COMP('X1',[],1).valeurs
+    Z121=Z2.EXTR_COMP('X1',[],1).valeurs
+    Z131=Z3.EXTR_COMP('X1',[],1).valeurs
+    Z141=Z4.EXTR_COMP('X1',[],1).valeurs
+    Z151=Z5.EXTR_COMP('X1',[],1).valeurs
+    Z161=Z6.EXTR_COMP('X1',[],1).valeurs
+    Z171=Z7.EXTR_COMP('X1',[],1).valeurs
+    Z181=Z8.EXTR_COMP('X1',[],1).valeurs
+    Z191=Z9.EXTR_COMP('X1',[],1).valeurs
+    Z201=Z10.EXTR_COMP('X1',[],1).valeurs
+    Z211=Z11.EXTR_COMP('X1',[],1).valeurs
+    Z221=Z12.EXTR_COMP('X1',[],1).valeurs
+    Z231=Z13.EXTR_COMP('X1',[],1).valeurs
+    Z241=Z14.EXTR_COMP('X1',[],1).valeurs
+    Z251=Z15.EXTR_COMP('X1',[],1).valeurs
+    Z261=Z16.EXTR_COMP('X1',[],1).valeurs
+    Z271=Z17.EXTR_COMP('X1',[],1).valeurs
+    
+        
+
+    hh=inst[k]
+    ft1 = open(path3,"a") 
+    ft1.write(str(hh) +" "+str(0) +" "+str(tl[0])+"\n")
+    ft1.write(str(hh) +" "+str(0.1875) +" "+str(tl[1])+"\n")
+    ft1.write(str(hh) +" "+str(0.375) +" "+str(tl[2])+"\n")
+    ft1.write(str(hh) +" "+str(.5625) +" "+str(tl[3])+"\n")
+    ft1.write(str(hh) +" "+str(.75) +" "+str(tl[4])+"\n")
+    ft1.write(str(hh) +" "+str(.9375) +" "+str(tl[5])+"\n")
+    ft1.write(str(hh) +" "+str(1.125) +" "+str(tl[6])+"\n")
+    ft1.write(str(hh) +" "+str(1.3125) +" "+str(tl[7])+"\n")
+    ft1.write(str(hh) +" "+str(1.5) +" "+str(tl[8])+"\n")
+    ft1.write(str(hh) +" "+str(1.6875) +" "+str(tl[9])+"\n")
+    ft1.write(str(hh) +" "+str(1.875) +" "+str(tl[10])+"\n")
+    ft1.write(str(hh) +" "+str(2.0625) +" "+str(tl[11])+"\n")
+    ft1.write(str(hh) +" "+str(2.25) +" "+str(tl[12])+"\n")
+    ft1.write(str(hh) +" "+str(2.4375) +" "+str(tl[13])+"\n")
+    ft1.write(str(hh) +" "+str(2.625) +" "+str(tl[14])+"\n")
+    ft1.write(str(hh) +" "+str(2.8125) +" "+str(tl[15])+"\n")
+    ft1.write(str(hh) +" "+str(3) +" "+str(tl[16])+"\n")
+    ft1.close()
+    DETRUIRE(CONCEPT=_F(NOM=Y1),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=tl1),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Y2),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Y3),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z1),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z2),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z3),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z4),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z5),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z6),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z7),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z8),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z9),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z10),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z11),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z12),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z13),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z14),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z15),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z16),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z17),INFO=1,)
+
+
+
+for k in range(0,len(inst)): 
+
+    W2 =CREA_CHAMP (OPERATION='EXTR', TYPE_CHAM='NOEU_SIEF_R',NOM_CHAM='SIEQ_NOEU', RESULTAT=P1,NUME_ORDRE=k) 
+    
+    
+    X1 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N25'),
+			))
+
+
+    X2 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N566'),
+			))
+
+    X3 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N567'),
+			))
+    X4 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N568'),
+			))
+    X5 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N569'),
+			))
+    X6 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N570'),
+			))
+    X7 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N571'),
+			))
+    X8 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N572'),
+			))
+    X9 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N37'),
+  
+			))
+
+    X10 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N636'),
+			))
+
+    X11 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N637'),
+			))
+    X12 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N638'),
+			))
+    X13 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N639'),
+			))
+    X14 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N640'),
+			))
+    X15 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N641'),
+			))
+    X16 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N642'),
+			))
+    X17 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W2, NOEUD ='N41'),))
+    X111=X1.EXTR_COMP('PRIN_3',[],1).valeurs
+    X121=X2.EXTR_COMP('PRIN_3',[],1).valeurs
+    X131=X3.EXTR_COMP('PRIN_3',[],1).valeurs
+    X141=X4.EXTR_COMP('PRIN_3',[],1).valeurs
+    X151=X5.EXTR_COMP('PRIN_3',[],1).valeurs
+    X161=X6.EXTR_COMP('PRIN_3',[],1).valeurs
+    X171=X7.EXTR_COMP('PRIN_3',[],1).valeurs
+    X181=X8.EXTR_COMP('PRIN_3',[],1).valeurs
+    X191=X9.EXTR_COMP('PRIN_3',[],1).valeurs
+    X201=X10.EXTR_COMP('PRIN_3',[],1).valeurs
+    X211=X11.EXTR_COMP('PRIN_3',[],1).valeurs
+    X221=X12.EXTR_COMP('PRIN_3',[],1).valeurs
+    X231=X13.EXTR_COMP('PRIN_3',[],1).valeurs
+    X241=X14.EXTR_COMP('PRIN_3',[],1).valeurs
+    X251=X15.EXTR_COMP('PRIN_3',[],1).valeurs
+    X261=X16.EXTR_COMP('PRIN_3',[],1).valeurs
+    X271=X17.EXTR_COMP('PRIN_3',[],1).valeurs
+    
+    
+        
+
+    hh=inst[k]
+    ft1 = open(path2,"a") 
+    ft1.write(str(hh) +" "+str(0) +" "+str(X111[0])+"\n")
+    ft1.write(str(hh) +" "+str(0.1875) +" "+str(X121[0])+"\n")
+    ft1.write(str(hh) +" "+str(0.375) +" "+str(X131[0])+"\n")
+    ft1.write(str(hh) +" "+str(.5625) +" "+str(X141[0])+"\n")
+    ft1.write(str(hh) +" "+str(.75) +" "+str(X151[0])+"\n")
+    ft1.write(str(hh) +" "+str(.9375) +" "+str(X161[0])+"\n")
+    ft1.write(str(hh) +" "+str(1.125) +" "+str(X171[0])+"\n")
+    ft1.write(str(hh) +" "+str(1.3125) +" "+str(X181[0])+"\n")
+    ft1.write(str(hh) +" "+str(1.5) +" "+str(X191[0])+"\n")
+    ft1.write(str(hh) +" "+str(1.6875) +" "+str(X201[0])+"\n")
+    ft1.write(str(hh) +" "+str(1.875) +" "+str(X211[0])+"\n")
+    ft1.write(str(hh) +" "+str(2.0625) +" "+str(X221[0])+"\n")
+    ft1.write(str(hh) +" "+str(2.25) +" "+str(X231[0])+"\n")
+    ft1.write(str(hh) +" "+str(2.4375) +" "+str(X241[0])+"\n")
+    ft1.write(str(hh) +" "+str(2.625) +" "+str(X251[0])+"\n")
+    ft1.write(str(hh) +" "+str(2.8125) +" "+str(X261[0])+"\n")
+    ft1.write(str(hh) +" "+str(3) +" "+str(X271[0])+"\n")
+    ft1.close()
+
+
+    DETRUIRE(CONCEPT=_F(NOM=W2),INFO=1,)
+
+  
+    DETRUIRE(CONCEPT=_F(NOM=X1),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X2),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X3),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X4),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X5),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X6),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X7),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X8),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X9),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X10),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X11),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X12),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X13),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X14),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X15),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X16),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X17),INFO=1,)
+
+
+
+for k in range(0,len(inst)): 
+
+    Y21 =CREA_CHAMP (OPERATION='EXTR', TYPE_CHAM='ELGA_VARI_R',NOM_CHAM='VARI_ELGA', RESULTAT=P1,NUME_ORDRE=k) 
+    Y31=CREA_CHAMP (OPERATION='ASSE', TYPE_CHAM='ELGA_NEUT_R', MODELE = macmod2 ,PROL_ZERO='OUI',       
+                   ASSE=_F (TOUT='OUI', CHAM_GD = Y21,          
+                    NOM_CMP = ('V1',),  NOM_CMP_RESU = ('X1',)),  )
+
+    Y11= CREA_CHAMP (OPERATION='DISC', TYPE_CHAM='NOEU_NEUT_R',MODELE=macmod2, CHAM_GD= Y31)
+    
+  
+    tl3 = POST_RELEVE_T(
+		          ACTION=(_F(
+		                 NOEUD=('N3','N75','N74','N73','N72','N71','N70','N69','N1'),
+		                      INTITULE='1',
+		                     NOM_CHAM='VARI_NOEU',
+		   OPERATION=('EXTRACTION', ),
+		   RESULTAT=P,
+		      INST=inst[k],
+		  TOUT_CMP='OUI'
+		         ),),
+		            ) 
+    mat1=tl3.EXTR_TABLE();
+    tl4 = mat1.values()['V1']
+            
+
+
+    Z91 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y11, NOEUD ='N1'),
+			))
+
+
+    Z81 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y11, NOEUD ='N69'),
+			))
+
+    Z71 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y11, NOEUD ='N70'),
+			))
+    Z61 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y11, NOEUD ='N71'),
+			))
+    Z51 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y11, NOEUD ='N72'),
+			))
+    Z41 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y11, NOEUD ='N73'),
+			))
+    Z31 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y11, NOEUD ='N74'),
+			))
+    Z21 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y11, NOEUD ='N75'),
+			))
+    Zt1 = CREA_CHAMP(TYPE_CHAM ='NOEU_NEUT_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =Y11, NOEUD ='N3'),
+			))
+    Z111=Zt1.EXTR_COMP('X1',[],1).valeurs
+    Z121=Z21.EXTR_COMP('X1',[],1).valeurs
+    Z131=Z31.EXTR_COMP('X1',[],1).valeurs
+    Z141=Z41.EXTR_COMP('X1',[],1).valeurs
+    Z151=Z51.EXTR_COMP('X1',[],1).valeurs
+    Z161=Z61.EXTR_COMP('X1',[],1).valeurs
+    Z171=Z71.EXTR_COMP('X1',[],1).valeurs
+    Z181=Z81.EXTR_COMP('X1',[],1).valeurs
+    Z191=Z91.EXTR_COMP('X1',[],1).valeurs
+        
+
+    hh=inst[k]
+    ft1 = open(path7,"a") 
+    ft1.write(str(hh) +" "+str(0) +" "+str(tl4[0])+"\n")
+    ft1.write(str(hh) +" "+str(0.25) +" "+str(tl4[1])+"\n")
+    ft1.write(str(hh) +" "+str(0.5) +" "+str(tl4[2])+"\n")
+    ft1.write(str(hh) +" "+str(.75) +" "+str(tl4[3])+"\n")
+    ft1.write(str(hh) +" "+str(1) +" "+str(tl4[4])+"\n")
+    ft1.write(str(hh) +" "+str(1.25) +" "+str(tl4[5])+"\n")
+    ft1.write(str(hh) +" "+str(1.5) +" "+str(tl4[6])+"\n")
+    ft1.write(str(hh) +" "+str(1.75) +" "+str(tl4[7])+"\n")
+    ft1.write(str(hh) +" "+str(2) +" "+str(tl4[8])+"\n")
+   
+    ft1.close()
+    DETRUIRE(CONCEPT=_F(NOM=Y11),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=tl3),INFO=1,)
+  
+    DETRUIRE(CONCEPT=_F(NOM=Y21),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Y31),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Zt1),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z21),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z31),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z41),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z51),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z61),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z71),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z81),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=Z91),INFO=1,)
+   
+
+for k in range(0,len(inst)): 
+
+    W21 =CREA_CHAMP (OPERATION='EXTR', TYPE_CHAM='NOEU_SIEF_R',NOM_CHAM='SIEQ_NOEU', RESULTAT=P1,NUME_ORDRE=k) 
+    
+    
+    Xt1 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W21, NOEUD ='N3'),
+			))
+
+
+    X21 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W21, NOEUD ='N75'),
+			))
+
+    X31 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W21, NOEUD ='N74'),
+			))
+    X41 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W21, NOEUD ='N73'),
+			))
+    X51 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W21, NOEUD ='N72'),
+			))
+    X61 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W21, NOEUD ='N71'),
+			))
+    X71 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W21, NOEUD ='N70'),
+			))
+    X81 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W21, NOEUD ='N69'),
+			))
+    X91 = CREA_CHAMP(TYPE_CHAM ='NOEU_SIEF_R',
+		   OPERATION= 'ASSE', MODELE = macmod2 ,
+		   ASSE = (_F( CHAM_GD =W21, NOEUD ='N1'),
+  
+			))
+
+    X111=Xt1.EXTR_COMP('PRIN_3',[],1).valeurs
+    X121=X21.EXTR_COMP('PRIN_3',[],1).valeurs
+    X131=X31.EXTR_COMP('PRIN_3',[],1).valeurs
+    X141=X41.EXTR_COMP('PRIN_3',[],1).valeurs
+    X151=X51.EXTR_COMP('PRIN_3',[],1).valeurs
+    X161=X61.EXTR_COMP('PRIN_3',[],1).valeurs
+    X171=X71.EXTR_COMP('PRIN_3',[],1).valeurs
+    X181=X81.EXTR_COMP('PRIN_3',[],1).valeurs
+    X191=X91.EXTR_COMP('PRIN_3',[],1).valeurs
+    hh=inst[k]
+    ft1 = open(path6,"a") 
+    ft1.write(str(hh) +" "+str(0) +" "+str(X111[0])+"\n")
+    ft1.write(str(hh) +" "+str(0.25) +" "+str(X121[0])+"\n")
+    ft1.write(str(hh) +" "+str(0.5) +" "+str(X131[0])+"\n")
+    ft1.write(str(hh) +" "+str(.75) +" "+str(X141[0])+"\n")
+    ft1.write(str(hh) +" "+str(1) +" "+str(X151[0])+"\n")
+    ft1.write(str(hh) +" "+str(1.25) +" "+str(X161[0])+"\n")
+    ft1.write(str(hh) +" "+str(1.5) +" "+str(X171[0])+"\n")
+    ft1.write(str(hh) +" "+str(1.75) +" "+str(X181[0])+"\n")
+    ft1.write(str(hh) +" "+str(2) +" "+str(X191[0])+"\n")
+   
+    ft1.close()
+
+    DETRUIRE(CONCEPT=_F(NOM=W21),INFO=1,)
+
+  
+    DETRUIRE(CONCEPT=_F(NOM=Xt1),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X21),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X31),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X41),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X51),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X61),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X71),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X81),INFO=1,)
+    DETRUIRE(CONCEPT=_F(NOM=X91),INFO=1,)
+    
+    
+
+
+FIN()
+
+
+
