@@ -184,8 +184,8 @@ VirtualLab.Parameters(
            Parameters_Master,
            Parameters_Var,
            RunParamak=False,
-           RunMesh=False,
-           RunSim=False,
+           RunMesh=True,
+           RunSim=True,
            RunDA=False)
 
 #VirtualLab.Paramak()
@@ -195,8 +195,8 @@ VirtualLab.Mesh(
            MeshCheck=None)
 
 VirtualLab.Sim(
-           RunPreAster=False,
-           RunAster=False,
+           RunPreAster=True,
+           RunAster=True,
            RunPostAster=False,
            ShowRes=False)
 
@@ -233,7 +233,7 @@ VirtualLab.Mesh(
 
 VirtualLab.Sim(
            RunPreAster=False,
-           RunAster=False,
+           RunAster=True,
            RunPostAster=False,
            ShowRes=False)
 
@@ -271,7 +271,7 @@ VirtualLab.Mesh(
 
 VirtualLab.Sim(
            RunPreAster=False,
-           RunAster=False,
+           RunAster=True,
            RunPostAster=False,
            ShowRes=False)
 
@@ -298,7 +298,7 @@ VirtualLab.Parameters(
            Parameters_Var,
            RunDPA=False,
            RunMesh=False,
-           RunSim=False)
+           RunSim=True)
 
 VirtualLab.Mesh(
            ShowMesh=False,
@@ -306,7 +306,7 @@ VirtualLab.Mesh(
 
 VirtualLab.Sim(
            RunPreAster=False,
-           RunAster=False,
+           RunAster=True,
            RunPostAster=False,
            ShowRes=False)
 
