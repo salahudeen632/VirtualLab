@@ -31,8 +31,7 @@ _F(GROUP_MA = 'pipe_inner_surface',),
 ),)
 
 
-mono = DEFI_GROUP (reuse = mono, MAILLAGE= mono,
-CREA_GROUP_MA= (_F(NOM= 'CuCrZr_pipe',UNION=('cucrzr_pipe', 'pipe_ext')),),)
+mono = DEFI_GROUP (reuse = mono, MAILLAGE= mono,CREA_GROUP_MA= (_F(NOM= 'CuCrZr_pipe',UNION=('cucrzr_pipe', 'pipe_ext')),),)
 
 
 mono=DEFI_GROUP(
