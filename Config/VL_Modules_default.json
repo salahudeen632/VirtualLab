@@ -35,6 +35,12 @@
         "Apptainer_file": "Containers/VL_Salome.sif",
         "Startup_cmd": "/home/ibsim/VirtualLab/bin/VL_DA.sh"
     },
+    "Paramak": {
+        "Docker_url": "ibsim/vl_paramak",
+        "Tag": "latest",
+        "Apptainer_file": "Containers/VL_Paramak.sif",
+        "Startup_cmd": "/home/ibsim/VirtualLab/bin/VL_Paramak.sh"
+    },
     "Aster": {
         "Docker_url": "ibsim/vl_salomemeca",
         "Tag": "latest",
