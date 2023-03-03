@@ -182,11 +182,14 @@ VirtualLab.Parameters(
            Parameters_Master,
            Parameters_Var,
            RunParamak=True,
+           RunOpenmc=True,
            RunMesh=False,
            RunSim=False,
            RunDA=False)
 
 VirtualLab.Paramak()
+
+VirtualLab.Openmc()
 
 VirtualLab.Mesh(
            ShowMesh=False,
