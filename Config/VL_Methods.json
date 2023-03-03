@@ -2,6 +2,9 @@
     "Paramak":  { 
         "Namespace": "Paramak"
     },
+    "Openmc":  { 
+        "Namespace": "Openmc"
+    },
     "Mesh": {
         "Namespace": "Mesh"
     },
