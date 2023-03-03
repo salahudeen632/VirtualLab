@@ -1,4 +1,7 @@
 {
+    "Paramak":  { 
+        "Namespace": "Paramak"
+    },
     "Mesh": {
         "Namespace": "Mesh"
     },
@@ -20,4 +23,5 @@
     "CT_Recon": {
         "Namespace": "GVXR"
     }
+ 
 }
