@@ -38,7 +38,12 @@
         "Docker_url": "ibsim/vl_salomemeca",
         "Tag": "latest",
         "Apptainer_file": "Containers/VL_Salome.sif"
-    },    
+    },
+    "Paramak": {
+        "Docker_url": "ibsim/vl_paramak",
+        "Tag": "latest",
+        "Apptainer_file": "Containers/VL_Paramak.sif"
+    },        
     "Aster_test": {
         "Apptainer_file": "Containers/code_aster_v14.sif"
     }    
