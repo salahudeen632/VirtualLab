@@ -47,6 +47,12 @@
         "Apptainer_file": "Containers/VL_Openmc.sif",
         "Startup_cmd": "/home/ibsim/VirtualLab/bin/VL_Openmc.sh"
     },
+    "modelib": {
+        "Docker_url": "ibsim/vl_modelib_v1",
+        "Tag": "latest",
+        "Apptainer_file": "Containers/VL_modelib.sif",
+        "Startup_cmd": "/home/ibsim/VirtualLab/bin/VL_modelib.sh"
+    },
     "Aster": {
         "Docker_url": "ibsim/vl_salomemeca",
         "Tag": "latest",

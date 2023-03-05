@@ -5,6 +5,9 @@
     "Openmc":  { 
         "Namespace": "Openmc"
     },
+    "modelib":  { 
+        "Namespace": "modelib"
+    },
     "Mesh": {
         "Namespace": "Mesh"
     },
