@@ -123,7 +123,7 @@ def microstructure(LogFile,PREdd1,PREdd2,PREdd3,PREdd4,PREdd, Add, CALC_DIR,TMP_
 	"use_stochasticForce=0;\n"+\
 	"stochasticForceSeed=-1;\n"+\
 	"ddSolverType=0;\n"+\
-	"outputFrequency=10;\n"+\
+	"outputFrequency=100;\n"+\
 	"outputBinary=0;\n"+\
 	"outputGlidePlanes=0;\n"+\
 	"outputElasticEnergy=0;\n"+\
