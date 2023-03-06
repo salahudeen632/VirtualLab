@@ -183,13 +183,19 @@ VirtualLab.Parameters(
            Parameters_Var,
            RunParamak=True,
            RunOpenmc=True,
-           RunMesh=False,
-           RunSim=False,
+           Runparaview=True,
+           Runmodelib=False,
+           RunMesh=True,
+           RunSim=True,
            RunDA=False)
 
 VirtualLab.Paramak()
 
 VirtualLab.Openmc()
+
+VirtualLab.modelib()
+
+VirtualLab.paraview()
 
 VirtualLab.Mesh(
            ShowMesh=False,
@@ -197,10 +203,57 @@ VirtualLab.Mesh(
 
 VirtualLab.Sim(
            RunPreAster=False,
-           RunAster=False,
+           RunAster=True,
            RunPostAster=False,
            ShowRes=False)
 
+
+
+Simulation='Irradiation'
+Project='Tutorials'
+Parameters_Master='damage'
+Parameters_Var='damage_var'
+
+VirtualLab=VLSetup(
+           Simulation,
+           Project)
+
+VirtualLab.Settings(
+           Mode='T',
+           Launcher='Process',
+           NbJobs=1)
+
+VirtualLab.Parameters(
+           Parameters_Master,
+           Parameters_Var,
+           RunParamak=False,
+           RunOpenmc=False,
+           Runparaview=False,
+           Runmodelib=False,
+           RunMesh=False,
+           RunSim=True,
+           RunDPA=True,
+           RunDA=False)
+
+VirtualLab.Paramak()
+
+VirtualLab.Openmc()
+
+VirtualLab.modelib()
+
+VirtualLab.paraview()
+
+VirtualLab.DPA()
+
+VirtualLab.Mesh(
+           ShowMesh=False,
+           MeshCheck=None)
+
+VirtualLab.Sim(
+           RunPreAster=False,
+           RunAster=True,
+           RunPostAster=False,
+           ShowRes=False)
 
 
 
