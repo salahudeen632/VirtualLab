@@ -9,7 +9,7 @@ modelib.File='DDD'
 
 modelib.dislocationline = 3e13
 modelib.dislocationloop = 3e21
-modelib.prec=3e21
+modelib.prec=1e21
 modelib.b=.01
 modelib.dim=15
 modelib.temp=1000
