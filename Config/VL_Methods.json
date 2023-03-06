@@ -8,6 +8,12 @@
     "modelib":  { 
         "Namespace": "modelib"
     },
+    "paraview":  { 
+        "Namespace": "paraview"
+    },
+    "DPA":  { 
+        "Namespace": "DPA"
+    },
     "Mesh": {
         "Namespace": "Mesh"
     },
