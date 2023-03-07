@@ -4,7 +4,8 @@ import csv
 import sys
 from pathlib import Path
 home = str(Path.home())
-parameter_path = f'{home}/VirtualLab/Input/Tensile/TensileBenchmark'
+project = 'WIP_TensileBenchmark'
+parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 from Parameters import DA, Sample
 
@@ -20,7 +21,7 @@ input_csv = f'SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.csv'
 experimental_data_file = f'{Sample}.csv'
 
 #### Load in the files.
-strain_v,stress_v = np.loadtxt(f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{folder_name}/{input_csv}',delimiter=",",skiprows=1,usecols=(8,9),unpack=True)
+strain_v,stress_v = np.loadtxt(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{input_csv}',delimiter=",",skiprows=1,usecols=(8,9),unpack=True)
 strain_e,stress_e = np.loadtxt(f'{home}/VirtualLab/Materials/SS_exp/{experimental_data_file}', delimiter=",",skiprows=1,usecols=(8,9),unpack=True)
 strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/Ti6Al4V_Experiment/FlowCurve_Plot.dat',delimiter="\t",unpack=True) #Can be hardcoded as input same for every sample
 
@@ -29,7 +30,7 @@ strain_input = strain_input*100 #To convert to strain % (as Code_aster takes str
 
 #### Generate Fileout name based on sample and Vext locations 
 file_name_out = f'SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.png'
-file_path_out = f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{folder_name}/{file_name_out}'
+file_path_out = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{file_name_out}'
 plot_title = f'{Sample}' # Generate title for plot, uses the sample name and mesh generation technique, ie TiBA01_CAD
 
 #### Create plot for all data. 

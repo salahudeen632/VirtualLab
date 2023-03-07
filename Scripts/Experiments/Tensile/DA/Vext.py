@@ -11,7 +11,8 @@ import csv
 from types import SimpleNamespace as Namespace
 import time
 home = str(Path.home())
-parameter_path = f'{home}/VirtualLab/Input/Tensile/TensileBenchmark'
+project = 'WIP_TensileBenchmark' #input project here, it is where the parameters file is stored and is used for organisation of DA files.
+parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 from Parameters import DA
 from Parameters import Sim
@@ -30,7 +31,7 @@ input_file = ParametersDA['Subject'] #input file name here, default TensileTest"
 input_timesteps = len(Reaction_Force) # So it can handle adaptive timestepping and variable timesteps without hardcoding.
 file_name = f'{input_file}.rmed'
 timesteps_list = str(list(range(input_timesteps)))
-rmed_file_path = f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{Sim.Name}/Aster'
+rmed_file_path = f'{home}/VirtualLab/Output/Tensile/{project}/{Sim.Name}/Aster'
 file_in = f'{rmed_file_path}/{file_name}'
 
 ####### VExt locations pulled from parameters
@@ -45,10 +46,10 @@ SaveData1 = f'Disp{Vext1x}_{Vext1y}0.csv'
 file_name2 = f'Disp{Vext2x}_{Vext2y}.csv'
 SaveData2 = f'Disp{Vext2x}_{Vext2y}0.csv'
 folder_name = DA.Name
-output_file1 = f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{folder_name}/{file_name1}'
-Save_name1 = f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{folder_name}/{SaveData1}'
-output_file2 = f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{folder_name}/{file_name2}'
-Save_name2 = f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{folder_name}/{SaveData2}'
+output_file1 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{file_name1}'
+Save_name1 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{SaveData1}'
+output_file2 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{file_name2}'
+Save_name2 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{SaveData2}'
 
 
 ####### Start of scripts for Paraview, version 5.6 (currently paravis as has included MEDReader)

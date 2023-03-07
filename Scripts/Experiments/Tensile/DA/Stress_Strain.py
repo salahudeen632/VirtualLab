@@ -4,7 +4,8 @@ import sys
 from pathlib import Path
 from itertools import zip_longest
 home = str(Path.home())
-parameter_path = f'{home}/VirtualLab/Input/Tensile/TensileBenchmark'
+project = 'WIP_TensileBenchmark'
+parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 from Parameters import DA
 
@@ -23,13 +24,13 @@ folder_name = DA.Name
 output_file_name = f'SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.csv'
 
 ####Load in displacement from Vext, we use X for strain. ie col = 0
-input_A = f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{folder_name}/{Vext1_file}'
-input_B = f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{folder_name}/{Vext2_file}'
+input_A = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{Vext1_file}'
+input_B = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{Vext2_file}'
 disp_A = np.loadtxt(input_A, delimiter=",",skiprows=1,usecols=0)
 disp_B = np.loadtxt(input_B, delimiter=",",skiprows=1,usecols=0)
 
 ####Force taken from ReactionForce_init.txt, only one col.
-input_C = f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{folder_name}/ReactionForce_init.txt'
+input_C = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/ReactionForce_init.txt'
 reaction_force =  np.loadtxt(input_C)
 Load = reaction_force/1000 # To calculate Load in kN to match EXP data.
 #### Pulled from Parameters.py
@@ -46,7 +47,7 @@ Strain = (rel_disp/gauge_length)*100 # Strain percentage across Vext gauge lengt
 Stress= reaction_force/csa
 
 # Writing data to CSV file for plotting.
-file_path = f'{home}/VirtualLab/Output/Tensile/TensileBenchmark/{folder_name}/{output_file_name}'
+file_path = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{output_file_name}'
 with open(file_path, 'w') as f:
     writer = csv.writer(f)
     writer.writerow(["Total steps","Cycle Elapsed Time (s)","Total Cycles","Elapsed Cycles","Step","Total Cycle Count","Position (unique to exp)","Load (Reaction Force) kN","Strain %","Stress (Pa)"])
