@@ -225,7 +225,4 @@ def microstructure(LogFile,PREdd1,PREdd2,PREdd3,PREdd4,PREdd, Add, CALC_DIR,TMP_
 	process = Popen([cmd],stdout=sys.stdout, stderr=sys.stderr,shell='TRUE',cwd=PREdd1)
 	process.wait()
 	
-	cmd = "{}/./DDomp".format(PREdd1)
-	process = Popen([cmd],stdout=sys.stdout, stderr=sys.stderr,shell='TRUE',cwd=PREdd1)
-	process.wait()
     
