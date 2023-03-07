@@ -184,6 +184,7 @@ VirtualLab.Parameters(
            RunParamak=False,
            RunOpenmc=False,
            Runmodelib=True,
+           RunDPA=False,
            RunMesh=False,
            RunSim=False,
            RunDA=False)
@@ -193,6 +194,8 @@ VirtualLab.Paramak()
 VirtualLab.modelib()
 
 VirtualLab.Openmc()
+
+VirtualLab.DPA()
 
 VirtualLab.Mesh(
            ShowMesh=False,
@@ -205,5 +208,46 @@ VirtualLab.Sim(
            ShowRes=False)
 
 
+Simulation='DislDy'
+Project='Tutorials'
+Parameters_Master='TrainingParameters'
+Parameters_Var=None
 
+VirtualLab=VLSetup(
+           Simulation,
+           Project)
+
+VirtualLab.Settings(
+           Mode='T',
+           Launcher='Process',
+           NbJobs=1)
+
+VirtualLab.Parameters(
+           Parameters_Master,
+           Parameters_Var,
+           RunParamak=False,
+           RunOpenmc=False,
+           Runmodelib=False,
+           RunDPA=True,
+           RunMesh=False,
+           RunSim=False,
+           RunDA=False)
+
+VirtualLab.Paramak()
+
+VirtualLab.modelib()
+
+VirtualLab.Openmc()
+
+VirtualLab.DPA()
+
+VirtualLab.Mesh(
+           ShowMesh=False,
+           MeshCheck=None)
+
+VirtualLab.Sim(
+           RunPreAster=False,
+           RunAster=False,
+           RunPostAster=False,
+           ShowRes=False)
 

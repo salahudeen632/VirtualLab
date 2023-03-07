@@ -162,6 +162,7 @@ VirtualLab.Cleanup()
 
 '''
 
+
 # Perform neutronics simulation and obtain neutron heat and damage energy loads.
 
 Simulation='Irradiation'
@@ -181,9 +182,9 @@ VirtualLab.Settings(
 VirtualLab.Parameters(
            Parameters_Master,
            Parameters_Var,
-           RunParamak=True,
-           RunOpenmc=True,
-           Runparaview=True,
+           RunParamak=False,
+           RunOpenmc=False,
+           Runparaview=False,
            Runmodelib=False,
            RunMesh=True,
            RunSim=True,
@@ -208,6 +209,7 @@ VirtualLab.Sim(
            ShowRes=False)
 
 
+# Convert damage energy load to FEM mesh
 
 Simulation='Irradiation'
 Project='Tutorials'
@@ -232,7 +234,7 @@ VirtualLab.Parameters(
            Runmodelib=False,
            RunMesh=False,
            RunSim=True,
-           RunDPA=True,
+           RunDPA=False,
            RunDA=False)
 
 VirtualLab.Paramak()
@@ -254,6 +256,183 @@ VirtualLab.Sim(
            RunAster=True,
            RunPostAster=False,
            ShowRes=False)
+
+
+# DPA calculation
+
+
+Simulation='Irradiation'
+Project='Tutorials'
+Parameters_Master='damage'
+Parameters_Var='damage_var'
+
+VirtualLab=VLSetup(
+           Simulation,
+           Project)
+
+VirtualLab.Settings(
+           Mode='T',
+           Launcher='Process',
+           NbJobs=1)
+
+VirtualLab.Parameters(
+           Parameters_Master,
+           Parameters_Var,
+           RunParamak=False,
+           RunOpenmc=False,
+           Runparaview=False,
+           Runmodelib=False,
+           RunMesh=False,
+           RunSim=False,
+           RunDPA=True,
+           RunDA=False)
+
+VirtualLab.Paramak()
+
+VirtualLab.Openmc()
+
+VirtualLab.modelib()
+
+VirtualLab.paraview()
+
+VirtualLab.DPA()
+
+VirtualLab.Mesh(
+           ShowMesh=False,
+           MeshCheck=None)
+
+VirtualLab.Sim(
+           RunPreAster=False,
+           RunAster=False,
+           RunPostAster=False,
+           ShowRes=False)
+
+# Plot DPA
+
+Simulation='Irradiation'
+Project='Tutorials'
+Parameters_Master='dpa_post'
+Parameters_Var='dpa_post_var'
+
+VirtualLab=VLSetup(
+           Simulation,
+           Project)
+
+VirtualLab.Settings(
+           Mode='T',
+           Launcher='Process',
+           NbJobs=1)
+
+VirtualLab.Parameters(
+           Parameters_Master,
+           Parameters_Var,
+           RunParamak=False,
+           RunOpenmc=False,
+           Runparaview=False,
+           Runmodelib=False,
+           RunMesh=False,
+           RunSim=True,
+           RunDPA=False,
+           RunDA=False)
+
+VirtualLab.Paramak()
+
+VirtualLab.Openmc()
+
+VirtualLab.modelib()
+
+VirtualLab.paraview()
+
+VirtualLab.DPA()
+
+VirtualLab.Mesh(
+           ShowMesh=False,
+           MeshCheck=None)
+
+VirtualLab.Sim(
+           RunPreAster=False,
+           RunAster=True,
+           RunPostAster=False,
+           ShowRes=False)
+
+
+# Perform finite element thermal simulation
+
+Simulation='Irradiation'
+Project='Tutorials'
+Parameters_Master='thermal'
+Parameters_Var='thermal_var'
+
+VirtualLab=VLSetup(
+           Simulation,
+           Project)
+
+VirtualLab.Settings(
+           Mode='T',
+           Launcher='Process',
+           NbJobs=1)
+
+VirtualLab.Parameters(
+           Parameters_Master,
+           Parameters_Var,
+           RunParamak=False,
+           RunOpenmc=False,
+           Runparaview=False,
+           Runmodelib=False,
+           RunMesh=False,
+           RunSim=True,
+           RunDPA=False,
+           RunDA=False)
+
+VirtualLab.Mesh(
+           ShowMesh=False,
+           MeshCheck=None)
+
+VirtualLab.Sim(
+           RunPreAster=False,
+           RunAster=True,
+           RunPostAster=False,
+           ShowRes=False)
+
+
+# Perform finite element mechanical simulation
+
+Simulation='Irradiation'
+Project='Tutorials'
+Parameters_Master='mechanical'
+Parameters_Var='mechanical_var'
+
+VirtualLab=VLSetup(
+           Simulation,
+           Project)
+
+VirtualLab.Settings(
+           Mode='T',
+           Launcher='Process',
+           NbJobs=1)
+
+VirtualLab.Parameters(
+           Parameters_Master,
+           Parameters_Var,
+           RunParamak=False,
+           RunOpenmc=False,
+           Runparaview=False,
+           Runmodelib=False,
+           RunMesh=False,
+           RunSim=True,
+           RunDPA=False,
+           RunDA=False)
+
+VirtualLab.Mesh(
+           ShowMesh=False,
+           MeshCheck=None)
+
+VirtualLab.Sim(
+           RunPreAster=True,
+           RunAster=True,
+           RunPostAster=False,
+           ShowRes=False)
+
 
 
 
