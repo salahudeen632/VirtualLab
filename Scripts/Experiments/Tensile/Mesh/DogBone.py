@@ -238,7 +238,9 @@ def Create(Parameters):
     geompy.UnionIDs(Constrain1, Ix)
     geompy.addToStudyInFather( Testpiece, Constrain1, 'Constrain1' )
 
+
     if Hole:
+        
         Ix = SalomeFunc.ObjIndex(Testpiece, Notch, [3])[0]
         Notch_Surf = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
         geompy.UnionIDs(Notch_Surf, Ix)
@@ -248,7 +250,16 @@ def Create(Parameters):
         Notch_Edge = geompy.CreateGroup(Testpiece, geompy.ShapeType["EDGE"])
         geompy.UnionIDs(Notch_Edge, Ix)
         geompy.addToStudyInFather( Testpiece, Notch_Edge, 'Notch_Edge' )
-
+        
+        Ix = [49]
+        TopSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
+        geompy.UnionIDs(TopSurface, Ix)
+        geompy.addToStudyInFather( Testpiece, TopSurface, 'TopSurface' )
+    else:
+        Ix = [89]
+        TopSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
+        geompy.UnionIDs(TopSurface, Ix)
+        geompy.addToStudyInFather( Testpiece, TopSurface, 'TopSurface' ) 
 
     ###
     ### SMESH component
@@ -293,6 +304,10 @@ def Create(Parameters):
     N_Constrain2 = Mesh_1.GroupOnGeom(Constrain2,'Constrain2',SMESH.NODE)
     N_Constrain1 = Mesh_1.GroupOnGeom(Constrain1,'Constrain1',SMESH.NODE)
 
+
+    F_TopSurface = Mesh_1.GroupOnGeom(TopSurface,'Rough',SMESH.FACE)
+    N_TopSurface = Mesh_1.GroupOnGeom(TopSurface,'NRough',SMESH.NODE)
+
     ### SubMesh 1 - Refinement near the hole
     if Hole:
         ## Calculate circumference of the hole using Ramanujan approximation
@@ -326,6 +341,7 @@ def Create(Parameters):
 
         # Add Groups
         F_NotchSurf = Mesh_1.GroupOnGeom(Notch_Surf,'Notch_Surf',SMESH.FACE)
+
 
     isDone = Mesh_1.Compute()
 

@@ -1,0 +1,186 @@
+import sys
+sys.dont_write_bytecode=True
+import numpy as np
+import time, math
+from Utilitai import partition
+import os
+import numpy as np
+
+import AsterFunc
+
+SimDict = AsterFunc.GetSimDict()
+
+Parameters = SimDict['Parameters']
+
+file_name = Parameters.Results_Name + '.rmed'#
+
+TimeStep = Parameters.TimeStep
+
+DEBUT(PAR_LOT = 'NON', LANG='EN')
+
+mesh = LIRE_MAILLAGE(FORMAT='MED',
+                     UNITE=20)
+
+model = AFFE_MODELE(identifier='1:1',
+                    AFFE=_F(MODELISATION='3D',
+                            PHENOMENE='MECANIQUE',
+                            TOUT='OUI'),
+                    MAILLAGE=mesh)
+
+hardenf = DEFI_FONCTION(identifier='2:1',
+                        ABSCISSE=(0.00762598, 0.0078857, 0.0081611, 0.00857579, 0.00935242, 0.01034746, 0.01134251, 0.01233756, 0.0133326, 0.01432765, 0.0153227, 0.01631774, 0.01731279, 0.01830784, 0.01930288, 0.03422858, 0.1),
+                        INTERPOL=('LIN', ),
+                        NOM_PARA='EPSI',
+                        ORDONNEE=(850.4793E+6, 872.9477E+6, 892.7184E+6, 916.3322E+6, 930.6095E+6, 932.4092E+6, 932.6318E+6, 934.4125E+6, 935.36E+6, 936.8163E+6, 938.6224E+6, 940.5621E+6, 941.3125E+6, 944.2188E+6, 945.16E+6, 955.5259E+6, 1010.0E+6),
+                        PROL_DROITE='LINEAIRE',
+                        PROL_GAUCHE='LINEAIRE')
+
+D_T = DEFI_FONCTION(identifier='3:1',
+                    NOM_PARA='TEMP',
+                    PROL_DROITE='CONSTANT',
+                    PROL_GAUCHE='CONSTANT',
+                    VALE=(0.0, 2.0, 1000.0, 2.0))
+
+S1_T = DEFI_FONCTION(identifier='4:1',
+                     NOM_PARA='TEMP',
+                     PROL_DROITE='CONSTANT',
+                     PROL_GAUCHE='CONSTANT',
+                     VALE=(0.0, 400.0E+06, 1000.0, 400.0E+06))
+
+F0_T = DEFI_FONCTION(identifier='5:1',
+                     NOM_PARA='TEMP',
+                     PROL_DROITE='CONSTANT',
+                     PROL_GAUCHE='CONSTANT',
+                     VALE=(0.0, 0.0001, 1000.0, 0.0001))
+
+steel = DEFI_MATERIAU(identifier='6:1',
+                      ELAS=_F(ALPHA=0.0,
+                              E=112030.0,
+                              NU=0.3),
+                      ROUSSELIER_FO=_F(D=D_T,
+                                       PORO_CRIT=0.15,
+                                       PORO_INIT=F0_T,
+                                       PORO_LIMI=1.0,
+                                       PORO_TYPE=1.0,
+                                       SIGM_1=S1_T),
+                      TRACTION=_F(SIGM=hardenf))
+
+RAMPE = DEFI_FONCTION(identifier='7:1',
+                      NOM_PARA='INST',
+                      VALE=(0.0, 0.0, 1.0, 1.0))
+
+listr = DEFI_LIST_REEL(identifier='8:1',
+                       DEBUT=0.0,
+                       INTERVALLE=_F(JUSQU_A=1.0,
+                                     NOMBRE=TimeStep))
+
+times = DEFI_LIST_INST(identifier='9:1',
+                       DEFI_LIST=_F(LIST_INST=listr),
+                       ECHEC=_F(ACTION='DECOUPE',
+                                EVENEMENT='ERREUR',
+                                SUBD_NIVEAU=3),
+                       METHODE='AUTO')
+
+storing = DEFI_LIST_REEL(identifier='10:1',
+                         DEBUT=0.0,
+                         INTERVALLE=_F(JUSQU_A=1.0,
+                                       NOMBRE=20))
+
+Fix321 = AFFE_CHAR_MECA(identifier='11:1',
+                        DDL_IMPO=(_F(DY=0.0,
+                                     DZ=0.0,
+                                     GROUP_NO=('Constrain3', )),
+                                  _F(DY=0.0,
+                                     GROUP_NO=('Constrain2', ))),
+                        FACE_IMPO=_F(DX=0.0,
+                                     GROUP_MA=('Constrain', )),
+                        MODELE=model)
+
+DEFI_FICHIER(FICHIER='./REPE_OUT/'+file_name, UNITE=80)
+
+LdDisp = AFFE_CHAR_MECA(identifier='12:1',
+                        DDL_IMPO=_F(DX=Parameters.DisplacementHead,
+                                    DY=0.0,
+                                    DZ=0.0,
+                                    GROUP_MA=('Load', )),
+                        MODELE=model)
+
+CHT0 = CREA_CHAMP(identifier='13:1',
+                  AFFE=_F(NOM_CMP='TEMP',
+                          TOUT='OUI',
+                          VALE=0.0),
+                  MAILLAGE=mesh,
+                  OPERATION='AFFE',
+                  TYPE_CHAM='CART_TEMP_R')
+
+materfl = AFFE_MATERIAU(identifier='14:1',
+                        AFFE=_F(MATER=(steel, ),
+                                TOUT='OUI'),
+                        AFFE_VARC=_F(CHAM_GD=CHT0,
+                                     NOM_VARC='TEMP',
+                                     TOUT='OUI',
+                                     VALE_REF=20.0),
+                        MODELE=model)
+
+resnonl = STAT_NON_LINE(identifier='15:1',
+                        CHAM_MATER=materfl,
+                        COMPORTEMENT=_F(DEFORMATION='SIMO_MIEHE',
+                                        ITER_INTE_MAXI=20,
+                                        RELATION='ROUSSELIER',
+                                        RESI_INTE_RELA=1e-06),
+                        CONVERGENCE=_F(ITER_GLOB_MAXI=20,
+                                       RESI_GLOB_RELA=1e-05),
+                        EXCIT=(_F(CHARGE=Fix321,
+                                  FONC_MULT=RAMPE),
+                               _F(CHARGE=LdDisp,
+                                  FONC_MULT=RAMPE)),
+                        INCREMENT=_F(LIST_INST=times),
+                        METHODE='NEWTON',
+                        MODELE=model,
+                        NEWTON=_F(MATRICE='TANGENTE'))
+
+resnonl = CALC_CHAMP(identifier='16:1',
+                     reuse=resnonl,
+                     CONTRAINTE=('SIEF_NOEU', ),
+                     CRITERES=('SIEQ_ELNO', ),
+                     DEFORMATION=('EPSI_NOEU', ),
+                     FORCE=('REAC_NODA', ),
+                     RESULTAT=resnonl,
+                     VARI_INTERNE=('VARI_ELNO', ))
+
+sum_reac = POST_RELEVE_T(identifier='17:1',
+                         ACTION=_F(GROUP_NO='NConstrain',
+                                   INTITULE='sum reactions',
+                                   NOM_CHAM='REAC_NODA',
+                                   OPERATION=('EXTRACTION', ),
+                                   RESULTANTE=('DX', ),
+                                   RESULTAT=resnonl))
+
+IMPR_RESU(identifier='18:1',
+          RESU=_F(NOM_CHAM=('DEPL', 'SIEF_NOEU', 'EPSI_NOEU', 'REAC_NODA'),
+                  NOM_CHAM_MED=('Disp_Displacement', 'Disp_Stress', 'Disp_Strain', 'Disp_Reaction_Force'),
+                  RESULTAT=resnonl),
+          UNITE=80)
+
+IMPR_TABLE(identifier='19:1',
+           FORMAT_R='1PE12.3',
+           TABLE=sum_reac,
+           UNITE=4)
+
+IMPR_RESU(identifier='20:1',
+          FORMAT='RESULTAT',
+          RESU=_F(FORM_TABL='OUI',
+                  NOM_CHAM=('DEPL', ),
+                  NOM_CMP=('DX', ),
+                  RESULTAT=resnonl,
+                  VALE_MAX='OUI'),
+          UNITE=2)
+
+IMPR_RESU(identifier='21:1',
+          FORMAT='MED',
+          RESU=_F(NOM_CHAM=('VARI_ELNO', ),
+                  NOM_CMP=('V2', ),
+                  RESULTAT=resnonl),
+          UNITE=5)
+
+FIN()
