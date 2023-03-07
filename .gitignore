@@ -11,7 +11,7 @@ docs/source/_build
 !.gitignore
 !README.md
 !Run.py
-!VLconfig.py
+#!VLconfig.py
 !VLconfig_DEFAULT.sh
 !VL_server.py
 !SetupConfig.sh
@@ -20,7 +20,7 @@ docs/source/_build
 !.readthedocs.yml
 
 # Whitelist these directories
-!bin/
+#!bin/ 
 !docs/
 docs/build
 !Config/
@@ -38,6 +38,7 @@ Input/*/*
 !Input/Test/*
 !Input/*/.dev/
 !Input/Unit/*
+!Input/Tensile/WIP_TensileBenchmark
 !tests/
 !Containers/
 Containers/*.sif
@@ -49,4 +50,4 @@ Containers/*.sif
 !VL_Modules.yaml
 # ignore any exisiting vlab binary
 bin/VirtualLab
-VLconfig.py
+#VLconfig.py
