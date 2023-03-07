@@ -96,7 +96,7 @@ def microstructure(LogFile,PREdd1,PREdd2,PREdd3,PREdd4,PREdd, Add, CALC_DIR,TMP_
 	Stat03 = "simulationType=0;\n"+\
 	"useDislocations=1;\n"+\
 	"useCracks=0;\n"+\
-	"Nsteps=100000;\n"+\
+	"Nsteps=200;\n"+\
 	"startAtTimeStep = -1;\n"+\
 	"enablePartials=0;\n"+\
 	"absoluteTemperature={}; \n".format(getattr(Parameters,'temp',None))+ \
