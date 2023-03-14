@@ -34,13 +34,12 @@ Mesh.Length3D = 0.001 #Default 0.001 (SI units)
 # Number of segments for hole circumference
 Mesh.HoleSegmentN = 0
 ########### Inputs 
-Sample = '' or 'TiBA01' ### TiBXXX, relates to physical specimen.
-Mesh_Create = '' or 'CAD' ### CAD or IBSim
-Mesh_Params = '' or f'{Mesh.Length1D}_{Mesh.Length2D}_{Mesh.Length3D}' #Can include information about mesh parameters here. Ie mesh fineness.
+Mesh.Sample = '' or 'TiBA01' ### TiBXXX, relates to physical specimen.
+Mesh.Create = '' or 'CAD' ### CAD or IBSim
+Mesh.Params = '' or f'{Mesh.Length1D}_{Mesh.Length2D}_{Mesh.Length3D}' #Can include information about mesh parameters here. Ie mesh fineness.
 ###########
-Sample_Name = f'{Sample}_{Mesh_Create}'
-Sample_Filepath = f'{Sample}/{Mesh_Create}'
-Sub_Path = '' or f'{Sample}/{Mesh_Create}/{Mesh_Params}'
+Sample_Name = f'{Mesh.Sample}_{Mesh.Create}'
+Sub_Path = '' or f'{Mesh.Sample}/{Mesh.Create}/{Mesh.Params}'
 Mesh.Name = '' or f'{Sub_Path}/{Sample_Name}' #Output .MED file name.
 
 ##########################
@@ -60,8 +59,8 @@ Sim.Control = ['Displacement'] # ['Displacement', 1.0E-4]Flags: 'Force' or 'Disp
 Sim.StopPoint = 0.01 # This value should be relative to your input data. 0.02 = 2% 
 Sim.DisplacementHead = SampleLLength*Sim.StopPoint #This uses a value defined for CAD, as the SIM becomes invalid before this point approximation is ok.
 Sim.SolverControl = 'Adaptive' # Flags:'Constant' or 'Adaptive' step increment
-Sim.Name = f'Sim_Results/{Sub_Path}/{Sim.AsterFile}_Model/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #Folder name
-Sim.Results_Name = f'{Sample}' #Rmed file name
+Sim.Name = f'Sim_Results/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #Folder name
+Sim.Results_Name = f'{Mesh.Sample}' #Rmed file name
 
 ##########################
 ##### Data Analysis ######

@@ -22,7 +22,7 @@ experimental_data_file = f'{Sample}.csv'
 
 #### Load in the files.
 strain_v,stress_v = np.loadtxt(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{input_csv}',delimiter=",",skiprows=1,usecols=(8,9),unpack=True)
-strain_e,stress_e = np.loadtxt(f'{home}/VirtualLab/Materials/SS_exp/{experimental_data_file}', delimiter=",",skiprows=1,usecols=(8,9),unpack=True)
+strain_e,stress_e = np.loadtxt(f'{home}/VirtualLab/Materials/EXP_Raw/{experimental_data_file}', delimiter=",",skiprows=1,usecols=(8,9),unpack=True)
 strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/Ti6Al4V_Experiment/FlowCurve_Plot.dat',delimiter="\t",unpack=True) #Can be hardcoded as input same for every sample
 
 #### Convert input Strain to Strain % to match.
