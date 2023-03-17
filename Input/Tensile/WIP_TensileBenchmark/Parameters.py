@@ -54,9 +54,9 @@ Sim.Materials = 'Ti6Al4V_Experiment' #This is where the flowcurve.dat is stored 
 Sim.MaterialModel = ['Elastoplastic', 'Large'] # or ['Elastoplastic', 'Large'] or ['ELastic'] 
 Sim.Mesh = '' or Mesh.Name #For IBSim meshes, place in Output/Tensile/TensileBenchmark/Meshes/ as 'TiBXXX_IBSim'
 Sim.Time = 1 # As SIM is time independent this can be any value.
-Sim.TimeStep = 25 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
+Sim.TimeStep = 10 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
 Sim.Control = ['Displacement'] # ['Displacement', 1.0E-4]Flags: 'Force' or 'Displacement'; Force or Displacement Rate
-Sim.StopPoint = 0.01 # This value should be relative to your input data. 0.02 = 2% 
+Sim.StopPoint = 0.005 # This value should be relative to your input data. 0.02 = 2% 
 Sim.DisplacementHead = SampleLLength*Sim.StopPoint #This uses a value defined for CAD, as the SIM becomes invalid before this point approximation is ok.
 Sim.SolverControl = 'Adaptive' # Flags:'Constant' or 'Adaptive' step increment
 Sim.Name = f'Sim_Results/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #Folder name
@@ -71,19 +71,22 @@ DA = Namespace()
 ### If running SIM+DA leave DA.Subject blank to allow default to Sim mesh as results file is named using input mesh.
 DA.Sample_Name = '' or f'{Sim.Mesh}' # Collects sample name.
 DA.Subject = '' or f'{Sim.Results_Name}' ## Format follows Sim.Results_Name.
-DA.Name = f'DA/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #This function generates a folder based off the Sample info and imaging technique to better organise results.
+DA.Name =  f'DA/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #This function generates a folder based off the Sample info and imaging technique to better organise results.
 DA.File = ('DA_Call','Single') # Single is default in VLFunctions,if second arg given will run diff functions in file loaded ie. Single2, can't take 2 args?!
 DA.Control = 'displacement_control' # might be removed!!! as it is equal to Sim.Control[0]
 DA.Vext_1 = [-0.0125,0.0, 0.0] #### SI units (m) default [-0.0125, 0.0, 0.0] can vary x,y , keep Z 0 as sample is flattened so exists completely on Z=0 plane.
 DA.Vext_2 = [0.0125,0.0, 0.0] #### SI units (m) default [0.0125, 0.0, 0.0] can vary x,y , keep Z 0 as sample is flattened so exists completely on Z=0 plane.
+DA.Sample = '' or Mesh.Sample #### Used to identify sample so can be compared with exp.
 
 DA.Scalar = ['Displacement'] # ['Displacement', 'Displacement', 'Displacement'] # scalars to be tracked
 DA.ScalarComparison = True
 DA.CaptureTime = 'all' #used in Reaction Force (likely move inside DA_Call)
 DA.PVGUI = False # This is needed in VM, as paraview will not run headless with VM. Currently on Vext.py requires to be run GUI on VM.
 
-# # plot data
-# DA.Plot = ['force', 'force_displacement'] 
-# #plot scalar distribution over top surface
-# DA.ScalarImage = ['Displacement', 'Stress', 'Strain'] #'true_stress', 'true_strain', 'eq_plastic_Strain', 'von_Mises_stress']
-# DA.ImageComparison = True
+#### Further plot to include more curves.
+DA.FurtherPlots = False
+#### Need to include some plot arguments here so user can decide
+#### curves they want on a plot. Recommend 3 plots max total per graph
+DA.PlotSim = ['DA/TiBA01/CAD/0.001_0.001_0.001/Elastoplastic/10_Adaptive_0.005','DA/TiBA01/CAD/0.001_0.001_0.001/Elastoplastic/10_Adaptive_0.005'] or DA.Name # Select Simulation plots to be included 
+DA.PlotExp = ['TiBA02','TiBA03'] or Mesh.Sample # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
+DA.Input_Curve = True # To include input curve taken from TiBA01 exp data.

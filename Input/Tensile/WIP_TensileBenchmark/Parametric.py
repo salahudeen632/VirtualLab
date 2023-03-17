@@ -46,8 +46,8 @@ Sim_Mesh = Sim.Mesh
 S_Sample = '' or Sample
 S_Create_Method = '' or Create_Method
 ##### Can vary mesh params and Timestepping currently. Meshes must exist or be made by above.
-TimeStep = [] or [50] # 100 is default more may required depending on load.
-S_Mesh_Params = ['0.001_0.001_0.001'] or Mesh.Params  # Mesh params can be reset here if meshes already exist.
+TimeStep = [5,10,15] or [50] # 100 is default more may required depending on load.
+S_Mesh_Params = ['0.001_0.001_0.001','0.0008_0.0008_0.0008'] or Mesh.Params  # Mesh params can be reset here if meshes already exist.
 # Format above is ['Length1D_Length2D_Length3D'] for CAD, ['+/- 50'] IBSim (currently). 
 # To call from meshing ensure [] or ''  not [''].
 S_Sample_Name = f'{S_Sample}_{S_Create_Method}'

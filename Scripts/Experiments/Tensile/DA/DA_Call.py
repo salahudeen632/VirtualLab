@@ -66,7 +66,7 @@ def Single(VL,DADict):
         DAFile2_run = DAFile2.format(os.path.dirname(os.path.abspath(__file__)))
         DAFile3 = "{}/Stress_Strain.py"
         DAFile3_run = DAFile3.format(os.path.dirname(os.path.abspath(__file__)))
-        DAFile4 = "{}/Plots.py"
+        DAFile4 = "{}/Default_Plots.py"
         DAFile4_run = DAFile4.format(os.path.dirname(os.path.abspath(__file__)))
 
         GUI = getattr(Parameters, 'PVGUI', False)
