@@ -34,9 +34,9 @@ Mesh.Length3D = 0.001 #Default 0.001 (SI units)
 # Number of segments for hole circumference
 Mesh.HoleSegmentN = 0
 ########### Inputs 
-Mesh.Sample = '' or 'TiBA01' ### TiBXXX, relates to physical specimen.
-Mesh.Create = '' or 'CAD' ### CAD or IBSim
-Mesh.Params = '' or f'{Mesh.Length1D}_{Mesh.Length2D}_{Mesh.Length3D}' #Can include information about mesh parameters here. Ie mesh fineness.
+Mesh.Sample = 'TiBA02' or 'TiBA01' ### TiBXXX, relates to physical specimen.
+Mesh.Create = 'IBSim' or 'CAD' ### CAD or IBSim
+Mesh.Params = '-25' or f'{Mesh.Length1D}_{Mesh.Length2D}_{Mesh.Length3D}' #Can include information about mesh parameters here. Ie mesh fineness.
 ###########
 Sample_Name = f'{Mesh.Sample}_{Mesh.Create}'
 Sub_Path = '' or f'{Mesh.Sample}/{Mesh.Create}/{Mesh.Params}'
@@ -48,15 +48,15 @@ Mesh.Name = '' or f'{Sub_Path}/{Sample_Name}' #Output .MED file name.
 Sim = Namespace()
 
 # The CodeAster command file can be found in Scripts/$SIMULATION.
-Sim.AsterFile = 'Elastoplastic' # 'Elastoplastic' supported & 'Damage' Experimental.
+Sim.AsterFile = 'Damage' # 'Elastoplastic' supported & 'Damage' Experimental.
 ### Currently materials and materialmodel are only used for Elastoplastic.
 Sim.Materials = 'Ti6Al4V_Experiment' #This is where the flowcurve.dat is stored for input stress/strain curve.
 Sim.MaterialModel = ['Elastoplastic', 'Large'] # or ['Elastoplastic', 'Large'] or ['ELastic'] 
 Sim.Mesh = '' or Mesh.Name #For IBSim meshes, place in Output/Tensile/TensileBenchmark/Meshes/ as 'TiBXXX_IBSim'
 Sim.Time = 1 # As SIM is time independent this can be any value.
-Sim.TimeStep = 10 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
+Sim.TimeStep = 100 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
 Sim.Control = ['Displacement'] # ['Displacement', 1.0E-4]Flags: 'Force' or 'Displacement'; Force or Displacement Rate
-Sim.StopPoint = 0.005 # This value should be relative to your input data. 0.02 = 2% 
+Sim.StopPoint = 0.015 # This value should be relative to your input data. 0.02 = 2% 
 Sim.DisplacementHead = SampleLLength*Sim.StopPoint #This uses a value defined for CAD, as the SIM becomes invalid before this point approximation is ok.
 Sim.SolverControl = 'Adaptive' # Flags:'Constant' or 'Adaptive' step increment
 Sim.Name = f'Sim_Results/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #Folder name

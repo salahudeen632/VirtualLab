@@ -68,6 +68,9 @@ def Single(VL,DADict):
         DAFile3_run = DAFile3.format(os.path.dirname(os.path.abspath(__file__)))
         DAFile4 = "{}/Default_Plots.py"
         DAFile4_run = DAFile4.format(os.path.dirname(os.path.abspath(__file__)))
+        DAFile5 = "{}/Advanced_Plots.py"
+        DAFile5_run = DAFile5.format(os.path.dirname(os.path.abspath(__file__)))
+
 
         GUI = getattr(Parameters, 'PVGUI', False)
         print('Running', DAFile1, "and",DAFile2,"and",DAFile3,"and",DAFile4) 
@@ -82,6 +85,8 @@ def Single(VL,DADict):
         print('################################')
         RC4 = subprocess.run(['python3',DAFile4_run])
         print(DAFile4, "Has been executed")
+        RC5 = subprocess.run(['python3',DAFile5_run])
+        print(DAFile5, "Has been executed")
         print('################################')
         if RC:
             return "Error in Salome run while in ", DAFile1 
