@@ -73,7 +73,7 @@ def Single(VL,DADict):
 
 
         GUI = getattr(Parameters, 'PVGUI', False)
-        print('Running', DAFile1, "and",DAFile2,"and",DAFile3,"and",DAFile4) 
+        print('Running', DAFile1, "and",DAFile2,"and",DAFile3,"and",DAFile4,"and",DAFile5) 
         RC = SalomeRun(DAFile1_run, DataDict=DADict) #File does not require full salome launch, therefore does not require GUI even in VM
         print(DAFile1 , "Has been executed")
         print('################################')

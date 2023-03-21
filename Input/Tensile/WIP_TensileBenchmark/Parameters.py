@@ -83,10 +83,11 @@ DA.ScalarComparison = True
 DA.CaptureTime = 'all' #used in Reaction Force (likely move inside DA_Call)
 DA.PVGUI = False # This is needed in VM, as paraview will not run headless with VM. Currently on Vext.py requires to be run GUI on VM.
 
-#### Further plot to include more curves.
-DA.FurtherPlots = False
+#### To include multiple curves on initial dataset for comparison, DA results must exist individually. 
+DA.FurtherPlots = True
 #### Need to include some plot arguments here so user can decide
 #### curves they want on a plot. Recommend 3 plots max total per graph
-DA.PlotSim = ['DA/TiBA01/CAD/0.001_0.001_0.001/Elastoplastic/10_Adaptive_0.005','DA/TiBA01/CAD/0.001_0.001_0.001/Elastoplastic/10_Adaptive_0.005'] or DA.Name # Select Simulation plots to be included 
-DA.PlotExp = ['TiBA02','TiBA03'] or Mesh.Sample # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
-DA.Input_Curve = True # To include input curve taken from TiBA01 exp data.
+DA.PlotSim = ['TiBA01/CAD/0.001_0.001_0.001/Elastoplastic/10_Adaptive_0.005','TiBA01/CAD/0.001_0.001_0.001/Elastoplastic/10_Adaptive_0.005'] or '' # Select Simulation plots to be included 
+DA.PlotExp = [] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
+DA.Input_Curve = False # To include input curve taken from TiBA01 exp data.
+DA.Diff = '' or False # Choose sim/exp as subject of diff. Leave blank if no diffs required.

@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import csv
 import sys
+import os
 from pathlib import Path
 home = str(Path.home())
 project = 'WIP_TensileBenchmark'
@@ -9,6 +10,10 @@ parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 from Parameters import DA
 
+if DA.FurtherPlots == False:
+    print("Furtherplots in Parameters is false exiting")
+    exit()
+# Must have same Vext locations for comparison to be valid and script to work.
 #### Pulls Vext X Co-ords from parameters.py to name output file. 
 Vext1x= str(DA.Vext_1[0])
 Vext1y = str(DA.Vext_1[1])
@@ -18,6 +23,33 @@ Vext2y = str(DA.Vext_2[1])
 folder_name = DA.Name
 #### File inputs, calls Vext data from SIM, EXP data for associated sample, and input data taken from TiBA01_EXP to generate input SS curve.
 input_csv = f'SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.csv'
+
+new_file_out = []
+strain_exp = {}
+stress_exp = {}
+print(len(DA.PlotExp))
+for i in range(len(DA.PlotExp)):
+    fname = f'{home}/VirtualLab/Materials/EXP_Raw/{DA.PlotExp[i]}.csv'
+    strain_exp[i] = np.loadtxt(fname, delimiter=",",skiprows=1,usecols=(8),unpack=True)
+    stress_exp[i] = np.loadtxt(fname, delimiter=",",skiprows=1,usecols=(9),unpack=True)
+    new_file_out.append(DA.PlotExp[i])
+
+strain_sim = {}
+stress_sim = {}
+for i in range(len(DA.PlotSim)):
+    fname = f'{home}/VirtualLab/Output/Tensile/{project}/DA/{DA.PlotSim[i]}/{input_csv}'
+    strain_sim[i] = np.loadtxt(fname, delimiter=",",skiprows=1,usecols=(8),unpack=True)
+    stress_sim[i] = np.loadtxt(fname, delimiter=",",skiprows=1,usecols=(9),unpack=True)
+    new_file_out.append(DA.PlotSim[i])
+
+filename =''
+for i in new_file_out:
+    filename += ' '+ i
+
+filename = filename.replace("/","_")
+filename = filename[1:]
+filename = filename.replace(" ","_")
+
 experimental_data_file = f'{DA.Sample}.csv'
 
 #### Load in the files.
@@ -29,15 +61,27 @@ strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/Ti6Al4V_Exp
 strain_input = strain_input*100 #To convert to strain % (as Code_aster takes strain input absolute not % in order to compare with exp and sim we convert to %)
 
 #### Generate Fileout name based on sample and Vext locations 
-file_name_out = f'SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.png'
-file_name_out1 = f'Diff_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.png'
-file_path_out = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{file_name_out}'
-file_path_out1 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{file_name_out1}'
+directory = f'{home}/VirtualLab/Output/Tensile/{project}/DA/Comparison_Plots'
+file_path_out = f'{home}/VirtualLab/Output/Tensile/{project}/DA/Comparison_Plots/{filename}.png'
 
+isExist = os.path.exists(directory)
+if not isExist:
+    os.makedirs(directory)
 plot_title = f'{DA.Sample}' # Generate title for plot, uses the sample name and mesh generation technique, ie TiBA01_CAD
 
 #### Create plot for all data. 
 
+for i in range(len(DA.PlotExp)):
+    plt.plot(strain_exp[i],stress_exp[i])
+
+for i in range(len(DA.PlotSim)):
+    plt.plot(strain_sim[i],stress_sim[i])
+
+if DA.Input_Curve == True:
+    plt.plot(strain_input,stress_input,'g-',label="Input data (exp_A01)")
+
+plt.savefig(file_path_out)
+exit()
 
 strain_e1 = [x for x in strain_e if x <= max(strain_e)]
 remove = np.arange(len(strain_e1),len(stress_e))
@@ -69,3 +113,4 @@ plt.xlabel("Strain %")
 plt.tight_layout()
 plotfile = file_path_out
 plt.savefig(plotfile)
+print("Advanced plots has run")
