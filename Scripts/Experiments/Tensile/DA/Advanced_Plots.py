@@ -81,7 +81,10 @@ if DA.Input_Curve == True:
     plt.plot(strain_input,stress_input,'g-',label="Input data (exp_A01)")
 
 plt.savefig(file_path_out)
-exit()
+
+for i in range(len(DA.PlotExp)):
+    strain_exp[i] = [x for x in strain_exp[i] if x <= 2]
+
 
 strain_e1 = [x for x in strain_e if x <= max(strain_e)]
 remove = np.arange(len(strain_e1),len(stress_e))
