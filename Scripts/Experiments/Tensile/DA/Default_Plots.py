@@ -42,10 +42,12 @@ plot_title = f'{DA.Sample}' # Generate title for plot, uses the sample name and 
 strain_e1 = [x for x in strain_e if x <= max(strain_e)]
 remove = np.arange(len(strain_e1),len(stress_e))
 stress_e1 = np.delete(stress_e,remove)
+print(len(stress_e1))
 x = np.sort(np.concatenate([strain_e,strain_v]))
+print(len(x))
 y1 = np.interp(x,strain_e1,stress_e1)
 y2 = np.interp(x,strain_v,stress_v)
-y= (y2-y1)/y1
+y= (y2-y1)/max(y1)
 plt.figure(figsize=(20,12))
 plt.subplot(2,1,1)
 plt.plot(strain_v,stress_v,label="Vext_SS")

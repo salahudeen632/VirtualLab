@@ -88,6 +88,6 @@ DA.Input_Curve = True # To include input curve taken from TiBA01 exp data.
 DA.FurtherPlots = True
 #### Need to include some plot arguments here so user can decide
 #### curves they want on a plot. Recommend 3 plots max total per graph
-DA.PlotSim = ['TiBA01/CAD/0.001_0.001_0.001/Elastoplastic/10_Adaptive_0.005','TiBA01/CAD/0.001_0.001_0.001/Elastoplastic/10_Adaptive_0.005'] or '' # Select Simulation plots to be included 
-DA.PlotExp = [] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
-DA.Diff = '' or False # Choose sim/exp as subject of diff. Leave blank if no diffs required.
+DA.PlotSim = ['TiBA02/IBSim/-25/Elastoplastic/200_Adaptive_0.015','TiBA02/IBSim/-25/Damage/100_Adaptive_0.015'] or '' # Select Simulation plots to be included 
+DA.PlotExp = ['TiBA02'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
+DA.Diff_Cutoff = 2
