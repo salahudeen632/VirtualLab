@@ -48,15 +48,15 @@ Mesh.Name = '' or f'{Sub_Path}/{Sample_Name}' #Output .MED file name.
 Sim = Namespace()
 
 # The CodeAster command file can be found in Scripts/$SIMULATION.
-Sim.AsterFile = 'Damage' # 'Elastoplastic' supported & 'Damage' Experimental.
+Sim.AsterFile = 'Elastoplastic' # 'Elastoplastic' supported & 'Damage' Experimental.
 ### Currently materials and materialmodel are only used for Elastoplastic.
 Sim.Materials = 'Ti6Al4V_Experiment' #This is where the flowcurve.dat is stored for input stress/strain curve.
 Sim.MaterialModel = ['Elastoplastic', 'Large'] # or ['Elastoplastic', 'Large'] or ['ELastic'] 
 Sim.Mesh = '' or Mesh.Name #For IBSim meshes, place in Output/Tensile/TensileBenchmark/Meshes/ as 'TiBXXX_IBSim'
 Sim.Time = 1 # As SIM is time independent this can be any value.
-Sim.TimeStep = 100 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
+Sim.TimeStep = 20 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
 Sim.Control = ['Displacement'] # ['Displacement', 1.0E-4]Flags: 'Force' or 'Displacement'; Force or Displacement Rate
-Sim.StopPoint = 0.015 # This value should be relative to your input data. 0.02 = 2% 
+Sim.StopPoint = 0.005 # This value should be relative to your input data. 0.02 = 2% 
 Sim.DisplacementHead = SampleLLength*Sim.StopPoint #This uses a value defined for CAD, as the SIM becomes invalid before this point approximation is ok.
 Sim.SolverControl = 'Adaptive' # Flags:'Constant' or 'Adaptive' step increment
 Sim.Name = f'Sim_Results/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #Folder name
@@ -82,12 +82,16 @@ DA.Scalar = ['Displacement'] # ['Displacement', 'Displacement', 'Displacement'] 
 DA.ScalarComparison = True
 DA.CaptureTime = 'all' #used in Reaction Force (likely move inside DA_Call)
 DA.PVGUI = False # This is needed in VM, as paraview will not run headless with VM. Currently on Vext.py requires to be run GUI on VM.
-
 DA.Input_Curve = True # To include input curve taken from TiBA01 exp data.
-#### To include multiple curves on initial dataset for comparison, DA results must exist individually. 
-DA.FurtherPlots = True
+
+#### To create comparison plots. DA results must exist individually. 
+Plots = Namespace()
+Plots.Input_Curve = True
+Plots.FurtherPlots = True 
 #### Need to include some plot arguments here so user can decide
 #### curves they want on a plot. Recommend 3 plots max total per graph
-DA.PlotSim = ['TiBA02/IBSim/-25/Elastoplastic/200_Adaptive_0.015','TiBA02/IBSim/-25/Damage/100_Adaptive_0.015'] or '' # Select Simulation plots to be included 
-DA.PlotExp = ['TiBA02'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
-DA.Diff_Cutoff = 2
+Plots.PlotExp = ['TiBA02'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
+Plots.PlotSim = ['TiBA02/IBSim/-25/Elastoplastic/200_Adaptive_0.015','TiBA02/IBSim/-25/Damage/100_Adaptive_0.015'] or '' # Select Simulation plots to be included 
+Plots.Primary = 0 # Number here defines which index of data to use, PlotExp and PlotSim fall into one dict.
+# if plotexp len 1, then Plots.Primary = 1 will select the first value from PlotSim as primary.
+Plots.Diff_Override = None #Manual override to run the diffs to a set strain % | change None to value if desired.

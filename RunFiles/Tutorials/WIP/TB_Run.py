@@ -30,7 +30,7 @@ VirtualLab.Parameters(
            Parameters_Master,
            Parameters_Var,
            RunMesh = False,
-           RunSim = False,
+           RunSim = True,
            RunDA = True
            )
 
