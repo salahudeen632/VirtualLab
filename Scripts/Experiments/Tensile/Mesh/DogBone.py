@@ -105,6 +105,7 @@ def Create(Parameters):
         smesh = smeshBuilder.New()
 
     Hole = getattr(Parameters,'Rad_a',0)
+    refinement = getattr(Parameters,'mid_ref',0)
 
     ###
     ### GEOM component
@@ -118,10 +119,25 @@ def Create(Parameters):
     OX = geompy.MakeVectorDXDYDZ(1, 0, 0)
     OY = geompy.MakeVectorDXDYDZ(0, 1, 0)
     OZ = geompy.MakeVectorDXDYDZ(0, 0, 1)
+
+    if refinement:
+        # Create a plane for mesh refinement in the middle of the testpiece
+        mid_x = Parameters.HandleLength + TransLength + Parameters.GaugeLength/2
+        Point_1 = geompy.MakeVertex(mid_x, 0, 0)
+        Point_2 = geompy.MakeVertex(mid_x, 200, 0)
+        Point_3 = geompy.MakeVertex(mid_x, 0, 200)
+        Plane_1 = geompy.MakePlaneThreePnt(Point_1, Point_2, Point_3, 1)
+
     geompy.addToStudy( O, 'O' )
     geompy.addToStudy( OX, 'OX' )
     geompy.addToStudy( OY, 'OY' )
     geompy.addToStudy( OZ, 'OZ' )
+    
+    if refinement:
+        geompy.addToStudy( Point_1, 'Point_1' )
+        geompy.addToStudy( Point_3, 'Point_3' )
+        geompy.addToStudy( Point_2, 'Point_2' )
+        geompy.addToStudy( Plane_1, 'Plane_1' )
 
     # Vertexes of shape and connecting lines
     Vertex_1 = geompy.MakeVertex(0, 0, 0)
@@ -285,6 +301,19 @@ def Create(Parameters):
     NETGEN_3D_Parameters_1.SetOptimize( 1 )
     NETGEN_3D_Parameters_1.SetFineness( 3 )
     NETGEN_3D_Parameters_1.SetMinSize( Parameters.Length3D*0.5 )
+    
+    if refinement:
+        NETGEN_2D_Parameters_1.SetLocalSizeOnShape(Plane_1, Parameters.mid_ref)
+        NETGEN_2D_Parameters_1.SetFineness( 5 )
+        NETGEN_2D_Parameters_1.SetGrowthRate( Parameters.growth_rate )
+        NETGEN_2D_Parameters_1.SetNbSegPerEdge( 3 )
+        NETGEN_2D_Parameters_1.SetNbSegPerRadius( 5 )
+
+        NETGEN_3D_Parameters_1.SetLocalSizeOnShape(Plane_1, Parameters.mid_ref)
+        NETGEN_3D_Parameters_1.SetFineness( 5 )
+        NETGEN_3D_Parameters_1.SetGrowthRate( Parameters.growth_rate )
+        NETGEN_3D_Parameters_1.SetNbSegPerEdge( 3 )
+        NETGEN_3D_Parameters_1.SetNbSegPerRadius( 5 )
 
     smesh.SetName(Regular_1D_1.GetAlgorithm(), 'Regular_1D_1')
     smesh.SetName(NETGEN_2D_1.GetAlgorithm(), 'NETGEN 2D_1')
