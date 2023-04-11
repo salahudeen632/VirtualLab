@@ -59,10 +59,10 @@ if max(strain_exp) > max(strain_sim):
     int_stress = np.interp(cut_strain_exp,cut_strain_sim,cut_stress_sim)
     Diff = (int_stress-cut_stress_exp)/(max(cut_stress_exp))
 else:
-    cut_strain_sim = [x for x in strain_sim if x <= max(strain_exp)]
-    cut_stress_sim = stress_sim[:len(cut_strain_sim)]
     cut_strain_exp = strain_exp
     cut_stress_exp = stress_exp
+    cut_strain_sim = [x for x in strain_sim if x <= max(strain_exp)]
+    cut_stress_sim = stress_sim[:len(cut_strain_sim)]
     int_stress = np.interp(cut_strain_exp,cut_strain_sim,cut_stress_sim)
     Diff = (int_stress-cut_stress_exp)/(max(cut_stress_exp))
 
