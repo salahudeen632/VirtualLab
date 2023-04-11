@@ -34,11 +34,18 @@ Mesh.Length3D = 0.001 #Default 0.001 (SI units)
 # Number of segments for hole circumference
 Mesh.HoleSegmentN = 0
 
+#### Local mesh refinement size in the middle of the testpiece
+Mesh.mid_ref = 0.0001 or 0 #4
+Mesh.growth_rate = 0.01
+if Mesh.mid_ref == 0:
+    cad_params = f'1D_{Mesh.Length1D}_2D_{Mesh.Length2D}_3D_{Mesh.Length3D}'
+else:
+    cad_params = f'Ref_{Mesh.mid_ref}_GR_{Mesh.growth_rate}_1D_{Mesh.Length1D}_2D_{Mesh.Length2D}_3D_{Mesh.Length3D}'
 
 ########### Mesh Selection for Simulation. 
 Mesh.Sample = 'TiBA02' or 'TiBA01' ### TiBXXX, relates to physical specimen.
 Mesh.Create = 'IBSim' or 'CAD' ### CAD or IBSim
-Mesh.Params = '-25' or f'{Mesh.Length1D}_{Mesh.Length2D}_{Mesh.Length3D}' #Can include information about mesh parameters here. Ie mesh fineness.
+Mesh.Params = '-25' or cad_params #Can include information about mesh parameters here. Ie mesh fineness.
 ###########
 
 Sample_Name = f'{Mesh.Sample}_{Mesh.Create}'
@@ -53,20 +60,27 @@ Sim = Namespace()
 # The CodeAster command file can be found in Scripts/$SIMULATION.
 Sim.AsterFile = 'Elastoplastic' # 'Elastoplastic' supported & 'Damage' Experimental.
 ### Input parameters for both Elastoplastic and Damage
-Sim.Materials = 'Ti6Al4V_Experiment' #This is where the flowcurve.dat is stored for input stress/strain curve.
-Sim.MaterialModel = ['Elastoplastic', 'Large'] # or ['Elastoplastic', 'Large'] or ['ELastic'] 
-### Elastoplastic Parameters
-
+Sim.Materials = 'Ti6Al4V_Experiment' #This is folder where material values are stored.
+Sim.MaterialModel = ['Elastoplastic', 'Large'] # or ['Elastoplastic', 'Large'] or ['Elastic'] 
 ### Damage Parameters
-
+Sim.D_T = 2.1 # D can be considered as material-independent and for most materials D = 2
+Sim.S1_T = 121.0E+06 #200.0E+06
+Sim.F0_T = 0.001 # initial void volume fraction
+Sim.poro_crit = 0.15 # critical porosity beyond which the growth of the voids is accelerated
+Sim.poro_limi = 1.0 # porosity limit beyond which the material is considered broken
+Damage_Params = f'DT_{Sim.D_T}_S1T_{Sim.S1_T}_F0T_{Sim.F0_T}_PoreCrit_{Sim.poro_crit}_PoreLim_{Sim.poro_limi}'
+#### General Simulation Parameters
 Sim.Mesh = '' or Mesh.Name #For IBSim meshes, place in Output/Tensile/TensileBenchmark/Meshes/ as 'TiBXXX_IBSim'
 Sim.Time = 1 # As SIM is time independent this can be any value.
 Sim.TimeStep = 20 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
 Sim.Control = ['Displacement'] # ['Displacement', 1.0E-4]Flags: 'Force' or 'Displacement'; Force or Displacement Rate
-Sim.StopPoint = 0.005 # This value should be relative to your input data. 0.02 = 2% 
+Sim.StopPoint = 0.015 # This value should be relative to your input data. 0.02 = 2% 
 Sim.DisplacementHead = SampleLLength*Sim.StopPoint #This uses a value defined for CAD, as the SIM becomes invalid before this point approximation is ok.
 Sim.SolverControl = 'Adaptive' # Flags:'Constant' or 'Adaptive' step increment
-Sim.Name = f'Sim_Results/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #Folder name
+if Sim.AsterFile == 'Damage':
+    Sim.Name = f'Sim_Results/{Sub_Path}/{Sim.AsterFile}/{Damage_Params}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #Folder name
+else:
+    Sim.Name = f'Sim_Results/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}'
 Sim.Results_Name = f'{Mesh.Sample}' #Rmed file name
 
 ##########################
@@ -78,7 +92,11 @@ DA = Namespace()
 ### If running SIM+DA leave DA.Subject blank to allow default to Sim mesh as results file is named using input mesh.
 DA.Sample_Name = '' or f'{Sim.Mesh}' # Collects sample name.
 DA.Subject = '' or f'{Sim.Results_Name}' ## Format follows Sim.Results_Name.
-DA.Name =  f'DA/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #This function generates a folder based off the Sample info and imaging technique to better organise results.
+#This function generates a folder based off the Sample info and imaging technique to better organise results.
+if Sim.AsterFile == 'Damage':
+    DA.Name =  f'DA/{Sub_Path}/{Sim.AsterFile}/{Damage_Params}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}'
+else:
+    DA.Name =  f'DA/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' 
 DA.File = ('DA_Call','Single') # Single is default in VLFunctions,if second arg given will run diff functions in file loaded ie. Single2, can't take 2 args?!
 DA.Control = 'displacement_control' # might be removed!!! as it is equal to Sim.Control[0]
 DA.Vext_1 = [-0.0125,0.0, 0.0] #### SI units (m) default [-0.0125, 0.0, 0.0] can vary x,y , keep Z 0 as sample is flattened so exists completely on Z=0 plane.
@@ -93,8 +111,8 @@ DA.Input_Curve = True # To include input curve taken from TiBA01 exp data.
 
 #### To create comparison plots. DA results must exist individually. 
 Plots = Namespace()
-Plots.Input_Curve = True
 Plots.FurtherPlots = True 
+Plots.Input_Curve = True
 #### Need to include some plot arguments here so user can decide
 #### curves they want on a plot. Recommend 3 plots max total per graph
 Plots.PlotExp = ['TiBA02'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']

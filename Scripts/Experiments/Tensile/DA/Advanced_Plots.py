@@ -113,7 +113,7 @@ for i in range(len(Datasets)):
     primary_cut_stress[i] = stress[Plots.Primary][:len(primary_cut_strain[i])]
     cut_stress[i] = stress[i][:len(cut_strain[i])]
     int_stress[i] = np.interp(primary_cut_strain[i],cut_strain[i],cut_stress[i])
-    Diff[i] = (int_stress[i]-primary_cut_stress[i])/(max(primary_cut_stress[i]))
+    Diff[i] = 100*((int_stress[i]-primary_cut_stress[i])/(max(primary_cut_stress[i])))
     Diff_max[i] = max(abs(Diff[i]))
 
 ylim = 1.1*max(Diff_max.values())
@@ -121,12 +121,12 @@ ylim = 1.1*max(Diff_max.values())
 #Create Plot for Diffs
 plt.subplot(2,1,2)
 for i in range(len(Datasets)):
-    plt.plot(primary_cut_strain[i],Diff[i],label = Datasets[i])
+    plt.plot(primary_cut_strain[i],Diff[i],label = f'{Datasets[i]} Max % Error {round(Diff_max[i],2)}%')
 
 plt.xlim(0,max(strain[Plots.Primary]))
 plt.ylim(-ylim,ylim)
 plt.xlabel("Strain %")
-plt.ylabel("Stress % Diff from Exp max")
+plt.ylabel("Stress % Diff from Primary max")
 plt.legend()
 plt.title(plot_title)
 plt.tight_layout()

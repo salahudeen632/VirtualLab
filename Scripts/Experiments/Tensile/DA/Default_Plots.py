@@ -64,17 +64,18 @@ else:
     cut_strain_sim = [x for x in strain_sim if x <= max(strain_exp)]
     cut_stress_sim = stress_sim[:len(cut_strain_sim)]
     int_stress = np.interp(cut_strain_exp,cut_strain_sim,cut_stress_sim)
-    Diff = (int_stress-cut_stress_exp)/(max(cut_stress_exp))
+    Diff = 100*((int_stress-cut_stress_exp)/(max(cut_stress_exp)))
 
 #Plots Diffs on subplot
 plt.subplot(2,1,2)
-plt.plot(cut_strain_exp,Diff)
+plt.plot(cut_strain_exp,Diff,label = f'{Title} Max error {round(max(abs(Diff)),2)}%')
 plt.xlim(0,max(cut_strain_exp))
 plt.ylim(-1.1*max(abs(Diff)),1.1*max(abs(Diff)))
 plt.grid(linestyle = '--')
 plt.title('Diff %')
-plt.ylabel("Stress % Diff")
+plt.ylabel("Stress % Diff from Exp Max")
 plt.xlabel("Strain %")
+plt.legend()
 plt.tight_layout()
 
 #Saves file to correct location
