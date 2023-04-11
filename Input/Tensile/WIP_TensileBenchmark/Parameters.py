@@ -42,7 +42,7 @@ if Mesh.mid_ref == 0:
 else:
     cad_params = f'Ref_{Mesh.mid_ref}_GR_{Mesh.growth_rate}_1D_{Mesh.Length1D}_2D_{Mesh.Length2D}_3D_{Mesh.Length3D}'
 
-########### Mesh Selection for Simulation. 
+########### Mesh Selection for Simulation. Leave blank if running Mesh + Sim
 Mesh.Sample = 'TiBA02' or 'TiBA01' ### TiBXXX, relates to physical specimen.
 Mesh.Create = 'IBSim' or 'CAD' ### CAD or IBSim
 Mesh.Params = '-25' or cad_params #Can include information about mesh parameters here. Ie mesh fineness.
