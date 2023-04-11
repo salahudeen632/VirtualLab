@@ -52,9 +52,13 @@ Sim = Namespace()
 
 # The CodeAster command file can be found in Scripts/$SIMULATION.
 Sim.AsterFile = 'Elastoplastic' # 'Elastoplastic' supported & 'Damage' Experimental.
-### Currently materials and materialmodel are only used for Elastoplastic.
+### Input parameters for both Elastoplastic and Damage
 Sim.Materials = 'Ti6Al4V_Experiment' #This is where the flowcurve.dat is stored for input stress/strain curve.
 Sim.MaterialModel = ['Elastoplastic', 'Large'] # or ['Elastoplastic', 'Large'] or ['ELastic'] 
+### Elastoplastic Parameters
+
+### Damage Parameters
+
 Sim.Mesh = '' or Mesh.Name #For IBSim meshes, place in Output/Tensile/TensileBenchmark/Meshes/ as 'TiBXXX_IBSim'
 Sim.Time = 1 # As SIM is time independent this can be any value.
 Sim.TimeStep = 20 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
