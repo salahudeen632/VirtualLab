@@ -33,11 +33,14 @@ Mesh.Length2D = 0.001 #Default 0.001 (SI units)
 Mesh.Length3D = 0.001 #Default 0.001 (SI units)
 # Number of segments for hole circumference
 Mesh.HoleSegmentN = 0
-########### Inputs 
+
+
+########### Mesh Selection for Simulation. 
 Mesh.Sample = 'TiBA02' or 'TiBA01' ### TiBXXX, relates to physical specimen.
 Mesh.Create = 'IBSim' or 'CAD' ### CAD or IBSim
 Mesh.Params = '-25' or f'{Mesh.Length1D}_{Mesh.Length2D}_{Mesh.Length3D}' #Can include information about mesh parameters here. Ie mesh fineness.
 ###########
+
 Sample_Name = f'{Mesh.Sample}_{Mesh.Create}'
 Sub_Path = '' or f'{Mesh.Sample}/{Mesh.Create}/{Mesh.Params}'
 Mesh.Name = '' or f'{Sub_Path}/{Sample_Name}' #Output .MED file name.
