@@ -115,8 +115,8 @@ Plots.FurtherPlots = True
 Plots.Input_Curve = True
 #### Need to include some plot arguments here so user can decide
 #### curves they want on a plot. Recommend 3 plots max total per graph
-Plots.PlotExp = ['TiBA02'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
-Plots.PlotSim = ['TiBA02/IBSim/-25/Elastoplastic/200_Adaptive_0.015','TiBA02/IBSim/-25/Damage/100_Adaptive_0.015'] or '' # Select Simulation plots to be included 
+Plots.PlotExp = ['TiBA02','TiBA03'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
+Plots.PlotSim = ['TiBA02/IBSim/-25/Elastoplastic/20_Adaptive_0.015','TiBA02/IBSim/-25/Elastoplastic/20_Adaptive_0.005'] or '' # Select Simulation plots to be included 
 Plots.Primary = 0 # Number here defines which index of data to use, PlotExp and PlotSim fall into one dict.
 # if plotexp len 1, then Plots.Primary = 1 will select the first value from PlotSim as primary.
 Plots.Diff_Override = None #Manual override to run the diffs to a set strain % | change None to value if desired.

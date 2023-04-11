@@ -13,7 +13,7 @@ from Parameters import Plots
 
 # Checks if FurtherPlots has been selected by user. Exits if not. 
 if Plots.FurtherPlots == True:
-    print("FurtherPlots executing")
+    print("FurtherPlots is executing")
 else:
     print("User has not selected FurtherPlots, exiting")
     exit()
@@ -51,7 +51,10 @@ for i in range(len(Plots.PlotSim)):
 # Saves Exp names to variable.
 Format_Exp = Plots.PlotExp 
 # Create Datasets list to be used throughout.
-Datasets = Format_Exp + Format_Sim
+if len(Plots.PlotExp) > 0:
+    Datasets = Format_Exp + Format_Sim
+else: 
+    Datasets = Format_Sim
 
 # Load in input curve to be used if selected.
 strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/Ti6Al4V_Experiment/FlowCurve_Plot.dat',delimiter="\t",unpack=True) #Can be hardcoded as input same for every sample
