@@ -87,11 +87,11 @@ plt.xlabel("Strain %")
 plt.ylabel("Stress (Pa)")
 plt.legend()
 
-# Checks if Diff_Override is set by user, then applies if so
-if Plots.Diff_Override == None:
+# Checks if Diff_xmax_calc is set by user, then applies if so
+if Plots.Diff_xmax_calc == None:
     Diff_Cutoff = max(strain[Plots.Primary])
 else:
-    Diff_Cutoff = Plots.Diff_Override
+    Diff_Cutoff = Plots.Diff_xmax_calc
 
 # Creates list same dimensions as Datasets in order to make sure range is same for each Diff Set
 Diff_Cut_List = []
@@ -126,8 +126,25 @@ plt.subplot(2,1,2)
 for i in range(len(Datasets)):
     plt.plot(primary_cut_strain[i],Diff[i],label = f'{Datasets[i]} Max % Error {round(Diff_max[i],2)}%')
 
-plt.xlim(0,max(strain[Plots.Primary]))
-plt.ylim(-ylim,ylim)
+file_path = f'/home/alex/VirtualLab/Output/Tensile/WIP_TensileBenchmark/DA/Comparison_Plots/Diff.csv'
+with open(file_path, 'w') as f:
+    writer = csv.writer(f)
+    writer.writerow(["Diff %","Raw Stress Primary", "Int Stress Primary","Raw Strain Primary"])
+    a = list(Diff[Plots.Primary])
+    b = list(primary_cut_stress[Plots.Primary])
+    c = list(int_stress[Plots.Primary])
+    d = list(primary_cut_strain[Plots.Primary])
+    writer.writerows(zip(a,b,c,d))
+
+
+if Plots.xlim == None:
+    plt.xlim(0,max(strain[Plots.Primary]))
+else:
+    plt.xlim(Plots.xlim)
+if Plots.ylim == None:
+    plt.ylim(-ylim,ylim)
+else:
+    plt.ylim(Plots.ylim)
 plt.xlabel("Strain %")
 plt.ylabel("Stress % Diff from Primary max")
 plt.legend()

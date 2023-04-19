@@ -118,5 +118,7 @@ Plots.Input_Curve = True
 Plots.PlotExp = ['TiBA02','TiBA03'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
 Plots.PlotSim = ['TiBA02/IBSim/-25/Elastoplastic/20_Adaptive_0.015','TiBA02/IBSim/-25/Elastoplastic/20_Adaptive_0.005'] or '' # Select Simulation plots to be included 
 Plots.Primary = 0 # Number here defines which index of data to use, PlotExp and PlotSim fall into one dict.
-# if plotexp len 1, then Plots.Primary = 1 will select the first value from PlotSim as primary.
-Plots.Diff_Override = None #Manual override to run the diffs to a set strain % | change None to value if desired.
+Plots.Diff_xmax_calc = None #Manual override to run the diffs to a user defined strain % | Default is max(strain[Plots.Primary])
+Plots.xlim = [1,2] or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is lowest of max(strain[Plots.Primary]) or Diff_xmax_calc
+Plots.ylim = [-5,5] or None # Usage:[ymin,ymax]. Included if user would like to change Plot Range | Default is +/- max Diff (+10%)
+# if Plots.Plotexp len=2 & Plot.PlotSim len=2, then Plots.Primary = 2 will select the first value from PlotSim as primary.
