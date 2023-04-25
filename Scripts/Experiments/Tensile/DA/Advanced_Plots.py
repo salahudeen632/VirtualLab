@@ -34,8 +34,8 @@ stress = {}
 # Iterate through Exp indicated by user in Parameters.py to load data in and add to Stress/Strain Dicts.
 for i in range(len(Plots.PlotExp)):
     fname = f'{home}/VirtualLab/Materials/EXP_Raw/{Plots.PlotExp[i]}.csv'
-    strain[i] = np.loadtxt(fname, delimiter=",",skiprows=1,usecols=(8),unpack=True)
-    stress[i] = np.loadtxt(fname, delimiter=",",skiprows=1,usecols=(9),unpack=True)
+    strain[i] = np.loadtxt(fname, delimiter=",",skiprows=1,usecols=(11),unpack=True)
+    stress[i] = np.loadtxt(fname, delimiter=",",skiprows=1,usecols=(12),unpack=True)
 
 # Iterate through Sim indicated by user in Parameters.py to load data in and add to Stress/Strain Dicts.
 for i in range(len(Plots.PlotSim)):
@@ -57,7 +57,7 @@ else:
     Datasets = Format_Sim
 
 # Load in input curve to be used if selected.
-strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/Ti6Al4V_Experiment/FlowCurve_Plot.dat',delimiter="\t",unpack=True) #Can be hardcoded as input same for every sample
+strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/Ti6Al4V_Experiment/FlowCurve_Smooth.dat',delimiter="\t",unpack=True) #Can be hardcoded as input same for every sample
 # Convert input Strain to Strain % to match Exp and Sim, Solver uses raw not % values.
 strain_input = strain_input*100 #To convert to strain % (as Code_aster takes strain input absolute not % in order to compare with exp and sim we convert to %)
 
@@ -73,6 +73,7 @@ if not isExist:
 # Create plot for all data.
 # Generates Title for Diff plot. 
 plot_title = f'Diff % to {Datasets[Plots.Primary]} (Uses Max strain)' # Generate title for plot, uses the sample name and mesh generation technique, ie TiBA01_CAD
+plt.rcParams.update({'font.size':23})
 plt.figure(figsize=(20,12))
 plt.subplot(2,1,1)
 for i in range(len(Datasets)):
@@ -81,8 +82,15 @@ for i in range(len(Datasets)):
 if Plots.Input_Curve == True:
     plt.plot(strain_input,stress_input,label="Input data (exp_A01)")
 
-plt.xlim(0,max(strain[Plots.Primary]))
-plt.ylim(0,1e9)
+if Plots.xlim == None:
+    plt.xlim(0,max(strain[Plots.Primary]))
+else:
+    plt.xlim(Plots.xlim)
+
+if Plots.ylim == None:
+    plt.ylim(0,1.1*max(stress[Plots.Primary]))
+else:
+    plt.ylim(Plots.ylim)
 plt.xlabel("Strain %")
 plt.ylabel("Stress (Pa)")
 plt.legend()
@@ -119,34 +127,34 @@ for i in range(len(Datasets)):
     Diff[i] = 100*((int_stress[i]-primary_cut_stress[i])/(max(primary_cut_stress[i])))
     Diff_max[i] = max(abs(Diff[i]))
 
-ylim = 1.1*max(Diff_max.values())
+ylim_diff = 1.1*max(Diff_max.values())
 
 #Create Plot for Diffs
 plt.subplot(2,1,2)
 for i in range(len(Datasets)):
     plt.plot(primary_cut_strain[i],Diff[i],label = f'{Datasets[i]} Max % Error {round(Diff_max[i],2)}%')
 
-file_path = f'/home/alex/VirtualLab/Output/Tensile/WIP_TensileBenchmark/DA/Comparison_Plots/Diff.csv'
-with open(file_path, 'w') as f:
-    writer = csv.writer(f)
-    writer.writerow(["Diff %","Raw Stress Primary", "Int Stress Primary","Raw Strain Primary"])
-    a = list(Diff[Plots.Primary])
-    b = list(primary_cut_stress[Plots.Primary])
-    c = list(int_stress[Plots.Primary])
-    d = list(primary_cut_strain[Plots.Primary])
-    writer.writerows(zip(a,b,c,d))
+# file_path = f'/home/alex/VirtualLab/Output/Tensile/WIP_TensileBenchmark/DA/Comparison_Plots/Diff.csv'
+# with open(file_path, 'w') as f:
+#     writer = csv.writer(f)
+#     writer.writerow(["Diff %","Raw Stress Primary", "Int Stress Primary","Raw Strain Primary"])
+#     a = list(Diff[Plots.Primary])
+#     b = list(primary_cut_stress[Plots.Primary])
+#     c = list(int_stress[Plots.Primary])
+#     d = list(primary_cut_strain[Plots.Primary])
+#     writer.writerows(zip(a,b,c,d))
 
 
-if Plots.xlim == None:
+if Plots.xlim_diff == None:
     plt.xlim(0,max(strain[Plots.Primary]))
 else:
-    plt.xlim(Plots.xlim)
-if Plots.ylim == None:
-    plt.ylim(-ylim,ylim)
+    plt.xlim(Plots.xlim_diff)
+if Plots.ylim_diff == None:
+    plt.ylim(-ylim_diff,ylim_diff)
 else:
-    plt.ylim(Plots.ylim)
+    plt.ylim(Plots.ylim_diff)
 plt.xlabel("Strain %")
-plt.ylabel("Stress % Diff from Primary max")
+plt.ylabel(f'Stress % Diff from Primary')
 plt.legend()
 plt.title(plot_title)
 plt.tight_layout()
