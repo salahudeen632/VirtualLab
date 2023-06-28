@@ -41,10 +41,10 @@ Vext2x= str(ParametersDA['Vext_2'][0])
 Vext2y = str(ParametersDA['Vext_2'][1])
 
 ###### Generating file names for VExt data
-file_name1 = f'Disp{Vext1x}_{Vext1y}.csv'
-SaveData1 = f'Disp{Vext1x}_{Vext1y}0.csv'
-file_name2 = f'Disp{Vext2x}_{Vext2y}.csv'
-SaveData2 = f'Disp{Vext2x}_{Vext2y}0.csv'
+file_name1 = f'Polished_Disp{Vext1x}_{Vext1y}.csv'
+SaveData1 = f'Polished_Disp{Vext1x}_{Vext1y}0.csv'
+file_name2 = f'Polished_Disp{Vext2x}_{Vext2y}.csv'
+SaveData2 = f'Polished_Disp{Vext2x}_{Vext2y}0.csv'
 folder_name = DA.Name
 output_file1 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{file_name1}'
 Save_name1 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{SaveData1}'
@@ -72,7 +72,7 @@ centre_point_y = centre[1]
 ########### Application of Filters ##########
 #### Filter 1 - ExtractGroup
 extractGroup1 = ExtractGroup(Input=RMED_file) # create a new 'Extract Group'
-extractGroup1.AllGroups = ['GRP_Rough']# Properties modified on extractGroup1 Use Polish for DIC, Rough for extensometer as per exp. Can vary for your exp.
+extractGroup1.AllGroups = ['GRP_Polished']# Properties modified on extractGroup1 Use Polish for DIC, Rough for extensometer as per exp. Can vary for your exp.
 #### Filter 2 - Calculator (Flatten surface)
 extractGroup1 = FindSource('ExtractGroup1')# find source
 calculator1 = Calculator(Input=extractGroup1)# create a new 'Calculator'

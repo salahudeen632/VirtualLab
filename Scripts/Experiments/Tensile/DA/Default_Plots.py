@@ -14,22 +14,20 @@ Vext1x= str(DA.Vext_1[0])
 Vext1y = str(DA.Vext_1[1])
 Vext2x= str(DA.Vext_2[0])
 Vext2y = str(DA.Vext_2[1])
-
+Vext_plane = DA.Vext_plane
 folder_name = DA.Name
 #### File inputs, calls Vext data from SIM, EXP data for associated sample, and input data taken from TiBA01_EXP to generate input SS curve.
-input_csv = f'SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.csv'
+input_csv = f'{Vext_plane}_SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.csv'
 experimental_data_file = f'{DA.Sample}.csv'
 
 #### Load in the files.
 strain_sim,stress_sim = np.loadtxt(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{input_csv}',delimiter=",",skiprows=1,usecols=(8,9),unpack=True)
 strain_exp,stress_exp = np.loadtxt(f'{home}/VirtualLab/Materials/EXP_Raw/{experimental_data_file}', delimiter=",",skiprows=1,usecols=(11,12),unpack=True)
-strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/Ti6Al4V_Experiment/FlowCurve_Plot.dat',delimiter="\t",unpack=True) #Can be hardcoded as input same for every sample
+strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/EXP_Raw/Input_Curve.csv',delimiter=",",skiprows=1,usecols=(11,12),unpack=True) #Can be hardcoded as input same for every sample
 
-#### Convert input Strain to Strain % to match.
-strain_input = strain_input*100 #To convert to strain % (as Code_aster takes strain input absolute not % in order to compare with exp and sim we convert to %)
 
 #### Generate Fileout name based on sample and Vext locations 
-file_name_out = f'SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.png'
+file_name_out = f'{Vext_plane}_SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.png'
 file_path_out = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{file_name_out}'
 # Generates Title based on Sim 
 Title = DA.Name.replace('/',' ')
@@ -57,7 +55,8 @@ if max(strain_exp) > max(strain_sim):
     cut_strain_sim = strain_sim
     cut_stress_sim = stress_sim
     int_stress = np.interp(cut_strain_exp,cut_strain_sim,cut_stress_sim)
-    Diff = (int_stress-cut_stress_exp)/(max(cut_stress_exp))
+    Diff = 100*(int_stress-cut_stress_exp)/(max(cut_stress_exp))
+    Diff_max = max(abs(Diff))
 else:
     cut_strain_exp = strain_exp
     cut_stress_exp = stress_exp

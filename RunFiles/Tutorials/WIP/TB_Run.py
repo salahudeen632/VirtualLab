@@ -23,14 +23,14 @@ VirtualLab=VLSetup(
 VirtualLab.Settings(
            Mode='T',
            Launcher='Process',
-           NbJobs=8
+           NbJobs=1
            ) #NbThreads=1
 
 VirtualLab.Parameters(
            Parameters_Master,
            Parameters_Var,
-           RunMesh = True,
-           RunSim = True,
+           RunMesh = False,
+           RunSim = False,
            RunDA = True
            )
 

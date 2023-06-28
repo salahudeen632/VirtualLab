@@ -26,11 +26,11 @@ Mesh.Rad_b = 0.000#1
 SampleLLength = 0.109
 # Meshing Parameters
 # Discretisation along edges (1D)
-Mesh.Length1D = 0.0004 #Default 0.001 (SI units)
+Mesh.Length1D = 0.001 #Default 0.001 (SI units)
 # Discretisation on faces (2D)
-Mesh.Length2D = 0.0004 #Default 0.001 (SI units)
+Mesh.Length2D = 0.001 #Default 0.001 (SI units)
 # Discretisation on volumes (3D)
-Mesh.Length3D = 0.0004 #Default 0.001 (SI units)
+Mesh.Length3D = 0.001 #Default 0.001 (SI units)
 # Number of segments for hole circumference
 Mesh.HoleSegmentN = 0
 
@@ -44,24 +44,24 @@ else:
 
 ########### Mesh Selection for Simulation. Leave blank if running Mesh + Sim
 Mesh.Sample = 'TiBA01' or 'TiBA01' ### TiBXXX, relates to physical specimen.
-Mesh.Create = 'CAD' or 'CAD' ### CAD or IBSim
-Mesh.Params = '' or cad_params #Can include information about mesh parameters here. Ie mesh fineness.
+Mesh.Create = 'IBSim' or 'CAD' ### CAD or IBSim
+Mesh.Params = '-1' or cad_params #Can include information about mesh parameters here. Ie mesh fineness.
 ###########
 
 Sample_Name = f'{Mesh.Sample}_{Mesh.Create}'
-Sub_Path = '' or f'{Mesh.Sample}/{Mesh.Create}/{Mesh.Params}'
-Mesh.Name = '' or f'{Sub_Path}/{Sample_Name}' #Output .MED file name.
+Mesh.Sub_Path = '' or f'{Mesh.Sample}/{Mesh.Create}/{Mesh.Params}'
+Mesh.Name = '' or f'{Mesh.Sub_Path}/{Sample_Name}' #Output .MED file name.
 
 ##########################
 ####### Simulation #######
 ##########################
 Sim = Namespace()
-
 # The CodeAster command file can be found in Scripts/$SIMULATION.
 Sim.AsterFile = 'Elastoplastic' # 'Elastoplastic' supported & 'Damage' Experimental.
 ### Input parameters for both Elastoplastic and Damage
+Sim.AsterSettings = {'ncpus':4}
 Sim.Materials = 'Ti6Al4V_Experiment' #This is folder where material values are stored.
-Sim.MaterialModel = ['Elastoplastic', 'Large'] # or ['Elastoplastic', 'Large'] or ['Elastic'] 
+Sim.MaterialModel = ['Elastoplastic', 'PETIT'] # or ['Elastoplastic', 'Large'] or ['Elastic'] 
 ### Damage Parameters
 Sim.D_T = 2.1 # D can be considered as material-independent and for most materials D = 2
 Sim.S1_T = 121.0E+06 #200.0E+06
@@ -78,9 +78,9 @@ Sim.StopPoint = 0.02 # This value should be relative to your input data. 0.02 = 
 Sim.DisplacementHead = SampleLLength*Sim.StopPoint #This uses a value defined for CAD, as the SIM becomes invalid before this point approximation is ok.
 Sim.SolverControl = 'Adaptive' # Flags:'Constant' or 'Adaptive' step increment
 if Sim.AsterFile == 'Damage':
-    Sim.Name = f'Sim_Results/{Sub_Path}/{Sim.AsterFile}/{Damage_Params}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #Folder name
+    Sim.Name = f'Sim_Results/{Mesh.Sub_Path}/{Sim.AsterFile}/{Damage_Params}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' #Folder name
 else:
-    Sim.Name = f'Sim_Results/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}'
+    Sim.Name = f'Sim_Results/{Mesh.Sub_Path}/{Sim.AsterFile}_{Sim.MaterialModel[1]}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}'
 Sim.Results_Name = f'{Mesh.Sample}' #Rmed file name
 
 ##########################
@@ -94,9 +94,9 @@ DA.Sample_Name = '' or f'{Sim.Mesh}' # Collects sample name.
 DA.Subject = '' or f'{Sim.Results_Name}' ## Format follows Sim.Results_Name.
 #This function generates a folder based off the Sample info and imaging technique to better organise results.
 if Sim.AsterFile == 'Damage':
-    DA.Name =  f'DA/{Sub_Path}/{Sim.AsterFile}/{Damage_Params}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}'
+    DA.Name =  f'DA/{Mesh.Sub_Path}/{Sim.AsterFile}/{Damage_Params}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}'
 else:
-    DA.Name =  f'DA/{Sub_Path}/{Sim.AsterFile}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' 
+    DA.Name =  f'DA/{Mesh.Sub_Path}/{Sim.AsterFile}_{Sim.MaterialModel[1]}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' 
 DA.File = ('DA_Call','Single') # Single is default in VLFunctions,if second arg given will run diff functions in file loaded ie. Single2, can't take 2 args?!
 DA.Control = 'displacement_control' # might be removed!!! as it is equal to Sim.Control[0]
 DA.Vext_1 = [-0.0125,0.0, 0.0] #### SI units (m) default [-0.0125, 0.0, 0.0] can vary x,y , keep Z 0 as sample is flattened so exists completely on Z=0 plane.
@@ -104,22 +104,24 @@ DA.Vext_2 = [0.0125,0.0, 0.0] #### SI units (m) default [0.0125, 0.0, 0.0] can v
 DA.Sample = '' or Mesh.Sample #### Used to identify sample so can be compared with exp.
 DA.Scalar = ['Displacement'] # ['Displacement', 'Displacement', 'Displacement'] # scalars to be tracked
 DA.ScalarComparison = True
+DA.Vext_plane = 'Centre_C' # 'Rough' , 'Polished' , 'Centre_C' , 'Centre_L' , (Centre of Constrain and Load respectively), 'Centre_BB' (Centre of bounding box)
 DA.CaptureTime = 'all' #used in Reaction Force (likely move inside DA_Call)
 DA.PVGUI = False # This is needed in VM, as paraview will not run headless with VM. Currently on Vext.py requires to be run GUI on VM.
 DA.Input_Curve = True # To include input curve taken from TiBA01 exp data.
+DA.SS_Name = f'{DA.Vext_plane}_SS_{DA.Vext_1[0]},{DA.Vext_1[1]}_{DA.Vext_2[0]},{DA.Vext_2[1]}.csv'
 
 #### To create comparison plots. DA results must exist individually. 
 Plots = Namespace()
-Plots.FurtherPlots = True
-Plots.Input_Curve = True
+Plots.FurtherPlots = False
+Plots.Input_Curve = False
 #### Need to include some plot arguments here so user can decide
 #### curves they want on a plot. Recommend 3 plots max total per graph
-Plots.PlotExp = ['TiBA01','TiBB01','TiBC01'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
-Plots.PlotSim = ['TiBA01/CAD/1D_0.0004_2D_0.0004_3D_0.0004/Elastoplastic/200_Adaptive_0.02'] or '' # Select Simulation plots to be included 
-Plots.Primary = 3 # Number here defines which index of data to use, PlotExp and PlotSim fall into one dict.
-Plots.xlim = '' or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is [0,max(strain[Plots.Primary])] 
+Plots.PlotExp = ['Input_Curve','TiBA01','TiBB01','TiBC01'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
+Plots.PlotSim = ['TiBA01/IBSim/CAD/Elastoplastic_PETIT/200_Adaptive_0.02/Centre_C','TiBA01/IBSim/-1/Elastoplastic_PETIT/200_Adaptive_0.02/Rough'] or '' # Select Simulation plots to be included 
+Plots.Primary = 0 # Number here defines which index of data to use, PlotExp and PlotSim fall into one dict.
+Plots.xlim = [0,3] or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is [0,max(strain[Plots.Primary])] 
 Plots.ylim = '' or None # Usage:[ymin,ymax]. Included if user would like to change Plot Range | Default is [0,1.1*max(stress[Plots.Primary])]
-Plots.Diff_xmax_calc = '' or None #Manual override to run the diffs to a user defined strain % | Default is max(strain[Plots.Primary])
-Plots.xlim_diff = '' or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is lowest of [0,max(strain[Plots.Primary]) or Diff_xmax_calc]
+Plots.Diff_xmax_calc = 3 or None #Manual override to run the diffs to a user defined strain % | Default is max(strain[Plots.Primary])
+Plots.xlim_diff = [0,3] or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is lowest of [0,max(strain[Plots.Primary]) or Diff_xmax_calc]
 Plots.ylim_diff = '' or None # Usage:[ymin,ymax]. Included if user would like to change Plot Range | Default is +/- max Diff (+10%)
-# if Plots.Plotexp len=2 & Plot.PlotSim len=2, then Plots.Primary = 2 will select the first value from PlotSim as primary.
+#if Plots.Plotexp len=2 & Plot.PlotSim len=2, then Plots.Primary = 2 will select the first value from PlotSim as primary.

@@ -3,13 +3,19 @@ import h5py
 import numpy as np
 import os
 import subprocess
- 
+import sys
 
 from Scripts.Common.tools.MEDtools import MeshInfo
 from Scripts.VLPackages.Salome.API import Run as SalomeRun
 from types import SimpleNamespace as Namespace
 from importlib import import_module
-
+from pathlib import Path
+home = str(Path.home())
+project = 'WIP_TensileBenchmark'
+parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
+sys.path.insert(0,parameter_path)
+from Parameters import DA
+Vext_plane = DA.Vext_plane
 def Single(VL,DADict):
 
     #### From Images.py (Rhydians DA) At some point a refine of this will replace emrahs below for tidyness and completeness.
@@ -59,10 +65,9 @@ def Single(VL,DADict):
               
     DADict['ResData'] = ResData
     if len(ResultScalar)!=0:    
-       
         DAFile1 = "{}/ReactionForce_init.py"
         DAFile1_run = DAFile1.format(os.path.dirname(os.path.abspath(__file__)))
-        DAFile2 = "{}/Vext.py"
+        DAFile2 = "{}/Vext_"+Vext_plane+".py"
         DAFile2_run = DAFile2.format(os.path.dirname(os.path.abspath(__file__)))
         DAFile3 = "{}/Stress_Strain.py"
         DAFile3_run = DAFile3.format(os.path.dirname(os.path.abspath(__file__)))
@@ -70,6 +75,10 @@ def Single(VL,DADict):
         DAFile4_run = DAFile4.format(os.path.dirname(os.path.abspath(__file__)))
         DAFile5 = "{}/Advanced_Plots.py"
         DAFile5_run = DAFile5.format(os.path.dirname(os.path.abspath(__file__)))
+        DAFile6 = "{}/DIC_Prep.py"
+        DAFile6_run = DAFile6.format(os.path.dirname(os.path.abspath(__file__)))
+        DAFile7 = "{}/DIC_Cut.py"
+        DAFile7_run = DAFile7.format(os.path.dirname(os.path.abspath(__file__)))
 
 
         GUI = getattr(Parameters, 'PVGUI', False)
@@ -82,18 +91,21 @@ def Single(VL,DADict):
         print('################################')
         RC3 = subprocess.run(['python3',DAFile3_run])
         print(DAFile3, "Has been executed")
-        print('################################')
         RC4 = subprocess.run(['python3',DAFile4_run])
         print(DAFile4, "Has been executed")
         RC5 = subprocess.run(['python3',DAFile5_run])
         print(DAFile5, "Has been executed")
         print('################################')
-        if RC:
-            return "Error in Salome run while in ", DAFile1 
-        if RC2:
-            return "Error in Salome run while in ", DAFile2   
-        #if RC3: These errors are not valid as they do not run in Salome
-          #  return "Error in Salome run while in ", DAFile3 
-        #if RC4: These errors are not valid as they do not run in Salome
-           # return "Error in Salome run while in ", DAFile4
+        RC6 = SalomeRun(DAFile6_run, DataDict=DADict,GUI=GUI) #GUI must be called on VM for DIC_Prep.py
+        print(DAFile6, "Has been executed")
+        print('################################')
+        # RC7 = subprocess.run(['python3',DAFile7_run])
+        # print(DAFile7, "Has been executed")
+        # print('################################')
+        # if RC:
+        #     return "Error in Salome run while in ", DAFile1 
+        # if RC2:
+        #     return "Error in Salome run while in ", DAFile2   
+
+
       

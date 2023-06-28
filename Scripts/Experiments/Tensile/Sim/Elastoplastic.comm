@@ -28,8 +28,9 @@ model = AFFE_MODELE(AFFE=_F(MODELISATION=('3D', ),
 DictMat = AsterFunc.MaterialProps(SimDict['MATERIAL_DIR'], Parameters.Materials)
 
 Constitutive = Parameters.MaterialModel
-FlowCurve= DictMat[Parameters.Materials]["FlowCurve_Smooth"] #Read in from Flowcurve.dat and in SI units, ie strain absolute 0.02=2% , stress in Pa
+FlowCurve= DictMat[Parameters.Materials]["FlowCurve_Smoothed_06_23"] #Read in from Flowcurve.dat and in SI units, ie strain absolute 0.02=2% , stress in Pa
 Theory = Constitutive[1]
+formulation = Theory
 
 TimeStep = Parameters.TimeStep
 
@@ -39,7 +40,7 @@ if Parameters.SolverControl == 'Constant': # Constant step (faster mostly, but s
     DEFLIST = L_INST
     print('CONSTANT SELECTED')
 elif Parameters.SolverControl == 'Adaptive': # Adaptive step control (slover mostly, but better convergence)
-    DEFLIST = DEFI_LIST_INST( DEFI_LIST = _F( LIST_INST=L_INST, PAS_MINI = 1.e-6,), METHODE='AUTO') # PAS_MINI can be altered if the solution doesn't converge
+    DEFLIST = DEFI_LIST_INST( DEFI_LIST = _F( LIST_INST=L_INST, PAS_MINI = 1.e-5,), METHODE='AUTO') # PAS_MINI can be altered if the solution doesn't converge
     print('ADAPTIVE SELECTED')
 else:
     print('Check SolverControl parameter in Parameters File')
@@ -142,12 +143,7 @@ if Parameters.Control[0] =='Force':
 
 
     if Constitutive[0] == 'Elastoplastic': # if it is elastoplastic analysis
-        if Theory == 'Small':
-            formulation = 'GROT_GDEP'
-        elif Theory == 'Large': 
-            formulation = 'SIMO_MIEHE'    
-        else:
-            print('error: keyword for strain formulation is wrong in input file') 
+
         
         Force = STAT_NON_LINE(CHAM_MATER=fieldmat,
                               EXCIT=Loading,
@@ -158,7 +154,7 @@ if Parameters.Control[0] =='Force':
                               NEWTON=_F(PREDICTION='TANGENTE' ,
                               MATRICE='TANGENTE' ,
                               REAC_ITER=1 ,) ,
-                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-5, ITER_GLOB_MAXI=300, ) ,
+                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-5, ITER_GLOB_MAXI=20, ) ,
                               );
         # Get stresses
         CALC_CHAMP(reuse=Force,
@@ -197,13 +193,6 @@ if Parameters.Control[0]=='Displacement':
        
     
     if Constitutive[0] == 'Elastoplastic': # if it is elastoplastic analysis
-        if Theory == 'Small':
-            formulation = 'G ROT_GDEP'
-        elif Theory == 'Large': 
-            formulation = 'SIMO_MIEHE'    
-        else:
-            print('error: keyword for strain formulation is wrong in input file') 
-        
         Disp = STAT_NON_LINE(CHAM_MATER=fieldmat,
                               EXCIT=Loading,
                               MODELE=model, COMPORTEMENT=_F(
@@ -213,7 +202,7 @@ if Parameters.Control[0]=='Displacement':
                               NEWTON=_F(PREDICTION='TANGENTE' ,
                               MATRICE='TANGENTE' ,
                               REAC_ITER=1 ,) ,
-                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-4,ITER_GLOB_MAXI=300,),);
+                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-4,ITER_GLOB_MAXI=20,),);
         # Get stresses
         CALC_CHAMP(reuse=Disp,
                    CONTRAINTE=('SIEF_NOEU'),

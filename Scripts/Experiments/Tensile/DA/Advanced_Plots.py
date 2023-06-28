@@ -39,7 +39,7 @@ for i in range(len(Plots.PlotExp)):
 
 # Iterate through Sim indicated by user in Parameters.py to load data in and add to Stress/Strain Dicts.
 for i in range(len(Plots.PlotSim)):
-    fname = f'{home}/VirtualLab/Output/Tensile/{project}/DA/{Plots.PlotSim[i]}/{input_csv}'
+    fname = f'{home}/VirtualLab/Output/Tensile/{project}/DA/{Plots.PlotSim[i]}_{input_csv}'
     strain[i+len(Plots.PlotExp)] = np.loadtxt(fname, delimiter=",",skiprows=1,usecols=(8),unpack=True)
     stress[i+len(Plots.PlotExp)] = np.loadtxt(fname, delimiter=",",skiprows=1,usecols=(9),unpack=True)
 
@@ -57,7 +57,7 @@ else:
     Datasets = Format_Sim
 
 # Load in input curve to be used if selected.
-strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/Ti6Al4V_Experiment/FlowCurve_Smooth.dat',delimiter="\t",unpack=True) #Can be hardcoded as input same for every sample
+strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/Ti6Al4V_Experiment/FlowCurve_Plots.dat',delimiter="\t",unpack=True) #Can be hardcoded as input same for every sample
 # Convert input Strain to Strain % to match Exp and Sim, Solver uses raw not % values.
 strain_input = strain_input*100 #To convert to strain % (as Code_aster takes strain input absolute not % in order to compare with exp and sim we convert to %)
 
@@ -72,9 +72,9 @@ if not isExist:
 
 # Create plot for all data.
 # Generates Title for Diff plot. 
-plot_title = f'Diff % to {Datasets[Plots.Primary]} (Uses Max strain)' # Generate title for plot, uses the sample name and mesh generation technique, ie TiBA01_CAD
-plt.rcParams.update({'font.size':23})
-plt.figure(figsize=(20,12))
+plot_title = f'Diff % to {Datasets[Plots.Primary]} (Uses Max stress)' # Generate title for plot, uses the sample name and mesh generation technique, ie TiBA01_CAD
+plt.rcParams.update({'font.size':16})
+plt.figure(figsize=(20,20))
 plt.subplot(2,1,1)
 for i in range(len(Datasets)):
     plt.plot(strain[i],stress[i],label= Datasets[i])
@@ -115,7 +115,9 @@ cut_stress = {}
 cut_strain = {}
 int_stress = {}
 Diff = {}
+Rel_Diff = {}
 Diff_max = {}
+Rel_Diff_max = {}
 
 # Performs Diffs for each Secondary against Primary Dataset.
 for i in range(len(Datasets)):
@@ -125,22 +127,26 @@ for i in range(len(Datasets)):
     cut_stress[i] = stress[i][:len(cut_strain[i])]
     int_stress[i] = np.interp(primary_cut_strain[i],cut_strain[i],cut_stress[i])
     Diff[i] = 100*((int_stress[i]-primary_cut_stress[i])/(max(primary_cut_stress[i])))
+    #Rel_Diff[i] = 100*((int_stress[i]-primary_cut_stress[i])/(primary_cut_stress[i]))
     Diff_max[i] = max(abs(Diff[i]))
+    #Rel_Diff_max[i] = max(abs(Rel_Diff[i]))
 
 ylim_diff = 1.1*max(Diff_max.values())
-
+# ylim_Rel_Diff = 1.1*max(Rel_Diff_max.values())
 #Create Plot for Diffs
 plt.subplot(2,1,2)
 for i in range(len(Datasets)):
     plt.plot(primary_cut_strain[i],Diff[i],label = f'{Datasets[i]} Max % Error {round(Diff_max[i],2)}%')
-
+plt.xlabel("Strain %")
+plt.ylabel(f'Stress % Diff from Primary')
+plt.legend()
 # file_path = f'/home/alex/VirtualLab/Output/Tensile/WIP_TensileBenchmark/DA/Comparison_Plots/Diff.csv'
 # with open(file_path, 'w') as f:
 #     writer = csv.writer(f)
 #     writer.writerow(["Diff %","Raw Stress Primary", "Int Stress Primary","Raw Strain Primary"])
-#     a = list(Diff[Plots.Primary])
-#     b = list(primary_cut_stress[Plots.Primary])
-#     c = list(int_stress[Plots.Primary])
+#     a = list(Rel_Diff[1])
+#     b = list(primary_cut_stress[0])
+#     c = list(int_stress[1])
 #     d = list(primary_cut_strain[Plots.Primary])
 #     writer.writerows(zip(a,b,c,d))
 
@@ -153,10 +159,22 @@ if Plots.ylim_diff == None:
     plt.ylim(-ylim_diff,ylim_diff)
 else:
     plt.ylim(Plots.ylim_diff)
-plt.xlabel("Strain %")
-plt.ylabel(f'Stress % Diff from Primary')
-plt.legend()
+
+# plt.subplot(3,1,3)
+# for i in range(len(Datasets)):
+#     plt.plot(primary_cut_strain[i],Rel_Diff[i],label = f'{Datasets[i]} Max % Error {round(Rel_Diff_max[i],2)}%')
+# if Plots.xlim_diff == None:
+#     plt.xlim(0,max(strain[Plots.Primary]))
+# else:
+#     plt.xlim(Plots.xlim_diff)
+# if Plots.ylim_diff == None:
+#     plt.ylim(-ylim_diff,ylim_diff)
+# else:
+# #     plt.ylim(Plots.ylim_diff)
+# plt.xlabel("Strain %")
+# plt.ylabel(f'Stress % Rel_Diff from Primary')
+# plt.legend()
 plt.title(plot_title)
 plt.tight_layout()
-plt.savefig(file_path_out)
+plt.savefig(f'/home/alex/VirtualLab/Output/Tensile/WIP_TensileBenchmark/DA/Comparison_Plots/{Datasets[Plots.Primary]}/{Datasets[(Plots.Primary)]}_{len(Datasets)-1}.png')
 print("FurtherPlots has executed")
