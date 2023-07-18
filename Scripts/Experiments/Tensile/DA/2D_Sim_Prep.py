@@ -37,7 +37,7 @@ file_in = f'{rmed_file_path}/{file_name}'
 
 folder_name = DA.Name
 file_name = DA.Sample
-output_file = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/DIC_Prep/{file_name}.pvd'
+output_file = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/DIC_Prep/{file_name}_Sim.pvd'
 output_stats = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/DIC_Prep/{file_name}/Stats.csv'
 
 ####### Start of scripts for Paraview, version 5.6 (currently paravis as has included MEDReader)
@@ -84,7 +84,7 @@ clip2.Invert = 1
 
 clip2 = FindSource('Clip2')
 resampleToImage1 = ResampleToImage(Input=clip2)
-resampleToImage1.SamplingDimensions = [120, 60, 1]
+resampleToImage1.SamplingDimensions = [120, 72, 1]
 resampleToImage1 = GetActiveSource()
 
 SaveData(output_file, proxy=resampleToImage1, WriteTimeSteps=1)

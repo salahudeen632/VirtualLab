@@ -125,3 +125,10 @@ Plots.Diff_xmax_calc = 3 or None #Manual override to run the diffs to a user def
 Plots.xlim_diff = [0,3] or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is lowest of [0,max(strain[Plots.Primary]) or Diff_xmax_calc]
 Plots.ylim_diff = '' or None # Usage:[ymin,ymax]. Included if user would like to change Plot Range | Default is +/- max Diff (+10%)
 #if Plots.Plotexp len=2 & Plot.PlotSim len=2, then Plots.Primary = 2 will select the first value from PlotSim as primary.
+
+DIC = Namespace()
+DIC.Execute_Analysis = True or False
+DIC.Strain_Max = 3.2 or None
+
+
+
