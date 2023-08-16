@@ -54,8 +54,9 @@ In this example only the first 4 parameters effect the coil positioning and ther
 The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutorials/ML/HIVE_Example/PowerVariation.py`. At the top of the file are flags to dictate how the analysis will be performed. 
 
 ::
-    CoilType = 'Pancake' # this can be 'Pancake' or 'HIVE'
-    ModelType = 'MLP' # this can be GPR or MLP
+
+    CoilType = 'Pancake'
+    ModelType = 'MLP' 
     CreateModel = True
     PVAnalysis = False
 
@@ -73,11 +74,12 @@ To generate ML models  **VirtualLab's** ML method is used. All models generated 
 To begin with 3 MLP models with different architectures will be created to assess their performance. The master parameters for this are
 
 ::
+
     ML.File = ('NN_Models','MLP_hdf5')
     ML.TrainData = [DataFile, 'Features', [['Power'],['Variation']],{'group':'Train'}]
-    ML.ValidationData = [DataFile, 'Features', [['Power'],['Variation']],{'group':'Test'}] # data used to monitor for overfitting
+    ML.ValidationData = [DataFile, 'Features', [['Power'],['Variation']],{'group':'Test'}]
     ML.TrainingParameters = {'Epochs':1000,'lr':0.05}
-    ML.Seed = 100 # initial weights of MLP are randomised so this ensures reproducability
+    ML.Seed = 100
 
 *File* specifies that the analysis will be performed using the 'MLP_hdf5' routine in the file 'NN_Models' found in :file:`Scripts/Common/VLRoutines`. This directory contains routines which are used by a variety of different experiments. The _hdf5 in the orutine name is there to specify that the model expects the data to be in a hdf5 file. *TrainData* specifies where the data which is used to train model can be found. The first argument is the name of the file where data is stored, the second argument is the name of the dataset which contains the values for the inputs, while the third is the name of the datasets which contain the values for the outputs of the model. In this example the values for the 4 input parameters are stored in the dataset 'Features', while the outputs of the model are the two values 'Power' and 'Variation'. 
 
@@ -95,10 +97,11 @@ The attribute *Seed* specifies the seed value to use to initiate any random sequ
 Next are the parameters assigned to ParametersVar, which are the different architectures and names used for each model. 
 
 ::
-    Architectures = [[32,32],[16,32,16],[8,16,8,4]] # the hidden layers of the MLP
+
+    Architectures = [[32,32],[16,32,16],[8,16,8,4]] 
     for architecture in Architectures:
         ML.ModelParameters.append({'Architecture':architecture})
-        arch_str = '_'.join(map(str,architecture)) # convert architecture to string and save under that name
+        arch_str = '_'.join(map(str,architecture)) 
         ML.Name.append("PV/{}/MLP/{}".format(CoilType,arch_str))
 
 The first model will have two hidden layers with 32 nodes in each, the second model will have 3 hidden layers, with 16, 32 and 16 nodes respectively, and finally the third model will have 4 layers of sizes 8,16,8,4. These architectures are defined in the *ModelParameters* dictionary. For example the first of these three models will be saved in the directory :file:`ML/PV/Pancake/MLP/32_32` in the project directory, assuming that the CoilType is 'Pancake'. 
@@ -106,6 +109,7 @@ The first model will have two hidden layers with 32 nodes in each, the second mo
 Once the models have been generated and saved their performance is compared against one another using the DA method. 
 
 ::
+
     DA.Name = "Analysis/{}/PowerVariation/MLP_Compare".format(CoilType) # results will be saved to same directory as before
     DA.File = ['PowerVariation','MLP_compare']
     DA.MLModels = var_parameters.ML.Name # use the models defined earlier
@@ -135,6 +139,7 @@ You should see three models being generated and saved to the directories :file:`
 Next the performance of three GPR models will be assessed. The parameters for this are similar to those for the MLP case, however in the *ModelParameters* dictionary this time it is the kernel of the GPR model which is varied. 
 
 ::
+
     ML = Namespace(Name = [],ModelParameters=[])
     for kernel in GPR_kernels:
         ML.ModelParameters.append({'kernel':kernel})
@@ -163,9 +168,10 @@ You should notice that the nRMSE for the three GPR models are much lower than th
 Next the best model is used to create an envelope of the power a component can have delivered against the level of variation in the heating profile. As the best performing model the GPR model with the Matern_2.5 kernel is chosen, which is specified by the *MLModel* attribute of the DA method. This analysis is performed using the 'Insight_GPR' function in the :file:`PowerVariation.py` file. 
 
 ::
+
     DA.Name = "Analysis/{}/PowerVariation/GPR_Analysis".format(CoilType)
     DA.File = ['PowerVariation','Insight_GPR']
-    DA.MLModel = "PV/{}/GPR/Matern_2.5".format(CoilType) # chose a single model to gain insight from
+    DA.MLModel = "PV/{}/GPR/Matern_2.5".format(CoilType) 
 
 .. admonition:: Action
    :class: Action
