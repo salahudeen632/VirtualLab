@@ -202,9 +202,11 @@ This method enables HIVE's operators to identify configurations for the coil whi
 Example 2: Heating profile prediction
 **************************************
 
-Often the operators of HIVE will want to be able to visualise the heating profile a component is subjected to on the coil adjacent surface. Although the previous example showed a method for identifying desirable coil configurations, these would need to be used in a simulation to provide a visualisation of the heating profile. This examples shows how it is possible to use ML models to predict the temperature on a 2D surface.
+Often the operators of HIVE will want to be able to visualise the heating profile which a component is subjected to on the coil adjacent surface. Although the previous example showed a method for identifying desirable coil configurations, these would need to be used as inputs to a FEA simulation to first generate data for creating a visualisation of the heating profile. This example shows how it is possible to use ML models to predict and visualise the temperature on a 2D surface.
 
-The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutorials/ML/HIVE_Example/HeatingProfile.py`. At the top of the file are flags to dictate how the analysis will be performed and should look like this ::
+The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutorials/ML/HIVE_Example/HeatingProfile.py`.
+
+At the top of the file are flags to dictate how the analysis will be performed and should look like this::
 
     CoilType='Pancake' 
     PCA_Analysis = False
@@ -212,7 +214,7 @@ The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutori
     CreateModel = True
     CreateImages = True
 
-The coil adjacent surface consists of 10,093 nodes, the values for each of which we would like to predict. Creating a ML model which directly predicts that many outputs is at best impractical, and often unfeasible. This large number of outputs is compressed using the princial component analysis (PCA), which projects high dimensional data on to k-lower dimensional sub spaces. 
+The coil adjacent surface consists of 10,093 finite element nodes, the values for each of which we would like to predict. Creating a ML model which directly predicts that many outputs is at best impractical, and often unfeasible. This large number of outputs is compressed using the princial component analysis (PCA), which projects high dimensional data on to k-lower dimensional sub spaces. 
 
 PCA is a lossy compression algorithm, meaning that compressing the data and then reconstructing it will not return the original data. :numref:`Fig. %s <PyPlot_04>` shows the error between the original data and the reconstructed data against the number of principal components used to compress the data for the train and test data. 
 
@@ -227,7 +229,7 @@ This plot also highlights the number of princial components needed to ensure tha
 
     Plot of reconstruction error using principal component analysis for Joule heating field on coil adjacent surface.
 
-For this example 11 principal components will be used as there is only a very small improvement in the reconstruction loss for a x4 increase in the number of principal components. 
+For this example, 11 principal components will be used because there is only a very small improvement in the reconstruction loss for a x4 increase in the number of principal components. 
 
 .. note::
 
@@ -244,7 +246,7 @@ Below are the parameters which are used to generate the GPR ML model ::
 
 The *File* attribute is similar to that from example 1, however this time we use a routine which will specifically compresses down the output using PCA. The *TrainData* attribute is also similar, with a dataset known as 'SurfaceJH' used for the output. The number of principal components to use is specified using *Metric*, where threshold will ensure at least 0.99 of the variance is retained. *ModelParameters* is again used to define the kernel used, which in this case is 'Matern_2.5'. Along with this additional parameters relating to the noise of the model are set. This reduces the minimum bound of the noise parameter from 1E-3 set by GPyTorch to 1E-8, along with initialising its value at a smaller value. Again, *TrainingParameters* specifies the parameters used to train the model. 
 
-Next the model will be used to generate images of heating profiles and compare them with simulations (on the test dataset). The simulations to compare are references using *DA.Index* in the 'CreateImage' section of the script. This is currently set to [1], meaning that a comparison for simulation number 1 will be performed.
+Next, the model will be used to generate images of heating profiles and compare them with simulations (on the test dataset). The simulations to compare are references using *DA.Index* in the 'CreateImage' section of the script. This is currently set to [1], meaning that a comparison for simulation number 1 will be performed.
 
 .. note::
     
@@ -278,7 +280,7 @@ You should first notice that a model named 'HeatProfile/Pancake/GPR' is being ge
 
     Joule heating profile on coil adjacent surface from GPR model (example 1)
 
-These plots shows there is good agreement between the simulation and GPR model for predicting the Joule heating profile on the coil adjacent surface.
+These plots show that there is sufficiently accurate agreement between the simulation and GPR model for predicting the Joule heating profile on the coil adjacent surface.
 
 
 .. admonition:: Action
