@@ -235,7 +235,7 @@ For this example, 11 principal components will be used because there is only a v
 
     If youd like to generate this plot for yourself, make sure the PCA_Analysis at the top of the RunFile is set to :code:`True`
 
-Below are the parameters which are used to generate the GPR ML model ::
+Below are the parameters which are used to generate the GPR ML model::
 
     ML.Name = 'HeatProfile/{}/GPR'.format(CoilType)
     ML.File = ('GPR_Models','GPR_PCA_hdf5')
@@ -306,7 +306,7 @@ Example 3: Inverse solutions (temperature)
 
 This example demonstrates how 3D surrogate models can be used to solve a variety of different inverse problem posed by HIVE. The work here builds on the previous example, showing how a 3D surrogate model of the temperature field can be generated. This will then be used to identify the experimental parameters which will deliver the maximum temperature to the component, along with those that deliver a certain desired temperature
 
-The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutorials/ML/HIVE_Example/InverseSolution_T.py`. At the top of the file are flags to dictate how the analysis will be performed and should look like this ::
+The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutorials/ML/HIVE_Example/InverseSolution_T.py`. At the top of the file are flags to dictate how the analysis will be performed and should look like this::
 
     CoilType='Pancake' 
     PCA_Analysis = False
@@ -326,9 +326,9 @@ Clearly more principal components could be used, however increasing to 200 would
 
 .. note::
 
-    If youd like to generate this plot for yourself, make sure the PCA_Analysis at the top of the RunFile is set to :code:`True`. This, however, may take a little while. 
+    If you'd like to generate this plot for yourself, make sure the PCA_Analysis at the top of the RunFile is set to :code:`True`. This, however, may take a little while. 
 
-The parameters for generating the GPR model are similar to those in example 2, however notice that *ML.Metric* this time specifies the number of principal components to use, instead of the variance threshold ::
+The parameters for generating the GPR model are similar to those in example 2. However, notice that *ML.Metric* this time specifies the number of principal components to use, instead of the variance threshold::
 
     ML = Namespace()
     ML.Name = 'Temperature/{}/GPR'.format(CoilType)
@@ -338,7 +338,7 @@ The parameters for generating the GPR model are similar to those in example 2, h
     ML.ModelParameters = {'kernel':'Matern_2.5','min_noise':1e-8,'noise_init':1e-6}
     ML.Metric = {'nb_components':20}
 
-Following this you have the parameters to perform analysis with the model. The key parameters here are *Index*, which indicates the index for which to generate comparison images like in the previous example, and *DesiredTemp*, which is the maximum temperature we would like the component to reach for us to identify the experimental parameters. These are currently  ::
+Following this you have the parameters to perform analyses with the model. The key parameters here are *Index*, which indicates the index for which to generate comparison images like in the previous example, and *DesiredTemp*, which is the maximum temperature we would like the component to reach for us to identify the experimental parameters. These are currently::
 
     DA.Index = [2]
     DA.DesiredTemp = 600
@@ -363,7 +363,7 @@ Following this you have the parameters to perform analysis with the model. The k
 
 Fistly you will see the loss of the model reduce as the model parameters are updated using the training data, like in the previous examples. This model is saved to :file:`Temperature/Pancake/GPR` in the :file:`ML` directory in the project directory. 
 
-Following this the analysis with the model will take place. Printed to the terminal you should see you should see the parameter combination which will deliver the maximum temperature to the component within the defined parameter space. This should look like the following 
+Following this the analysis with the model will take place. Printed to the terminal you should see the parameter combination which will deliver the maximum temperature to the component within the defined parameter space. This should look like the following: 
 
 .. code-block:: console
 
