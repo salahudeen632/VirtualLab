@@ -304,7 +304,7 @@ This example shows how it would be possible for the operators of HIVE to visuali
 Example 3: Inverse solutions (temperature)
 *******************************************
 
-This example demonstrates how 3D surrogate models can be used to solve a variety of different inverse problem posed by HIVE. The work here builds on the previous example, showing how a 3D surrogate model of the temperature field can be generated. This will then be used to identify the experimental parameters which will deliver the maximum temperature to the component, along with those that deliver a certain desired temperature
+This example demonstrates how 3D surrogate models can be used to solve a variety of different inverse problem posed by HIVE. The work here builds on the previous example, showing how a 3D surrogate model of the temperature field can be generated. This will then be used to identify the experimental parameters which will deliver the maximum temperature to the component, along with those that deliver a certain desired temperature.
 
 The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutorials/ML/HIVE_Example/InverseSolution_T.py`. At the top of the file are flags to dictate how the analysis will be performed and should look like this::
 
@@ -314,7 +314,7 @@ The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutori
     CreateModel = True
     InverseAnalysis = True
 
-:numref:`Fig. %s <PyPlot_07>` shows the reconstruction error versus the number of principal components used to compress the data. The first thing to note is that much smaller errors are possible with this dataset compared with that in example 2. If 20 princial components are used then the reconstruction error is less than 1E-3 for both the test and train data, which shows that the compression is good. 
+:numref:`Fig. %s <PyPlot_07>` shows the reconstruction error versus the number of principal components used to compress the data. The first thing to note is that much smaller errors are possible with this dataset compared with that in example 2. If 20 princial components are used then the reconstruction error is less than 1E-3 for both the test and train data, which shows that the compression is appropriate for this application. 
 
 Clearly more principal components could be used, however increasing to 200 would reduce the reconsturction error to around 1E-4, which is a large computational increase for only a small improvement in the ovrall accuracy. As a result, 20 principal components will be used for this analysis. 
 
@@ -328,7 +328,7 @@ Clearly more principal components could be used, however increasing to 200 would
 
     If you'd like to generate this plot for yourself, make sure the PCA_Analysis at the top of the RunFile is set to :code:`True`. This, however, may take a little while. 
 
-The parameters for generating the GPR model are similar to those in example 2. However, notice that *ML.Metric* this time specifies the number of principal components to use, instead of the variance threshold::
+The parameters for generating the GPR model are similar to those in example 2. However, notice that this time *ML.Metric* specifies the number of principal components to use, instead of the variance threshold::
 
     ML = Namespace()
     ML.Name = 'Temperature/{}/GPR'.format(CoilType)
@@ -372,7 +372,7 @@ Following this the analysis with the model will take place. Printed to the termi
     -5.00e-03, -1.50e-02, 3.00e-03, -5.00e+00, 7.99e+01, 4.17e+00, 2.00e+03
 
 
-Many of these values are intuitive. The third value, displacement in the z direction, is the minmum value possible (coil is as close to the component as possible), with the fourth value - the rotation -  pushing the coil even closer to the component. The fifth value is the coolant temperature, which is at the maximum value of 80 C, while the seventh value is the current, which is also at its maximum value of 2000 A. An image of the temperature field at the maximum temperature can be found at :file:`MaxTemperature.png` in the results directory :file:`Analysis/Pancake/InverseSolution_T/GPR`, and should lok like :numref:`Fig. %s <PyPlot_08>`.
+Many of these values are intuitive. The third value, displacement in the z direction, is the minmum value possible (coil is as close to the component as possible), with the fourth value - the rotation -  pushing the coil even closer to the component. The fifth value is the coolant temperature, which is at the maximum value of 80 °C, while the seventh value is the current, which is also at its maximum value of 2000 A. An image of the temperature field at the maximum temperature can be found at :file:`MaxTemperature.png` in the results directory :file:`Analysis/Pancake/InverseSolution_T/GPR`, and should lok like :numref:`Fig. %s <PyPlot_08>`.
 
 .. _PyPlot_08:
 
@@ -393,7 +393,7 @@ While the above problem is somewhat trivial, often the goal of a HIVE experiment
 
 Images for each of the 4 temperature field are saved to the result directory, highlighting the multiple different temperature profiles which will deliver a maximum temperature of 600 C.
 
-Alongside these images you will find a comparison of the temperature profile generated by the GPR model with the simulation for the example specified by *Da.Index*, which in this case was example number 2. The temperature profile from the simulation and GPR model are shown in :numref:`Fig. %s <PyPlot_09>`. and :numref:`Fig. %s <PyPlot_10>`. respectively.
+Alongside these images you will find a comparison for the example specified by *Da.Index* between the temperature profile generated by the GPR model and by the simulation. In this case, this was example number 2. The temperature profile from the simulation and GPR model are shown in :numref:`Fig. %s <PyPlot_09>`. and :numref:`Fig. %s <PyPlot_10>`. respectively.
 
 .. _PyPlot_09:
 
@@ -422,7 +422,7 @@ Example 4: Inverse solutions (Von Mises)
 
 In this example a surrogate model of the Von Mises stress field is used in conjunction with the temperature field surrogate generated in the previous example to identify more complex inverse solutions. 
 
-The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutorials/ML/HIVE_Example/InverseSolution_VM.py`. At the top of the file are flags to dictate how the analysis will be performed and should look like this ::
+The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutorials/ML/HIVE_Example/InverseSolution_VM.py`. At the top of the file are flags to dictate how the analysis will be performed and should look like this::
 
     CoilType='Pancake' 
     PCA_Analysis = False
@@ -430,7 +430,7 @@ The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutori
     CreateModel = True
     InverseAnalysis = True
 
-:numref:`Fig. %s <PyPlot_11>` shows the reconstruction error versus the number of principal components used to compress the Von Mises stress nodal data. Notice that the reconstruction error is higher for the Von Mises stress compared with the temperature data from the previous example. To achieve a reconstruction error of 1E-3 with this data around 100 principal component would be required, which is quite large. Instead 20 principal components will be used, which will still ensure that more than 99.9% of the variance is retained. 
+:numref:`Fig. %s <PyPlot_11>` shows the reconstruction error versus the number of principal components used to compress the Von Mises stress nodal data. Notice that the reconstruction error is higher for the Von Mises stress compared with the temperature data from the previous example. To achieve a reconstruction error of 1E-3 with this data around 100 principal component would be required, which is relatively large. Instead 20 principal components will be used, which will still ensure that more than 99.9% of the variance is retained. 
 
 .. _PyPlot_11:
 
@@ -442,7 +442,7 @@ The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutori
 
     If youd like to generate this plot for yourself, make sure the PCA_Analysis at the top of the RunFile is set to :code:`True`. This, however, may take a little while.
 
-The parameters for generating the GPR model are identical to those in the previous example, with the only difference the name of the dataset used for the model output is now 'VonMises' ::
+The parameters for generating the GPR model are identical to those in the previous example, with the only difference being that the name of the dataset used for the model output is now 'VonMises'::
 
     ML.Name = 'VonMises/GPR'
     ML.File = ('GPR_Models','GPR_PCA_hdf5')
@@ -451,14 +451,14 @@ The parameters for generating the GPR model are identical to those in the previo
     ML.ModelParameters = {'kernel':'Matern_2.5','min_noise':1e-8,'noise_init':1e-6}
     ML.Metric = {'nb_components':20} 
  
- Following this you have the parameters to perform analysis with the model. Notice that in this example both the temperature and Von Mises Ml models are used ::
+Following this you have the parameters to perform analysis with the model. Notice that in this example both the temperature and Von Mises Ml models are used::
 
     DA.Name = 'Analysis/{}/InverseSolution_VM/GPR'.format(CoilType)
     DA.File = ('InverseSolution','AnalysisVM_GPR')
     DA.MLModel_T = 'Temperature/{}/GPR'.format(CoilType)
     DA.MLModel_VM = 'VonMises/{}/GPR'.format(CoilType)
 
-The other parameters used in this analysis are the same as the previous example ::
+The other parameters used in this analysis are the same as the previous example::
 
     DA.Index = [2]
     DA.DesiredTemp = 600
@@ -483,7 +483,7 @@ The other parameters used in this analysis are the same as the previous example 
         Generating the model may take a little while, so feel free to grab yourself a coffee. 
 
 
-The inverse analysis performed first is to identify the experimental parameters which will provide the maximum amount of Von Mises stress in the component. You should notice an output like this
+The inverse analysis performed first is to identify the experimental parameters which will provide the maximum amount of Von Mises stress in the component. You should notice an output like this::
 
 .. code-block:: console
 
