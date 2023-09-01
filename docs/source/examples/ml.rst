@@ -516,13 +516,13 @@ Alongside these you will find :file:`Ex2_Simulation.png` :file:`Ex2_ML.png` and 
 Example 5: Thermocouple optimisation
 **************************************
 
-HIVE currently collects data from an experiment using thermocouples. Thermocouples are probes which are joined to the surface of a component prior to an experiment and provide pointwise temperature data. Unfortunately this data does not provide a huge amoutn of understanding of the components behaviour, especially at locations the thermocouples can't measure, e.g. the inside of the component. Knowledge of the full temperature field throughout the component would greatly improve the understanding of the component and its suitability for a fusion device.
+One of the instruments used to collects data from an experiment on HIVE is by using thermocouples. Thermocouples are probes which are joined to the surface of a component prior to an experiment and provide pointwise temperature data. Unfortunately this data does not provide a huge amount of understanding about the component's behaviour, especially at locations the thermocouples can't measure, e.g. the inside of the component. Knowledge of the full temperature field throughout the component would greatly improve the understanding of the component and its suitability for a fusion device.
 
-In this example the temperature surrogate models generated in example 3 are used to predict what the temperature field is throughout the component using simulated thermocouple data. Using examples from the test dataset, temperature at thermocouple locations are extracted and it is assumed that this is the only information we have. 
+In this example, the temperature surrogate models generated in example 3 are used to predict what the temperature field is throughout the component by using simulated thermocouple data. Using examples from the test dataset, temperature at thermocouple locations are extracted and it is assumed that this is the only information we have. 
 
 Following this, the sensitivity of the placement of the thermocouples is presented, along with a method of optimising their location.
 
-The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutorials/ML/HIVE_Example/Thermocouple.py`. At the top of the file are flags to dictate how the analysis will be performed and should look like this ::
+The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutorials/ML/HIVE_Example/Thermocouple.py`. At the top of the file are flags to dictate how the analysis will be performed and should look like this::
 
     CoilType='Pancake' 
     ModelType = 'MLP' # this can be GPR or MLP
@@ -530,7 +530,7 @@ The RunFile used to perform this analysis can be found at :file:`RunFiles/Tutori
     Sensitivity = False
     Optimise = False
 
-Notice that *ModelType* in this example is 'MLP', which is chosen as it's evaluation is substantially faster compared with GPR, which is necessary for the optimisation of the thermocouple locations.
+Notice that *ModelType* in this example is 'MLP', which is chosen because it's evaluation is substantially faster compared with GPR, which is useful for the optimisation of the thermocouple locations.
 
 .. note::
 
@@ -546,7 +546,7 @@ To estimate the field from the thermocouple, firstly the placement of the thermo
                             ['BlockBack',0.5,0.5], 
                             ['BlockBottom',0.5,0.5]]
 
-Here each list represents a thermocouple, with the first value the surface the thermocouple will be attached to, with the next 2 the positioning on the surface (scaled to [0,1] range). This configuration is for 7 thermocouples, with each placed at the centre of the respective surface, see :numref:`Fig. %s <PyPlot_12>` - :numref:`%s <PyPlot_14>`.
+Here each list represents a thermocouple, with the first value being the surface which the thermocouple is attached to, with the next 2 the positioning on the surface (scaled to [0,1] range). This configuration is for 7 thermocouples, with each placed at the centre of the respective surface, see :numref:`Fig. %s <PyPlot_12>` - :numref:`%s <PyPlot_14>`.
 
 .. _PyPlot_12:
 
@@ -579,7 +579,7 @@ These are the 7 thermocouples which will be used, with the temperature data extr
 
 In the directory :file:`Analysis/Pancake/Thermocouple/MLP/EstimateField` you will find :file:`Ex7_Simulation.png` which shows the temperature field predicted by the simulation, while :file:`Ex7_ML.png` shows the temperature field estimated by the surrogate model using the temperature at the 7 thermocouple locations. An error plot is also provided in :file:`Ex7_Error.png`, highlighting good agreement between the two. This shows that it is possible to estimate a full temperature field using only 7 surface temperature points. 
 
-Adding thermocouples to components is a time-consuming task, therefore it is desirable to use as few of them as possible. Where the thermocouples are placed has a big impact on whether or not the original temperature field can be retrieved. 
+Adding thermocouples to components is a time-consuming task, therefore it is desirable to use as few of them as possible. Where the thermocouples are placed has a big impact on whether or not the original temperature field can be reconstructed. 
 
 The next task will look at 5 random configuraitions of 4 thermocouples to see how many temperature fields fit to them. These are decided using the *NbConfig*  and *NbThermocouple* attributes ::
 
