@@ -182,7 +182,7 @@ VirtualLab.Parameters(
            Parameters_Master,
            Parameters_Var,
            RunParamak=False,
-           RunMesh=False,
+           RunMesh=True,
            RunSim=False,
            RunDA=False)
 
