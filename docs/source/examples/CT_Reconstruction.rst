@@ -310,7 +310,7 @@ full mesh does not fit within the detector area.
                 )
         VirtualLab.Mesh()
         VirtualLab.CT_Scan()
-        VirtualLab.CT_Recon2D(Helix=True)
+        VirtualLab.CT_Recon2D(Helical=True)
 
 
 The main change of note to the input file is the use of the new method CT_Recon2D and 
