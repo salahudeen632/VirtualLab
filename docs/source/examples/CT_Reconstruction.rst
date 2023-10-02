@@ -33,8 +33,6 @@ CIL as a standalone package and have looked through the CIL
 since, as previously mentioned we will not be coving the theory 
 behind these examples in any great detail.
 
-.. _CT_Example1:
-
 .. note::
 
     I have not had time to thoroughly test this and there is nothing in the 
@@ -56,6 +54,7 @@ behind these examples in any great detail.
     Thus for now locking the production version to just Nvidia, given we know 
     it works, seemed a sensible compromise.
 
+.. _CT_Example1:
 
 Example 1: A simple CT-Reconstruction 
 *************************************
@@ -68,8 +67,7 @@ for the `HIVE <../virtual_exp.html#HIVE>`_ analysis in tutorial 3.
 .. admonition:: Action
    :class: Action
 
-   The *RunFile* ``RunTutorials.py`` should be setup as follows 
-   to run this simulation::
+    The *RunFile* ``RunTutorials.py`` should be setup as follows to run this simulation::
 
         Simulation='HIVE'
         Project='Tutorials'
@@ -96,6 +94,8 @@ for the `HIVE <../virtual_exp.html#HIVE>`_ analysis in tutorial 3.
 
         VirtualLab.CT_Scan()
         VirtualLab.CT_Recon()
+
+
 
     A copy of this run file can be found in :file:`RunFiles/Tutorials/CT_Reconstruction/Task1_Run.py`
 

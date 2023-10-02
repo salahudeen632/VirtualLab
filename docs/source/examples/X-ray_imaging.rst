@@ -54,8 +54,8 @@ object made from a single element.
 .. admonition:: Action
    :class: Action
 
-   The *RunFile* ``RunTutorials.py`` should be set up as follows 
-   to run this simulation::
+    The *RunFile* ``RunTutorials.py`` should be set up as follows to run this simulation::
+
 
         Simulation='Examples'
         Project='Dragon'
@@ -373,13 +373,13 @@ from the equivalent parameters in the nikon file.
 .. admonition:: Action
    :class: Action
 
-   As an example we will perform the same simulation as the previous example only 
-   this time we will define the setup with a nikon file. 
+    As an example we will perform the same simulation as the previous example only 
+    this time we will define the setup with a nikon file. 
 
     This will require changing *Parameters_Master* to 'TrainingParameters_GVXR_Nikon'
 
-   The  *RunFile* ``RunTutorials.py`` should be setup as follows 
-   to run this simulation::
+    The  *RunFile* ``RunTutorials.py`` should be setup as follows 
+    to run this simulation::
 
         Simulation='Examples'
         Project='Dragon'
@@ -465,8 +465,7 @@ mesh that was previously used for the `HIVE <../virtual_exp.html#HIVE>`_ analysi
 .. admonition:: Action
    :class: Action
 
-   The *RunFile* ``RunTutorials.py`` should be setup as follows 
-   to run this simulation::
+    The *RunFile* ``RunTutorials.py`` should be setup as follows to run this simulation::
 
         Simulation='HIVE'
         Project='Tutorials'
