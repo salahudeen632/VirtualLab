@@ -531,6 +531,7 @@ The x-ray image generated for this sample can be found in :file:`Output/HIVE/Tut
     X-Ray Image of the AMAZE component.
 
 
+
 .. _App1:
 
 Appendix
