@@ -6,6 +6,6 @@ The hostile irradiation conditions in a tokamak, a fusion energy device, induce 
 
 .. DPA_1000:
 
-.. figure :: https://gitlab.com/ibsim/virtuallab/-/blob/SM_irradiation_container/Figures/DPA_1000.png
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/DPA_1000.png
 
-.. figure :: https://gitlab.com/ibsim/media/-/raw/master/images/VirtualLab/AMAZE.png
+
