@@ -2,10 +2,198 @@ Irradiation Damage
 =====
 Introduction
 -------
-The hostile irradiation conditions in a tokamak, a fusion energy device, induce changes in the engineering properties of the materials which consequently lead to a degradation of performance for in-vessel components during their lifecycles. Material properties change at different rates as a function of the irradiation dose received and other factors such as temperature. The kind of dose received at a point within the component depends on the attenuation path between the source and location (i.e., distance and the materials between the source and point), temperature (which depends on the geometry, loading conditions and efficiency of the part as a whole), neutron flux, neutron energy, and material cross-sections. This problem is highly non-linear and crosses multiple length-scales making the prediction of how the performance of a part will evolve over its lifecycle extremely challenging.The methodology used implements a multi-scale numerical model to analyse the influence of neutron irradiation-induced defects on the mechanical behaviour of in-vessel components. The developed workflow integrates open-source software (developed by others) for Monte-Carlo based neutronics, dislocation dynamics (DD) and finite element analysis (FEA) in such a way that gives the flexibility as a general solver to investigate current and novel tokamak components exposed to various irradiation doses and temperature conditions. This work has the potential to transform engineering design for fusion energy by being able to assess a design’s performance across its whole lifecycle.
+The hostile irradiation conditions in a tokamak, a fusion energy device, induce changes in the engineering properties of the materials which consequently lead to a degradation of performance for in-vessel components during their lifecycles. Material properties change at different rates as a function of the irradiation dose received and other factors such as temperature. The kind of dose received at a point within the component depends on the attenuation path between the source and location (i.e., distance and the materials between the source and point), temperature (which depends on the geometry, loading conditions and efficiency of the part as a whole), neutron flux, neutron energy, and material cross-sections. This problem is highly non-linear and crosses multiple length-scales making the prediction of how the performance of a part will evolve over its lifecycle extremely challenging.
 
-.. DPA_1000:
-
-.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/DPA_1000.png
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/life.png
 
 
+The methodology used implements a multi-scale numerical model to analyse the influence of neutron irradiation-induced defects on the mechanical behaviour of in-vessel components. The developed workflow integrates open-source software (developed by others) for `Monte-Carlo based neutronics <https://docs.openmc.org/en/stable/>`_, `dislocation dynamics (DD) <https://github.com/giacomo-po/MoDELib>`_ and `finite element analysis (FEA) <https://www.salome-platform.org/>`_ in such a way that gives the flexibility as a general solver to investigate current and novel tokamak components exposed to various irradiation doses and temperature conditions. This work has the potential to transform engineering design for fusion energy by being able to assess a design’s performance across its whole lifecycle.
+
+The workflow is employed in  `VirtualLab <https://ibsim.co.uk/resources/software/virtuallab/>`_ in the form of a multi-scale hierarchical computational predictive capability to link the neutron irradiation-induced micro/nano scale defects response to the mechanical behaviour of tokamak components as shown in :numref:`Fig. %s <Workflow>`.
+
+.. _Workflow:
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/Figure1.png
+
+    Schematic diagram of the workflow for the developed platform.
+
+
+The letters (A)-(H) in the :numref:`Fig. %s <Workflow>` denotes various stages/components of the workflow incorporated `VirtualLab <https://ibsim.co.uk/resources/software/virtuallab/>`_. The neutron heating values are calculated in the Monte-Carlo based neutronics simulations from `OpenMC <https://docs.openmc.org/en/stable/>`_ (B) which are implemented as thermal loads for finite element simulation (FEA) in `Code_Aster <https://www.code-aster.de/>`_ (C). The damage energy obtained from the OpenMC simulation is used to calculate the displacements per atom (dpa) which in turn facilitates the implementation of dose dependent irradiation-induced defects as input for `Dislocation dynamics (DD)  <https://github.com/giacomo-po/MoDELib>`_ (D, E). In fact, OpenMC (B) is employed within the open-source software package `Paramak  <https://paramak.readthedocs.io/en/main/>`_ and Code_Aster is within the `Salome-Meca <https://www.salome-platform.org/>`_. For the mechanical FEA simulation (G), the Von-Mises plasticity model with isotropic hardening is implemented. The yield strength and stress-strain data for the plasticity model is obtained from the DD simulation performed in the software `‘Mechanics of Defect Evolution library’ (MoDELib)  <https://github.com/giacomo-po/MoDELib>`_ (D, E) on an uniaxially loaded ‘Representative Volume Element’ (RVE) for a given fusion relevant material with neutron irradiation-induced defects. These packages are in turn linked together within `VirtualLab <https://ibsim.co.uk/resources/software/virtuallab/>`_. 
+
+A `multi-scale homogenisation technique <https://onlinelibrary.wiley.com/doi/10.1002/nme.2068>`_ is implemented to calculate the effective thermal conductivity due to irradiation-induced defects in the RVE of the fusion relevant component. In the multi-scale homogenisation method, the RVEs with the defect densities generated from MoDELib (D) are assigned at the Gauss points of the FEA mesh. The temperature gradients at the gauss points from the FEA thermal simulation (C) are imposed as the boundary condition for the RVE with irradiation-induced defects and RVE thermal simulations (F) are performed using FEA. The resultant effective/homogenised thermal conductivity is employed for macro-scale FEA thermal simulation (C). The thermal fields from FEA thermal simulation (C) and RVE with irradiation-induced defect densities (D) based on temperature and dpa values are employed for the DD simulation (E) to obtain the yield strength.
+
+The results from the thermo-mechanu
+
+
+Sample
+******
+To demonstrate the developed platform’s potential, a case study has been carried out for a tungsten armour monoblock from the divertor region. Due to the parametric nature of the platform, the dimensions can easily be amended to facilitate investigations of alternative designs. The monoblock consists of tungsten (W) armour as the outer component, copper (Cu) as an interlayer and an inner CuCrZr cooling channel as shown in the :numref:`Fig. %s <Monoblock>`.
+
+.. _Monoblock:
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/Picture6.png
+
+    Schematic representation of Tungsten monoblock.
+
+``Mesh`` contains all the variables required by **SALOME** to create the CAD geometry and subsequently generate its mesh. ::
+
+    Mesh.Name = 'mono'
+    Mesh.File = 'monoblock'
+
+*Mesh.File* defines the script used by **SALOME** to generate the mesh, which in this case is :file:`Scripts/Experiments/Irradiation/Mesh/monoblock.py`.
+
+Once the mesh is generated it will be saved to the sub-directory :file:`Meshes` of the `project <../runsim/runfile.html#project>`_ directory as a ``MED`` file under the user specified name set in *Mesh.Name*. In this instance the mesh will be saved to :file:`Output/Irradiation/Tutorials/Meshes/mono.med`.
+
+The attributes of ``Mesh`` used to create the sample geometry in :file:`monoblock.py` are::
+
+    # Geometric Parameters
+    # Origin is located at the centre of the CuCrZr coolant pipe
+    Mesh = Namespace()
+    Mesh.pipe_protrusion = [.05] # length of pipe between monoblocks
+    Mesh.Warmour_height_lower=[1.15] # Lower tungsten armour height from the origin
+    Mesh.Warmour_height_upper=[1.15]# Upper tungsten armour height from the origin
+    Mesh.Warmour_width=[2.3] # Width of tungsten monoblock
+    Mesh.Warmour_thickness=[1.2] # Thickness of tungsten monoblock
+    Mesh.copper_interlayer_thickness=[.2]# Copper interlayer thickness
+    Mesh.pipe_radius=[.6] # Radius of CuCrZr coolant pipe 
+    Mesh.pipe_thickness=[.15] # Thickness of CuCrZr coolant pipe 
+    Mesh.mesh_size=[6] # Size of Mesh
+    Mesh.prot_mesh=[1] # Size of Mesh for length of pipe between monoblocks
+    Mesh.arm_ext=[0] # total monoblock height = Warmour_height_lower + Warmour_height_lower + arm_ext
+    Mesh.seg_diag=[4] # size of mesh at the diagonal line between copper interlayer and tungsten armour
+
+
+The attributes of ``Mesh`` used to create the CAD geometry and its mesh are stored in :file:`monoblock.py` alongside the ``MED`` file in the :file:`Meshes` directory.
+
+
+Neutronics simulation (B)
+******
+OpenMC (B) is employed which implements Monte-Carlo code to model the neutron transport, heating, and PKAs in fusion conditions (14 MeV). The nuclear heating values generated from the reactions are computed using nuclear data processing code, NJOY, implemented within OpenMC package. To calculate the dpa across the tokamak components, the damage energy per source particle is obtained based on the Material Table (MT) = 444 within the HEATR module of NJOY in OpenMC.
+
+The ENDFB-7.1 nuclear data from the NNDC OpenMC distribution is employed for the neutronics calculation (B). The geometry creation and neutronics simulation are performed in the Paramak software package. The monoblock CAD geometry is created using CadQuery and is converted to OpenMC neutronics model by means of DAGMC . To perform the simulation in OpenMC, the cross-section and mass density of the materials in the monoblock are required. The cross-sections of the materials are obtained from the ENDFB-7.1 nuclear data. The simulation is performed for 500,000 particles per batch and a total of 50 batches is irradiated on the monoblock from an isotropic fusion energy source with 14 MeV monoenergetic neutrons. The scored neutron heating and damage energy (MT = 444) values are tallied onto the OpenMC mesh of the monoblock. Since the tallied results of neutron heating are in electron Volts (eV), it is multiplied by the source strength of 1 GW fusion DT plasma and divided by the volume of the corresponding cells to obtain the neutron heating values in terms of W·m-3. From the tallied damage energy results, the dpa across the monoblock is calculated based on the threshold energy of the material with some assumptions on recombination factor. The dpa calculated in the study is an approximation which is calculated in terms of atom-based estimate of material exposure to neutron irradiation in fusion relevant conditions.
+
+``Paramak`` contains all the variables required by **Paramak** software package to create the CAD geometry::
+
+ Paramak = Namespace()
+ Paramak.Name = ['unirradiated_day0']
+
+neutronics_cad located in :file:`Scripts/Experiments/Irradiation/Paramak/neutronics_cad.py`defines the script used by **Paramak** to generate the cad geometry for neutronics simulation.
+
+
+Once the cad is generated, the output file 'dagmc.h5m' will be saved to the sub-directory :file:`Output/Irradiation/Tutorials/'unirradiated_day0/dagmc.h5m`in *Paramak.Name*. 
+
+The attributes of ``Paramak`` used to create the sample cad geometry are::
+
+   # Geometric Parameters for neutronics simulation
+   Paramak.Warmour_height_lower=[1.15,]
+   Paramak.Warmour_height_upper=[1.15]
+   Paramak.Warmour_width=[2.3]
+   Paramak.Warmour_thickness=[1.2]
+   Paramak.copper_interlayer_radius=[.95]
+   Paramak.copper_interlayer_thickness=[.2]
+   Paramak.pipe_radius=[.6]
+   Paramak.pipe_thickness=[.15]
+   Paramak.dagmc=['dagmc.h5m']
+   Paramak.pipe_length=[1.2]
+   Paramak.pipe_protrusion=[.05]
+
+``Openmc`` contains all the variables required by **Openmc** software package to perfrom neutronics simulation::
+
+  Openmc = Namespace()
+  Openmc.Name = ['unirradiated_day0']
+
+neutronics_simulation located in :file:`Scripts/Experiments/Irradiation/Openmc/neutronics_simulation.py`defines the  script used by **Openmc** to generate the cad geometry for neutronics simulation.
+
+
+Once the simulation is completed, the output file 'damage_energy_openmc_mesh.vtk' and 'heating_openmc_mesh.vtk' will be saved to the sub-directory :file:`Output/Irradiation/Tutorials/'unirradiated_day0/ in *Openmc.Name*. 
+
+The attributes of ``Openmc`` used to perform neutronics simulation are::
+
+ 
+   Openmc.Warmour_height_lower=[1.15] # Lower height of tungsten block from origin
+   Openmc.Warmour_height_upper=[1.15] # Upper height of tungsten block from origin
+   Openmc.Warmour_width=[2.3] # Width of tungsten monoblock
+   Openmc.Warmour_thickness=[1.2] # Thickness of tungsten monoblock
+   Openmc.pipe_protrusion=[.05] # Length of cucrzr coolant pipe between monoblocks
+   Openmc.source_location=[9.5] # Neutron source location
+   Openmc.thickness=[25] # Mesh size along monoblock thickness
+   Openmc.height=[50] # Mesh size along monoblock height
+   Openmc.width=[50] # Mesh size along monoblock width
+   Openmc.damage_energy_output=['damage_energy_openmc_mesh.vtk']
+   Openmc.heat_output=['heating_openmc_mesh.vtk']
+   Openmc.dagmc=['dagmc.h5m']
+
+The tallied neutron heating values and damage energy values of monoblock are stored in the output file 'damage_energy_openmc_mesh.vtk' and 'heating_openmc_mesh.vtk' will be saved to the sub-directory :file:`Output/Irradiation/Tutorials/'unirradiated_day0/ in *Openmc.Name*. However, these values are generated for cell values of the mesh. In order to convert cell values to node values, paraview is implemented.
+
+``paraview`` contains all the variables required by **paraview** software package to convert cell values to node values in the output file generated by Openmc simulation using script :file:`Scripts/Experiments/Irradiation/Mesh/neutronics_post.py` ::
+
+  paraview = Namespace()
+  paraview.Name = ['unirradiated_day0']
+  paraview.File=['neutronics_post']
+
+Two files are generated: 'heating_openmc_mesh_pv.vtk' for neutron heating and 'damage_openmc_mesh_pv.vtk' for damage energy across the monoblock as shown in which will be saved to the sub-directory :file:`Output/Irradiation/Tutorials/'unirradiated_day0/ in *Openmc.Name*.
+
+The tallied neutron heating values are converted to finite element mesh by means of Code_Aster script:file:`Scripts/Experiments/Irradiation/Sim/neutronics_heating.comm` ::
+
+The attributes of ``Sim`` used for the conversion of tallied neutron heating values are converted to finite element mesh  are::
+
+  Sim = Namespace()
+  Sim.Name=['unirradiated_day0']
+  Sim.AsterFile = ['neutron_heating']
+  Sim.Mesh = ['mono']
+  Sim.width_mesh=[50] # mesh size across width of tungsten monoblock
+  Sim.height_mesh=[50] # mesh size across height of tungsten monoblock
+  Sim.thic_mesh=[25] # mesh size across thickness of tungsten monoblock
+  Sim.Pipe = [{'Type':'smooth tube', 'Diameter':0.012, 'Length':0.012}]
+  Sim.Coolant =[{'Temperature':100, 'Pressure':3.3, 'Velocity':10}]
+
+
+The tallied damage energy values are converted to finite element mesh by means of Code_Aster script:file:`Scripts/Experiments/Irradiation/Sim/damage.comm` ::
+
+The attributes of ``Sim`` used for the conversion of tallied damage energy values are converted to finite element mesh  are::
+
+  Sim = Namespace()
+  Sim.Name=['unirradiated_day0']
+  Sim.AsterFile = ['damage']
+  Sim.Mesh = ['mono']
+  Sim.width_mesh=[50] # mesh size across width of tungsten monoblock
+  Sim.height_mesh=[50] # mesh size across height of tungsten monoblock
+  Sim.thic_mesh=[25] # mesh size across thickness of tungsten monoblock
+  Sim.Pipe = [{'Type':'smooth tube', 'Diameter':0.012, 'Length':0.012}]
+  Sim.Coolant =[{'Temperature':100, 'Pressure':3.3, 'Velocity':10}]
+
+The damage energy across the monoblock obtained from the neutronics simulation is employed to calculate the displacement per atom (dpa) at the various stages of the operation as a function of days in fusion energy conditions.
+The script employed for converting damage energy to dpa is script:file:`Scripts/Experiments/Irradiation/DPA/dpa_calc.py` ::
+
+The attributes of ``DPA`` used for the conversion of damage energy to dpa are::
+
+  DPA= Namespace()
+  DPA.Name=['unirradiated_day0']
+  DPA.Cluster_tu=[15] # Number of clusters for tungsten
+  DPA.Cluster_cu=[10] # Number of clusters for copper
+  DPA.Cluster_cucrzr=[10] # Number of clusters for cucrzr
+  DPA.fusion_power=[1.5e5] # fusion power in Watts
+  DPA.days=[0] # Number of days
+  DPA.File=[('dpa_calc','dpa_calculation')] # python code for converting damage energy to dpa
+  DPA.Warmour_height_lower=[1.15]  # lower height of monoblock from origin
+  DPA.Warmour_height_upper=[1.15] # Upper height of monoblock from origin
+  DPA.Warmour_width=[2.3] # Width of monoblock 
+  DPA.Warmour_thickness=[1.2] # Thickness of monoblock 
+  DPA.width_mesh=[50] # Mesh size along the width used from neutronics simulation
+  DPA.height_mesh=[50] # Mesh size along the height used from neutronics simulation
+  DPA.thic_mesh=[25] # Mesh size along the thickness used from neutronics simulation
+
+The dpa calculated serves as input for Dislocation dynamics simulation to calcuate the yield strength as a function of dpa and irradiation temperature. 
+
+The dpa values are mapped into FEA mesh such that the yield strength (f(dpa, temp)) and thermal conductivity (f(dpa, temp)) calculated from Dislocation dynamics simulation and homogenisation technique, respectively, are allocated to assigned dpa and temperature fields across the monoblock during the FEA simulation.
+
+The script employed for mapping dpa values into FEA mesh is script:file:`Scripts/Experiments/Irradiation/Sim/dpa_post.comm` ::
+
+The attributes of ``Sim`` used for the conversion of dpa to FEA mesh are::
+
+ # Inputs for plotting the dpa distribution across the monoblock
+
+ Sim = Namespace()
+ Sim.Name=['unirradiated_day0']
+ Sim.AsterFile = ['dpa_post']
+ Sim.Mesh =['mono']
