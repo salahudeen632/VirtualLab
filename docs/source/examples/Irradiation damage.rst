@@ -4,8 +4,11 @@ Introduction
 -------
 The hostile irradiation conditions in a tokamak, a fusion energy device, induce changes in the engineering properties of the materials which consequently lead to a degradation of performance for in-vessel components during their lifecycles. Material properties change at different rates as a function of the irradiation dose received and other factors such as temperature. The kind of dose received at a point within the component depends on the attenuation path between the source and location (i.e., distance and the materials between the source and point), temperature (which depends on the geometry, loading conditions and efficiency of the part as a whole), neutron flux, neutron energy, and material cross-sections. This problem is highly non-linear and crosses multiple length-scales making the prediction of how the performance of a part will evolve over its lifecycle extremely challenging.
 
-.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/life.png
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/fusion.png
+   :scale: 20 %
 
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/li.png
+    :align: center
 
 The methodology used implements a multi-scale numerical model to analyse the influence of neutron irradiation-induced defects on the mechanical behaviour of in-vessel components. The developed workflow integrates open-source software (developed by others) for `Monte-Carlo based neutronics <https://docs.openmc.org/en/stable/>`_, `dislocation dynamics (DD) <https://github.com/giacomo-po/MoDELib>`_ and `finite element analysis (FEA) <https://www.salome-platform.org/>`_ in such a way that gives the flexibility as a general solver to investigate current and novel tokamak components exposed to various irradiation doses and temperature conditions. This work has the potential to transform engineering design for fusion energy by being able to assess a design’s performance across its whole lifecycle.
 
@@ -202,4 +205,34 @@ Dislocation Dynamics simulation (D,E)
 ******
 
 In neutron irradiated fusion relevant materials, it has been corroborated that there is an elevation in yield strength with respect to the pristine state. This is mainly because of the dislocation at the `crystallographic slip planes <https://www.cambridge.org/core/books/abs/fundamentals-of-engineering-plasticity/slip-and-dislocations/9A7C02CC989C0B247CC1115856127664>`_ interact with the irradiation-induced defects (dislocation loops, precipitates, voids, stacking fault tetrahedra) to cause irradiation-induced hardening.  In fact, the dislocations are termed as plastic deformation carriers which interact with defects causing annihilation and rearrangement of dislocations resulting in the overall change in the microstructure with respect to the primary state of microstructure in pristine state. `Dislocation Dynamics (DD) <https://github.com/giacomo-po/MoDELib>`_ models are employed to analyse the irradiation-induced defect-dislocation interaction and understand the irradiation-induced hardening mechanism. Engineering properties such as yield strength can be calculated from DD models to design and conduct experiments on macro-scale component. In this current platform, DD model, `MoDELib <https://github.com/giacomo-po/MoDELib>`_ , is incorporated to understand the evolution of irradiation-induced microstructure through dislocation line and irradiation-induced interaction. MoDELib is developed based on phenomenological mobility law. DD simulations are carried in a Representative Volume Element (RVE) of the fusion reactor component materials containing irradiation-induced defect is loaded with uniaxial force in terms of strain rate at a specific irradiation temperature to calculate yield strength. The irradiation-induced defect information for RVE is represented in the form of density and geometric dimensions which are mainly obtained from `experimental analysis <https://www.sciencedirect.com/science/article/abs/pii/S0022311522005037>`_ and `ab intio calculations <https://www.annualreviews.org/doi/abs/10.1146/annurev-matsci-071312-121626>`_ . 
+
+In MoDELib, DD models are employed for fusion relevant materials such as iron (Fe), tungsten (W) and copper (Cu).  :numref:`Fig. %s <Dislocation>` shows the RVE with irradiation-induced defects with log normal probability distribution which serves as the computational domain for DD model. The density and size distribution of the irradiation-induced defects for DD model are identified based on the dpa values and thermal fields  obtained from neutronics simulation (B) and FEA thermal simulation (C), respectively, which  are obtained from literatures based on `experimental <https://www.sciencedirect.com/science/article/abs/pii/S0022311522005037>`_ and `computational studies <https://www.annualreviews.org/doi/abs/10.1146/annurev-matsci-071312-121626>`_ . 
+
+.. _Dislocation:
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/Disl.png
+
+    RVE of tokamak component with irradiation-induced micro/nano structural defects.
+
+``modelib`` contains all the variables required by **modelib** software package to perfrom Dislocation Dynamics simulation::
+
+  modelib = Namespace()
+  modelib.Name = ['microstructure']    
+
+The Dislocation Dynamics simulation is peformed by means of python script:file:`Scripts/Experiments/DislDy/modelib/DDD.py` ::
+
+The attributes of ``modelib`` used for the Dislocation Dynamics simulation are::
+
+ from types import SimpleNamespace as Namespace
+
+ modelib = Namespace()
+ modelib.Name = 'microstructure'
+ modelib.File='DDD' #python file for performing DD simulation
+ modelib.dislocationline = 2e14 # density of dislocation line
+ modelib.dislocationloop = 1e22 # density of dislocation loop
+ modelib.prec=1e21 # density of precipitate
+ modelib.b=.1 # transformation strain for precipitate
+ modelib.dim=1 # scaling parameter of cubic RVE
+ modelib.temp=300 # Temperature
+ modelib.strainrate=1e-11 # uniaxial strain rate load on RVE
 
