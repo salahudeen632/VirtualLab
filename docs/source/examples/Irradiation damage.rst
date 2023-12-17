@@ -223,8 +223,6 @@ The Dislocation Dynamics simulation is peformed by means of python script:file:`
 
 The attributes of ``modelib`` used for the Dislocation Dynamics simulation are::
 
- from types import SimpleNamespace as Namespace
-
  modelib = Namespace()
  modelib.Name = 'microstructure'
  modelib.File='DDD' #python file for performing DD simulation
@@ -236,3 +234,35 @@ The attributes of ``modelib`` used for the Dislocation Dynamics simulation are::
  modelib.temp=300 # Temperature
  modelib.strainrate=1e-11 # uniaxial strain rate load on RVE
 
+The execution of python script 'DDD.py` generates folders and files in:file:`Scripts/Output/DislDy/Tutorials/microstructure` ::  
+
+The folders and files generated are shown in :numref:`Fig. %s <Dislocation_image>` 
+
+.. _Dislocation_image:
+
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/screenshot_dis.png
+
+    Folders and files generated for Dislocation Dynamics simulation.
+
+The results are stored in 'F' and 'evl' folders.
+
+The defect density parameters are stored in 'inputfiles'.
+
+After the Dislocation Dynamics simulation is completed, the strain-strain curve is plotted using python script:file:`Scripts/Experiments/DislDy/DPA/mechanical_load_results.py` ::
+
+In order to calculate yield strength from the stress-strain data from Dislocation Dynamics simulation, the attributes of ``DPA`` are used::
+
+ DPA = Namespace()
+ DPA.Name = 'microstructure'
+ DPA.File=('mechanical_load_results','dpa_calculation')
+
+The execution of python script 'mechanical_load_results.py` calculates yield strengh and strain-strain plot in:file:`Scripts/Output/DislDy/Tutorials/microstructure` ::
+
+The stress-strain plot generated from Dislocation Dynamics simulation are shown in :numref:`Fig. %s <stress-strain>` 
+
+.. _stress-strain:
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/stress-strain.png
+
+    Stress-strain generated from Dislocation Dynamics simulation (red denotes yield strength value).
