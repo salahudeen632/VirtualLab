@@ -348,6 +348,15 @@ The attributes of ``Mesh`` used to create the sample geometry in :file:`RVE.py` 
     
  Mesh.rveos=nameos1
 
+The RVE mesh generated from *SALOME are shown in :numref:`Fig. %s <RVE mesh>` 
+
+.. _RVE mesh:
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/rve.png
+
+    RVE mesh with irradiation-induced defects.
+
+
 The next step is to generate perfrom RVE thermal simulation by means of Code_Aster script:file:`Scripts/Experiments/RVE/Sim/RVE.comm` ::
 
 The attributes of ``Sim`` used for the RVE thermal simulation (F) are::
@@ -370,3 +379,15 @@ The attributes of ``Sim`` used for the RVE thermal simulation (F) are::
  Sim.condTungsten=[.17] # Thermal conductivity of tungsten 
  Sim.condRhenium=[.039] # Thermal conductivity of rhenium
  Sim.condOsmium=[.075] # Thermal conductivity of osmium
+
+
+The heat flux of RVE from *Code_Aster* simulation as are shown in :numref:`Fig. %s <Heat flux of RVE>` 
+
+.. _Heat flux of RVE:
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/hf2.png
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/hf.png
+
+
+    Heat flux of RVE with irradiation-induced defects.
