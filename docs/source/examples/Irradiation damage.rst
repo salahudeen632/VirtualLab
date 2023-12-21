@@ -270,4 +270,81 @@ The stress-strain plot generated from Dislocation Dynamics simulation are shown 
 RVE thermal simulation (F)
 ******
 
-Due to neutron irradiation, the defects produced induce change in the engineering properties of in-vessel components of tokamak reactor. In particular, the thermal fields of in-vessel components change at different stages of its lifecycle during operation due to irraidation induced change in thermal conductivity. In order to analyse the thermal conductivity of neutron irradiation materials, experimental measurements and computational models are employed. Due to the modularity of `VirtualLab <https://ibsim.co.uk/resources/software/virtuallab/>`_, various computional models can be employed to calculate thermo-physical property of fusion relevant components. In this current module, multiscale homogenisation technique is employed to calculate effective thermal conductivity of irradiation-induced fusion relevant materials. the accommodate the changes in the thermal fields of the in-vessel components at different stages of lifecycle, it is vital to obtain the irradiation-induced thermal properties such as thermal conductivity. For this, a multi-scale homogenisation technique is implemented to calculate the effective thermal conductivity due to irradiation-induced precipitates in the RVE of the tungsten armour. Since the homogenisation method accommodates only three-dimensional defect types, precipitates such as Rhenium (Re) and Osmium (Os) are only considered as irradiation-induced defects in the RVE for the tungsten armour to calculate the effective thermal conductivity.
+Due to neutron irradiation, the defects produced induce change in the engineering properties of in-vessel components of tokamak reactor. In particular, the thermal fields of in-vessel components change at different stages of its lifecycle during operation due to irraidation induced change in thermal conductivity. In order to analyse the thermal conductivity of neutron irradiation materials, experimental measurements and computational models are employed. Due to the modularity of `VirtualLab <https://ibsim.co.uk/resources/software/virtuallab/>`_, various computional models can be employed to calculate thermo-physical property of fusion relevant components. In this current module, `multi-scale homogenisation technique <https://onlinelibrary.wiley.com/doi/10.1002/nme.2068>`_  is employed to calculate effective thermal conductivity of irradiation-induced fusion relevant materials. The homogenisation method accommodates only three-dimensional defect types such as void, precipitates like Rhenium (Re) and Osmium (Os) which are produced in irradiated tungsten material.
+
+In multi-scale homogenisation technique, RVE with irradiation-induced defects is assigned at the Gauss integration points of the macro-scale FEA thermal simulation (C). The thermal gradients at the Gauss integration point from the FEA thermal simulation (C) are used as the temperature boundary condition on the surface of the RVE containing irradiation-induced defects (F, Figure 1). The resultant homogenized heat flux and thermal conductivity obtained from RVE thermal simulation (F) are then transferred to the Gauss integration point of the macro-scale component for FEA thermal simulation (C). 
+
+In `VirtualLab <https://ibsim.co.uk/resources/software/virtuallab/>`_, 'RVE' module implements the RVE thermal simulation (F) for tungsten material which employs the temperature and thermal gradient from FEA thermal simulation (C) of tungsten armour as the linear thermal boundary conditions on the surface of RVE. The RVE is modelled with spherical inclusions which represents the irradation-induced precipitates such as Rhenium (Re) and Osmium (Os) in tungsten material. The computational domain of tungsten RVE with precipitates as spherical inclusions are generated from `MoDELib <https://github.com/giacomo-po/MoDELib>`_.
+
+As the first step, the generation of RVE with precipitates is carried out for the computational domain of RVE thermal simulation (F).
+
+``modelib`` contains all the variables required by **modelib** software package to generate RVE with precipitates::
+
+  modelib = Namespace()
+  modelib.Name = ['microstructure0']    
+
+The generation of RVE with defects is peformed by means of python script:file:`Scripts/Experiments/RVE/modelib/DDD.py` ::
+
+The attributes of ``modelib`` used are::
+  
+  modelib.dislocationline = [0]
+  modelib.dislocationloop = [0]
+  modelib.prec=[1e21]
+  modelib.b=[.01]
+  modelib.dim=[15]
+  modelib.temp=[500]
+  modelib.strainrate=[1e-11]
+
+The execution of python script 'DDD.py` generates folders and files in:file:`Scripts/Output/RVE/Tutorials/microstructure0` ::  
+
+In the 'E' folder, the coordinates of the precipitates are provided. 
+
+These coordinates and RVE box from the 'E' folder are used as the input for generating mesh of the RVE with precipitates for RVE thermal simulation (F).
+
+The attributes of ``DPA`` used for the extracting the RVE with precipitate coordinates from 'E' folder using python script:file:`Scripts/Experiments/RVE/DPA/mesh.py` ::
+
+
+
+ DPA= Namespace()
+ DPA.Name = ['microstructure0']
+ DPA.File=['mesh']
+
+'Rhenium.txt' and 'Osmium.txt' files are generated from the 'DPA' method.
+
+``Mesh`` contains all the variables required by **SALOME** to generate mesh for RVE with precipitate geometry. ::
+
+    Mesh.Name = 'RVE'
+    Mesh.File = 'RVE'
+
+*Mesh.File* defines the script used by **SALOME** to generate the mesh, which in this case is :file:`Scripts/Experiments/RVE/Mesh/RVE.py`.
+
+Once the mesh is generated it will be saved to the sub-directory :file:`Meshes` of the `project <../runsim/runfile.html#project>`_ directory as a ``MED`` file under the user specified name set in *Mesh.Name*. In this instance the mesh will be saved to :file:`Output/Irradiation/Tutorials/Meshes/RVE.med`.
+
+The attributes of ``Mesh`` used to create the sample geometry in :file:`RVE.py` are::
+
+   
+ Mesh = Namespace()
+ Mesh.Name = ['RVE']
+ Mesh.File = ['RVE']
+ dpa=[1]
+ e=len(dpa)
+ name=[]
+ for i in range(0,e):
+     name.append('{}/RVE/Tutorials/'+ 'microstructure'+str(i)+'/Rhenium.txt')
+
+ name1=[]
+ for i in range(0,e):
+     name1.append(name[i].format(VLconfig.OutputDir))
+    
+ Mesh.rve=name1
+
+ nameos=[]
+ for i in range(0,e):
+    nameos.append('{}/RVE/Tutorials/'+ 'microstructure'+str(i)+'/Osmium.txt')
+
+ nameos1=[]
+ for i in range(0,e):
+     nameos1.append(name[i].format(VLconfig.OutputDir))
+    
+ Mesh.rveos=nameos1
+
