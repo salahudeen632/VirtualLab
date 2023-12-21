@@ -348,3 +348,25 @@ The attributes of ``Mesh`` used to create the sample geometry in :file:`RVE.py` 
     
  Mesh.rveos=nameos1
 
+The next step is to generate perfrom RVE thermal simulation by means of Code_Aster script:file:`Scripts/Experiments/RVE/Sim/RVE.comm` ::
+
+The attributes of ``Sim`` used for the RVE thermal simulation (F) are::
+
+ Sim = Namespace()
+ dpa=[1]
+ e=len(dpa)
+ name=[]
+ for i in range(0,e):
+     name.append('microstructure'+str(i))
+
+ Sim.Name = name
+ Sim.AsterFile = ['RVE']
+ Sim.Mesh = ['RVE']
+ Sim.dpa=[1] # dpa value 
+ Sim.temp_gradientx=[.38] # Thermal gradient in 'x' direction from FEA thermal simulation 
+ Sim.temp_gradienty=[.38] # Thermal gradient in 'y' direction from FEA thermal simulation 
+ Sim.temp_gradientz=[.38] # Thermal gradient in 'z' direction from FEA thermal simulation 
+ Sim.temp=[200] # Temperature at Gauss integration point from FEA thermal simulation 
+ Sim.condTungsten=[.17] # Thermal conductivity of tungsten 
+ Sim.condRhenium=[.039] # Thermal conductivity of rhenium
+ Sim.condOsmium=[.075] # Thermal conductivity of osmium
