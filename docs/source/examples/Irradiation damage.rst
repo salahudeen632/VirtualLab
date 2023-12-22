@@ -221,6 +221,7 @@ The dpa distribution across monoblock is depicted in :numref:`Fig. %s <DPA>`
 
 .. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/dpa.png
 
+
     DPA distribution across Tungsten monoblock.
 
 Dislocation Dynamics simulation (D,E)
@@ -285,7 +286,7 @@ The stress-strain plot generated from Dislocation Dynamics simulation are shown 
 
 .. _stress-strain:
 
-.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/stress-strain.png
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/stress-strain__1_.png
 
     Stress-strain generated from Dislocation Dynamics simulation (red denotes yield strength value).
 
