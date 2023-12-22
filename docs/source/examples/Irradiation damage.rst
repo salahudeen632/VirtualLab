@@ -299,7 +299,7 @@ In multi-scale homogenisation technique, RVE with irradiation-induced defects is
 
 In `VirtualLab <https://ibsim.co.uk/resources/software/virtuallab/>`_, 'RVE' module implements the RVE thermal simulation (F) for tungsten material which employs the temperature and thermal gradient from FEA thermal simulation (C) of tungsten armour as the linear thermal boundary conditions on the surface of RVE. The RVE is modelled with spherical inclusions which represents the irradation-induced precipitates such as Rhenium (Re) and Osmium (Os) in tungsten material. The computational domain of tungsten RVE with precipitates as spherical inclusions are generated from `MoDELib <https://github.com/giacomo-po/MoDELib>`_.
 
-As the first step, the generation of RVE with precipitates is carried out for the computational domain of RVE thermal simulation (F).
+As the first step, the generation of RVE with precipitates is carried out by means of 'modelib' module for the computational domain of RVE thermal simulation (F). 
 
 ``modelib`` contains all the variables required by **modelib** software package to generate RVE with precipitates::
 
@@ -325,7 +325,6 @@ In the 'E' folder, the coordinates of the precipitates are provided.
 These coordinates and RVE box from the 'E' folder are used as the input for generating mesh of the RVE with precipitates for RVE thermal simulation (F).
 
 The attributes of ``DPA`` used for the extracting the RVE with precipitate coordinates from 'E' folder using python script:file:`Scripts/Experiments/RVE/DPA/mesh.py` ::
-
 
 
  DPA= Namespace()
@@ -414,3 +413,8 @@ The heat flux of RVE from *Code_Aster* simulation as are shown in :numref:`Fig. 
 
 
     Heat flux of RVE with irradiation-induced defects.
+
+
+FEA thermal simulation (C)
+******
+
