@@ -454,7 +454,7 @@ FEA thermal simulation produces the following rmed files in :file:`Output/Irradi
 - thermal.rmed (thermal distribution across monoblock)
 - thermacond.rmed (thermal conductivity distribution as a function of dpa and temperature across monoblock)
 - yieldstrength.rmed (yield strength distribution as a function of dpa and temperature across monoblock)
-- yieldstrength_cucrzr.rmed (yield strength distribution across CuCrZr pipe as a function of dpa and temperature across monoblock for lifecycle assessment which will be discussed in the next sections)
+- yieldstrength_cucrzr.rmed (yield strength distribution across CuCrZr pipe as a function of dpa and temperature across monoblock for lifecycle assessment (H) which will be discussed in the next sections)
 
 
 FEA Mechanical simulation (G)
@@ -464,9 +464,10 @@ FEA mechanical simulations (G) are performed for tungsten monoblock by imposing 
 
 •	Thermal stress obtained from FEA thermal simulation (C).
 •	Coolant pressure.
-•	Temperature dependant heat flux is derived based on the 1D modelling approach which is like that one employed for ITER cooling system.
+•	Node constraints based on 3-2-1 method.
 
-The thermal properties such as thermal expansion coefficient, thermal conductivity and specific heat are obtained from literature. In particular, the thermal conductivity (f(dpa, temperature)) of tungsten armour are obtained from the effective thermal conductivity derived from the RVE thermal simulations (F) modelled with irradiation-induced defects. While, the thermal conductivity (f(dpa, temperature)) of copper interlayer and CuCrZr coolant pipe are obtained both from literature and based on some assumptions.
+Elasto-plastic model is employed to perform FEA mechanical simulation. The yield strength for tungsten armour and copper interlayer is obtained from Dislocation Dynamics simulation (D,E). While the other mechanical properties are taken from the literature.
+
 The mechanical boundary conditions imposed across the monoblock is depicted in :numref:`Fig. %s <Monoblock2>`.
 
 .. _Monoblock2:
@@ -474,3 +475,25 @@ The mechanical boundary conditions imposed across the monoblock is depicted in :
 .. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/mech.png
 
     Mechanical boundary conditions of Tungsten monoblock.
+
+The FEA mechanical simulation is performed by means of Code_Aster script:file:`Scripts/Experiments/Irradiation/Sim/mechanical.comm` ::
+
+The attributes of ``Sim`` used for FEA thermal simulation are::
+
+ Sim = Namespace()
+ dpa=[0]
+ Sim.Name = ['irradiated_day1000']
+
+ # HTC between coolant and pipe (need Coolant and Pipe properties)
+ Sim.Pipe = [{'Type':'smooth tube', 'Diameter':0.012, 'Length':0.012}]
+ Sim.AsterFile =['mechanical']
+ Sim.Mesh =['mono']
+ Sim.dpa=dpa
+ Sim.Coolant =[{'Temperature':150, 'Pressure':5, 'Velocity':10}]
+
+FEA mechanical simulation produces the following rmed files in :file:`Output/Irradiation/Tutorials/irradiated_day1000/Aster/`
+
+- mechanical.rmed
+- vmis.rmed (results for cucrzr pipe for lifecycle assessement (H))
+
+
