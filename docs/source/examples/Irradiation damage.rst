@@ -456,6 +456,14 @@ FEA thermal simulation produces the following rmed files in :file:`Output/Irradi
 - yieldstrength.rmed (yield strength distribution as a function of dpa and temperature across monoblock)
 - yieldstrength_cucrzr.rmed (yield strength distribution across CuCrZr pipe as a function of dpa and temperature across monoblock for lifecycle assessment (H) which will be discussed in the next sections)
 
+The results from FEA thermal simulation and dpa distribution is depicted in :numref:`Fig. %s <therm>`.
+
+.. _therm:
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/Presentation_vl.png
+
+    DPA, thermal fields,yield strength and thermal conductivity distribution across Tungsten monoblock.
+
 
 FEA Mechanical simulation (G)
 ******
@@ -496,8 +504,18 @@ FEA mechanical simulation produces the following rmed files in :file:`Output/Irr
 - mechanical.rmed
 - vmis.rmed (results for cucrzr pipe for lifecycle assessement (H))
 
+The results from FEA mechanical and thermal simulation alongwith dpa distribution is depicted in :numref:`Fig. %s <therm1>`.
+
+.. _therm1:
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/mechanical_2.png
+
+
+    DPA, thermal fields,thermal conductivity,yield strength,VonMises stress, Principal stress distribution across Tungsten monoblock.
+
+
 Lifecycle assessment (H)
-******
+*****
 
 The in-vessel components in a fusion reactor are subjected to testing which must adhere to certain criteria in order to withstand extreme hostile conditions. The evaluation is based on the “Structural Design Criteria for In-vessel Components" (SDC-IC) design code for understanding the stress limits and analyse failure mechanism of the reactor components. In order to perform design code lifecycle assessment, the numerical results from the FEA thermal and mechanical simulation results are employed for elastic analysis procedure (EAP). In this platform, plastic flow localisation rule (SDC-IC 3121.2) is implemented to study the lifecycle assessment of in-vessel structural component, CuCrZr pipe, in both unirradiated and irradiated state. In the plastic flow localisation rule, the total stress (PL ) (mechanical)  + (QL ) (secondary)) of the in-vessel component is tested against the yield stress (Se) which indicates the ductility limits of the material based on the equation:
                                  
