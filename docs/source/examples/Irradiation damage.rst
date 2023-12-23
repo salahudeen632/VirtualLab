@@ -34,7 +34,7 @@ To demonstrate the developed platform’s potential, a case study has been carri
 
 .. _Monoblock:
 
-.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/Picture6.png
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/tungsten__monoblock.png
 
     Schematic representation of Tungsten monoblock.
 
@@ -417,4 +417,12 @@ The heat flux of RVE from *Code_Aster* simulation as are shown in :numref:`Fig. 
 
 FEA thermal simulation (C)
 ******
+
+FEA thermal simulations (C) are performed for tungsten monoblock by imposing the following boundary conditions:
+
+•	Plasma heat load of 10 MW·m-2 is assigned at the top surface of monoblock.
+•	Neutron heating values from neutronics simulation (B) are imposed as volumetric heat source across the tungsten monoblock.
+•	Temperature dependant heat flux is derived based on the 1D modelling approach which is like that one employed for ITER cooling system.
+
+The thermal properties such as thermal expansion coeeficient, thermal conductivity and specific heat are obtained from literature. In particular, the thermal conductivity (f(dpa, temperature)) of tungsten armour are obtained from the effective thermal conductivity derived from the RVE thermal simulations (F) modelled with irradiation-induced defects. While, the thermal conductivity (f(dpa, temperature)) of copper interlayer and CuCrZr coolant pipe are obtained both from literature and based on some assumptions.
 
