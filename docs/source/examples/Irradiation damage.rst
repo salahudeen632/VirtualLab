@@ -68,6 +68,14 @@ The attributes of ``Mesh`` used to create the sample geometry in :file:`monobloc
 
 The attributes of ``Mesh`` used to create the CAD geometry and its mesh are stored in :file:`monoblock.py` alongside the ``MED`` file in the :file:`Meshes` directory.
 
+The generated mesh is shown in the :numref:`Fig. %s <Monoblock_sample>`.
+
+.. _Monoblock_sample:
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/mono.png
+
+    Computational mesh of Tungsten monoblock.
+
 
 Neutronics simulation (B)
 ******
