@@ -25,7 +25,7 @@ The letters (A)-(H) in the :numref:`Fig. %s <Workflow>` denotes various stages/c
 
 A `multi-scale homogenisation technique <https://onlinelibrary.wiley.com/doi/10.1002/nme.2068>`_ is implemented to calculate the effective thermal conductivity due to irradiation-induced defects in the RVE of the fusion relevant component. In the multi-scale homogenisation method, the RVEs with the defect densities generated from MoDELib (D) are assigned at the Gauss points of the FEA mesh. The temperature gradients at the gauss points from the FEA thermal simulation (C) are imposed as the boundary condition for the RVE with irradiation-induced defects and RVE thermal simulations (F) are performed using FEA. The resultant effective/homogenised thermal conductivity is employed for macro-scale FEA thermal simulation (C). The thermal fields from FEA thermal simulation (C) and RVE with irradiation-induced defect densities (D) based on temperature and dpa values are employed for the DD simulation (E) to obtain the yield strength.
 
-The results from the thermo-mechanu
+The results from the FEA thermal simulation and mechanical simulation are subjected to `lifecycle assessement <https://pure.mpg.de/rest/items/item_2639606/component/file_3002891/content>`_ (H) using plastic flow localisation rule.
 
 
 Sample
