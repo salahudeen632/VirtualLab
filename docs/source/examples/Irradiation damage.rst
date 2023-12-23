@@ -496,4 +496,47 @@ FEA mechanical simulation produces the following rmed files in :file:`Output/Irr
 - mechanical.rmed
 - vmis.rmed (results for cucrzr pipe for lifecycle assessement (H))
 
+Lifecycle assessment (H)
+******
 
+The in-vessel components in a fusion reactor are subjected to testing which must adhere to certain criteria in order to withstand extreme hostile conditions. The evaluation is based on the “Structural Design Criteria for In-vessel Components" (SDC-IC) design code for understanding the stress limits and analyse failure mechanism of the reactor components. In order to perform design code lifecycle assessment, the numerical results from the FEA thermal and mechanical simulation results are employed for elastic analysis procedure (EAP). In this platform, plastic flow localisation rule (SDC-IC 3121.2) is implemented to study the lifecycle assessment of in-vessel structural component, CuCrZr pipe, in both unirradiated and irradiated state. In the plastic flow localisation rule, the total stress (PL ) (mechanical)  + (QL ) (secondary)) of the in-vessel component is tested against the yield stress (Se) which indicates the ductility limits of the material based on the equation:
+                                 
+                                 PL+ QL≤ Se (T,dpa )
+
+ T is the temperature. The total stress felt by a component comprises of both the primary (mechanical), PL, and secondary (thermal) stresses, QL, that are applied. If the total stress of the material exceeds its ductility, ductile failure occurs. This can be quantified by strength usage and reserve factor, Rf , this being the ratio of Se and the total stress applied. A value of Rf <1 indicates that ductile failure is likely to occur. The strength usage is calculated for three conditions:
+
+ - Maximum temperature
+ - Minimum temperature
+ - Maximum stress
+
+As the first step, the 'RMED' files vmis.rmed and yieldstrength_cucrzr.rmed in :file:`Output/Irradiation/Tutorials/irradiated_day1000/Aster/' are converted to .vtm format by means of python script:file:`Scripts/Experiments/Irradiation/DA/lifecycle_post_vtm` ::
+
+The attributes of ``DA`` used for conversion are::
+
+ DA= Namespace()
+ DA.Name = ['irradiated_day1000']
+ DA.File=['lifecycle_post_vtm']
+
+As the second step, lifecycle assessement method is employed using plastic flow localisation rule implementing the python script:file:`Scripts/Experiments/Irradiation/lifecycle/lifecycle_post` ::
+
+The attributes of ``lifecycle`` used for performing lifecycle assessment are::
+
+ lifecycle= Namespace()
+ lifecycle.Name = ['irradiated_day1000']
+ lifecycle.File=['lifecycle_post']
+
+As the third step, the results are plotted using python script:file:`Scripts/Experiments/Irradiation/DA/lifecycle_assess` ::
+
+The attributes of ``DA`` used for results of lifecycle assessment are ::
+
+ DA = Namespace()
+ DA.Name = ['irradiated_day1000']
+ DA.File=['lifecycle_assess']
+
+A plot 'lifecycle.png' is generated in :file:`Output/Irradiation/Tutorials/irradiated_day1000/Aster/` as depicted in :numref:`Fig. %s <Monoblock3>`.
+
+.. _Monoblock3:
+
+.. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/lifecycle_assess.png
+
+    Lifecycle assessment of CuCrZr pipe
