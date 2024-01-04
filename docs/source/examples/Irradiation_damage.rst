@@ -1,7 +1,7 @@
 Irradiation Damage
-=====
+==================
 Introduction
--------
+-------------
 The hostile irradiation conditions in a tokamak, a fusion energy device, induce changes in the engineering properties of the materials which consequently lead to a degradation of performance for in-vessel components during their lifecycles. Material properties change at different rates as a function of the irradiation dose received and other factors such as temperature. The kind of dose received at a point within the component depends on the attenuation path between the source and location (i.e., distance and the materials between the source and point), temperature (which depends on the geometry, loading conditions and efficiency of the part as a whole), neutron flux, neutron energy, and material cross-sections. This problem is highly non-linear and crosses multiple length-scales making the prediction of how the performance of a part will evolve over its lifecycle extremely challenging.
 
 .. figure :: https://gitlab.com/ibsim/virtuallab/-/raw/SM_irradiation_container/Figures/fusion.png
@@ -78,7 +78,7 @@ The generated mesh is shown in the :numref:`Fig. %s <Monoblock_sample>`.
 
 
 Neutronics simulation (B)
-******
+*************************
 OpenMC (B) is employed which implements Monte-Carlo code to model the neutron transport, heating, and PKAs in fusion conditions (14 MeV). The nuclear heating values generated from the reactions are computed using nuclear data processing code, NJOY, implemented within OpenMC package. To calculate the dpa across the tokamak components, the damage energy per source particle is obtained based on the Material Table (MT) = 444 within the HEATR module of NJOY in OpenMC.
 
 The ENDFB-7.1 nuclear data from the NNDC OpenMC distribution is employed for the neutronics calculation (B). The geometry creation and neutronics simulation are performed in the Paramak software package. The monoblock CAD geometry is created using CadQuery and is converted to OpenMC neutronics model by means of DAGMC . To perform the simulation in OpenMC, the cross-section and mass density of the materials in the monoblock are required. The cross-sections of the materials are obtained from the ENDFB-7.1 nuclear data. The simulation is performed for 500,000 particles per batch and a total of 50 batches is irradiated on the monoblock from an isotropic fusion energy source with 14 MeV monoenergetic neutrons. The scored neutron heating and damage energy (MT = 444) values are tallied onto the OpenMC mesh of the monoblock. Since the tallied results of neutron heating are in electron Volts (eV), it is multiplied by the source strength of 1 GW fusion DT plasma and divided by the volume of the corresponding cells to obtain the neutron heating values in terms of W·m-3. From the tallied damage energy results, the dpa across the monoblock is calculated based on the threshold energy of the material with some assumptions on recombination factor. The dpa calculated in the study is an approximation which is calculated in terms of atom-based estimate of material exposure to neutron irradiation in fusion relevant conditions.
@@ -233,7 +233,7 @@ The dpa distribution across monoblock is depicted in :numref:`Fig. %s <DPA>`
     DPA distribution across Tungsten monoblock.
 
 Dislocation Dynamics simulation (D,E)
-******
+*************************************
 
 In neutron irradiated fusion relevant materials, it has been corroborated that there is an elevation in yield strength with respect to the pristine state. This is mainly because of the dislocation at the `crystallographic slip planes <https://www.cambridge.org/core/books/abs/fundamentals-of-engineering-plasticity/slip-and-dislocations/9A7C02CC989C0B247CC1115856127664>`_ interact with the irradiation-induced defects (dislocation loops, precipitates, voids, stacking fault tetrahedra) to cause irradiation-induced hardening.  In fact, the dislocations are termed as plastic deformation carriers which interact with defects causing annihilation and rearrangement of dislocations resulting in the overall change in the microstructure with respect to the primary state of microstructure in pristine state. `Dislocation Dynamics (DD) <https://github.com/giacomo-po/MoDELib>`_ models are employed to analyse the irradiation-induced defect-dislocation interaction and understand the irradiation-induced hardening mechanism. Engineering properties such as yield strength can be calculated from DD models to design and conduct experiments on macro-scale component. In this current platform, DD model, `MoDELib <https://github.com/giacomo-po/MoDELib>`_ , is incorporated to understand the evolution of irradiation-induced microstructure through dislocation line and irradiation-induced interaction. MoDELib is developed based on phenomenological mobility law. DD simulations are carried in a Representative Volume Element (RVE) of the fusion reactor component materials containing irradiation-induced defect is loaded with uniaxial force in terms of strain rate at a specific irradiation temperature to calculate yield strength. The irradiation-induced defect information for RVE is represented in the form of density and geometric dimensions which are mainly obtained from `experimental analysis <https://www.sciencedirect.com/science/article/abs/pii/S0022311522005037>`_ and `ab intio calculations <https://www.annualreviews.org/doi/abs/10.1146/annurev-matsci-071312-121626>`_ . 
 
@@ -299,7 +299,7 @@ The stress-strain plot generated from Dislocation Dynamics simulation are shown 
     Stress-strain generated from Dislocation Dynamics simulation (red denotes yield strength value).
 
 RVE thermal simulation (F)
-******
+**************************
 
 Due to neutron irradiation, the defects produced induce change in the engineering properties of in-vessel components of tokamak reactor. In particular, the thermal fields of in-vessel components change at different stages of its lifecycle during operation due to irraidation induced change in thermal conductivity. In order to analyse the thermal conductivity of neutron irradiation materials, experimental measurements and computational models are employed. Due to the modularity of `VirtualLab <https://ibsim.co.uk/resources/software/virtuallab/>`_, various computional models can be employed to calculate thermo-physical property of fusion relevant components. In this current module, `multi-scale homogenisation technique <https://onlinelibrary.wiley.com/doi/10.1002/nme.2068>`_  is employed to calculate effective thermal conductivity of irradiation-induced fusion relevant materials. The homogenisation method accommodates only three-dimensional defect types such as void, precipitates like Rhenium (Re) and Osmium (Os) which are produced in irradiated tungsten material.
 
@@ -424,7 +424,7 @@ The heat flux of RVE from *Code_Aster* simulation as are shown in :numref:`Fig. 
 
 
 FEA thermal simulation (C)
-******
+**************************
 
 FEA thermal simulations (C) are performed for tungsten monoblock by imposing the following boundary conditions:
 
@@ -474,7 +474,7 @@ The results from FEA thermal simulation and dpa distribution is depicted in :num
 
 
 FEA Mechanical simulation (G)
-******
+*******************************
 
 FEA mechanical simulations (G) are performed for tungsten monoblock by imposing the following boundary conditions:
 
@@ -523,7 +523,7 @@ The results from FEA mechanical and thermal simulation alongwith dpa distributio
 
 
 Lifecycle assessment (H)
-*****
+**************************
 
 The in-vessel components in a fusion reactor are subjected to testing which must adhere to certain criteria in order to withstand extreme hostile conditions. The evaluation is based on the “Structural Design Criteria for In-vessel Components" (SDC-IC) design code for understanding the stress limits and analyse failure mechanism of the reactor components. In order to perform design code lifecycle assessment, the numerical results from the FEA thermal and mechanical simulation results are employed for elastic analysis procedure (EAP). In this platform, plastic flow localisation rule (SDC-IC 3121.2) is implemented to study the lifecycle assessment of in-vessel structural component, CuCrZr pipe, in both unirradiated and irradiated state. In the plastic flow localisation rule, the total stress (PL ) (mechanical)  + (QL ) (secondary)) of the in-vessel component is tested against the yield stress (Se) which indicates the ductility limits of the material based on the equation:
                                  
