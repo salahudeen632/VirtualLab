@@ -20,9 +20,11 @@ Mesh.GaugeWidth = 0.012
 Mesh.GaugeLength = 0.04
 Mesh.TransRad = 0.012
 # Optional parameters to add hole to sample
-Mesh.HoleCentre = (0,0.0)
-Mesh.Rad_a = 0.000#1
-Mesh.Rad_b = 0.000#1
+Mesh.Hole_X = -0.01
+Mesh.Hole_Y = 0.00
+Mesh.HoleCentre = (Mesh.Hole_X,Mesh.Hole_Y)
+Mesh.Rad_a = 0.0005#1
+Mesh.Rad_b = 0.0005#1
 SampleLLength = 0.109
 # Meshing Parameters
 # Discretisation along edges (1D)
@@ -32,20 +34,22 @@ Mesh.Length2D = 0.001 #Default 0.001 (SI units)
 # Discretisation on volumes (3D)
 Mesh.Length3D = 0.001 #Default 0.001 (SI units)
 # Number of segments for hole circumference
-Mesh.HoleSegmentN = 0
+Mesh.HoleSegmentN = 30
 
 #### Local mesh refinement size in the middle of the testpiece
-Mesh.mid_ref = 0 or 0 #4
-Mesh.growth_rate = 0
+Mesh.mid_ref = '' or 0 #4
+Mesh.growth_rate = '' or 0
 if Mesh.mid_ref == 0:
     cad_params = f'1D_{Mesh.Length1D}_2D_{Mesh.Length2D}_3D_{Mesh.Length3D}'
 else:
     cad_params = f'Ref_{Mesh.mid_ref}_GR_{Mesh.growth_rate}_1D_{Mesh.Length1D}_2D_{Mesh.Length2D}_3D_{Mesh.Length3D}'
 
+defect_params = f'{Mesh.Rad_a}_{Mesh.Rad_b}_{Mesh.Hole_X}_{Mesh.Hole_Y}_{Mesh.HoleSegmentN}'
+
 ########### Mesh Selection for Simulation. Leave blank if running Mesh + Sim
-Mesh.Sample = 'TiBA01' or 'TiBA01' ### TiBXXX, relates to physical specimen.
-Mesh.Create = 'IBSim' or 'CAD' ### CAD or IBSim
-Mesh.Params = '-1' or cad_params #Can include information about mesh parameters here. Ie mesh fineness.
+Mesh.Sample = 'TiBA01' or defect_params ### TiBXXX, relates to physical specimen.
+Mesh.Create = '' or 'CAD' ### CAD or IBSim
+Mesh.Params = '' or f'{cad_params}/{defect_params}'#Can include information about mesh parameters here. Ie mesh fineness.
 ###########
 
 Sample_Name = f'{Mesh.Sample}_{Mesh.Create}'
@@ -62,6 +66,7 @@ Sim.AsterFile = 'Elastoplastic' # 'Elastoplastic' supported & 'Damage' Experimen
 Sim.AsterSettings = {'ncpus':4}
 Sim.Materials = 'Ti6Al4V_Experiment' #This is folder where material values are stored.
 Sim.MaterialModel = ['Elastoplastic', 'PETIT'] # or ['Elastoplastic', 'Large'] or ['Elastic'] 
+
 ### Damage Parameters
 Sim.D_T = 2.1 # D can be considered as material-independent and for most materials D = 2
 Sim.S1_T = 121.0E+06 #200.0E+06
@@ -69,12 +74,13 @@ Sim.F0_T = 0.001 # initial void volume fraction
 Sim.poro_crit = 0.15 # critical porosity beyond which the growth of the voids is accelerated
 Sim.poro_limi = 1.0 # porosity limit beyond which the material is considered broken
 Damage_Params = f'DT_{Sim.D_T}_S1T_{Sim.S1_T}_F0T_{Sim.F0_T}_PoreCrit_{Sim.poro_crit}_PoreLim_{Sim.poro_limi}'
+
 #### General Simulation Parameters
 Sim.Mesh = '' or Mesh.Name #For IBSim meshes, place in Output/Tensile/TensileBenchmark/Meshes/ as 'TiBXXX_IBSim'
 Sim.Time = 1 # As SIM is time independent this can be any value.
-Sim.TimeStep = 200 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
+Sim.TimeStep = 100 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
 Sim.Control = ['Displacement'] # ['Displacement', 1.0E-4]Flags: 'Force' or 'Displacement'; Force or Displacement Rate
-Sim.StopPoint = 0.02 # This value should be relative to your input data. 0.02 = 2% 
+Sim.StopPoint = 0.01 # This value should be relative to your input data. 0.02 = 2% 
 Sim.DisplacementHead = SampleLLength*Sim.StopPoint #This uses a value defined for CAD, as the SIM becomes invalid before this point approximation is ok.
 Sim.SolverControl = 'Adaptive' # Flags:'Constant' or 'Adaptive' step increment
 if Sim.AsterFile == 'Damage':
@@ -99,8 +105,8 @@ else:
     DA.Name =  f'DA/{Mesh.Sub_Path}/{Sim.AsterFile}_{Sim.MaterialModel[1]}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}' 
 DA.File = ('DA_Call','Single') # Single is default in VLFunctions,if second arg given will run diff functions in file loaded ie. Single2, can't take 2 args?!
 DA.Control = 'displacement_control' # might be removed!!! as it is equal to Sim.Control[0]
-DA.Vext_1 = [-0.0125,0.0, 0.0] #### SI units (m) default [-0.0125, 0.0, 0.0] can vary x,y , keep Z 0 as sample is flattened so exists completely on Z=0 plane.
-DA.Vext_2 = [0.0125,0.0, 0.0] #### SI units (m) default [0.0125, 0.0, 0.0] can vary x,y , keep Z 0 as sample is flattened so exists completely on Z=0 plane.
+DA.Vext_1 = [-0.01,0.0, 0.0] #### SI units (m) default [-0.0125, 0.0, 0.0] can vary x,y , keep Z 0 as sample is flattened so exists completely on Z=0 plane.
+DA.Vext_2 = [0.01,0.0, 0.0] #### SI units (m) default [0.0125, 0.0, 0.0] can vary x,y , keep Z 0 as sample is flattened so exists completely on Z=0 plane.
 DA.Sample = '' or Mesh.Sample #### Used to identify sample so can be compared with exp.
 DA.Scalar = ['Displacement'] # ['Displacement', 'Displacement', 'Displacement'] # scalars to be tracked
 DA.ScalarComparison = True
@@ -116,19 +122,16 @@ Plots.FurtherPlots = False
 Plots.Input_Curve = False
 #### Need to include some plot arguments here so user can decide
 #### curves they want on a plot. Recommend 3 plots max total per graph
-Plots.PlotExp = ['Input_Curve','TiBA01','TiBB01','TiBC01'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
-Plots.PlotSim = ['TiBA01/IBSim/CAD/Elastoplastic_PETIT/200_Adaptive_0.02/Centre_C','TiBA01/IBSim/-1/Elastoplastic_PETIT/200_Adaptive_0.02/Rough'] or '' # Select Simulation plots to be included 
+Plots.PlotExp = ['DIC_Raw','Savgol_full'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
+Plots.PlotSim = '' or '' # Select Simulation plots to be included 
 Plots.Primary = 0 # Number here defines which index of data to use, PlotExp and PlotSim fall into one dict.
-Plots.xlim = [0,3] or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is [0,max(strain[Plots.Primary])] 
+Plots.xlim = [0,6] or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is [0,max(strain[Plots.Primary])] 
 Plots.ylim = '' or None # Usage:[ymin,ymax]. Included if user would like to change Plot Range | Default is [0,1.1*max(stress[Plots.Primary])]
-Plots.Diff_xmax_calc = 3 or None #Manual override to run the diffs to a user defined strain % | Default is max(strain[Plots.Primary])
-Plots.xlim_diff = [0,3] or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is lowest of [0,max(strain[Plots.Primary]) or Diff_xmax_calc]
+Plots.Diff_xmax_calc = '' or None #Manual override to run the diffs to a user defined strain % | Default is max(strain[Plots.Primary])
+Plots.xlim_diff = [0,6] or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is lowest of [0,max(strain[Plots.Primary]) or Diff_xmax_calc]
 Plots.ylim_diff = '' or None # Usage:[ymin,ymax]. Included if user would like to change Plot Range | Default is +/- max Diff (+10%)
 #if Plots.Plotexp len=2 & Plot.PlotSim len=2, then Plots.Primary = 2 will select the first value from PlotSim as primary.
 
 DIC = Namespace()
 DIC.Execute_Analysis = True or False
-DIC.Strain_Max = 3.2 or None
-
-
-
+DIC.Strain_Max = 2.1 or None

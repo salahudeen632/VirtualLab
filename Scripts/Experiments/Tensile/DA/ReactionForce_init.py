@@ -55,7 +55,7 @@ meshdata = MeshInfo(ResFile)
 ObjectMesh = meshdata.GroupInfo('Constrain')
 NodesID = ObjectMesh.Nodes
 FileOut = open("{}/ReactionForce_init.txt".format(DADict['CALC_DIR']), 'w') # file for reaction force from one edge of specimen
-
+print("->->->{}/ReactionForce_init.txt".format(DADict['CALC_DIR']))
 TotalReactionForceDX = []
 ### Sums up reac_noda for all nodes on Constrain at each timestep and saves to file.
 for g in range(iterator):

@@ -19,7 +19,7 @@ Vext_plane = DA.Vext_plane
 def Single(VL,DADict):
 
     #### From Images.py (Rhydians DA) At some point a refine of this will replace emrahs below for tidyness and completeness.
-    # Parameters = DADict['Parameters']
+    ParametersDA = DADict['Parameters'].__dict__
     # ResultNames = getattr(Parameters,'ResultNames',[])
     # ResDir = "{}/{}".format(VL.PROJECT_DIR, DADict["Name"])
 
@@ -29,7 +29,7 @@ def Single(VL,DADict):
     ParametersDA_Temp = VL._CreateParameters('DA')
 
     DA_Key = list(ParametersDA_Temp.keys())[0]
-    ParametersDA = ParametersDA_Temp[DA_Key]
+    # ParametersDA = ParametersDA_Temp[DA_Key]
 
     Mesh_Key = list(ParametersMesh_Temp.keys())[0]
     ParametersMesh = ParametersMesh_Temp[Mesh_Key]
@@ -79,7 +79,11 @@ def Single(VL,DADict):
         DAFile6_run = DAFile6.format(os.path.dirname(os.path.abspath(__file__)))
         DAFile7 = "{}/DIC_Cut.py"
         DAFile7_run = DAFile7.format(os.path.dirname(os.path.abspath(__file__)))
-
+        DAFile8 = "{}/02_yield.py"
+        DAFile8_run = DAFile8.format(os.path.dirname(os.path.abspath(__file__)))
+        DAFile9 = "{}/DIC_Cut.py"
+        DAFile9_run = DAFile9.format(os.path.dirname(os.path.abspath(__file__)))
+        
 
         GUI = getattr(Parameters, 'PVGUI', False)
         print('Running', DAFile1, "and",DAFile2,"and",DAFile3,"and",DAFile4,"and",DAFile5) 
@@ -89,23 +93,26 @@ def Single(VL,DADict):
         RC2 = SalomeRun(DAFile2_run, DataDict=DADict,GUI=GUI) #GUI must be called on VM for Vext.py
         print(DAFile2, "Has been executed")
         print('################################')
-        RC3 = subprocess.run(['python3',DAFile3_run])
+        # RC3 = subprocess.run(['python3',DAFile3_run])
+        from Stress_Strain import main
+        main(ParametersDA)
         print(DAFile3, "Has been executed")
-        RC4 = subprocess.run(['python3',DAFile4_run])
+        from Default_Plots import main
+        main(ParametersDA)
         print(DAFile4, "Has been executed")
-        RC5 = subprocess.run(['python3',DAFile5_run])
-        print(DAFile5, "Has been executed")
-        print('################################')
-        RC6 = SalomeRun(DAFile6_run, DataDict=DADict,GUI=GUI) #GUI must be called on VM for DIC_Prep.py
-        print(DAFile6, "Has been executed")
-        print('################################')
+        # RC5 = subprocess.run(['python3',DAFile5_run])
+        # print(DAFile5, "Has been executed")
+        # print('################################')
+        # RC6 = SalomeRun(DAFile6_run, DataDict=DADict,GUI=GUI) #GUI must be called on VM for DIC_Prep.py
+        # print(DAFile6, "Has been executed")
+        # print('################################')
         # RC7 = subprocess.run(['python3',DAFile7_run])
         # print(DAFile7, "Has been executed")
         # print('################################')
-        # if RC:
-        #     return "Error in Salome run while in ", DAFile1 
-        # if RC2:
-        #     return "Error in Salome run while in ", DAFile2   
-
-
-      
+        from yield_point import main
+        main(ParametersDA)
+        print(DAFile8, "Has been executed")
+        print('################################')
+        # RC9 = subprocess.run(['python3',DAFile9_run])
+        # print(DAFile9, "Has been executed")
+        # print('################################')

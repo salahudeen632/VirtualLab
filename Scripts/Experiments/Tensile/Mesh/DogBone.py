@@ -271,11 +271,21 @@ def Create(Parameters):
         TopSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
         geompy.UnionIDs(TopSurface, Ix)
         geompy.addToStudyInFather( Testpiece, TopSurface, 'TopSurface' )
+        
+        BIx = [0]
+        BotSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
+        geompy.UnionIDs(BotSurface, BIx)
+        geompy.addToStudyInFather( Testpiece, BotSurface, 'BotSurface' )
     else:
         Ix = [89]
         TopSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
         geompy.UnionIDs(TopSurface, Ix)
         geompy.addToStudyInFather( Testpiece, TopSurface, 'TopSurface' ) 
+
+        BIx = [0]
+        BotSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
+        geompy.UnionIDs(BotSurface, BIx)
+        geompy.addToStudyInFather( Testpiece, BotSurface, 'BotSurface' )
 
     ###
     ### SMESH component
@@ -336,6 +346,9 @@ def Create(Parameters):
 
     F_TopSurface = Mesh_1.GroupOnGeom(TopSurface,'Rough',SMESH.FACE)
     N_TopSurface = Mesh_1.GroupOnGeom(TopSurface,'NRough',SMESH.NODE)
+
+    F_BotSurface = Mesh_1.GroupOnGeom(BotSurface,'Polished',SMESH.FACE)
+    N_BotSurface = Mesh_1.GroupOnGeom(BotSurface,'NPolished',SMESH.NODE)
 
     ### SubMesh 1 - Refinement near the hole
     if Hole:

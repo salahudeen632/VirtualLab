@@ -25,6 +25,7 @@ from pvsimple import *
 DADict = SalomeFunc.GetArgs()
 ParametersDA = DADict['ParametersDA']
 
+print(ParametersDA)
 
 ########## Input files.
 Reaction_Force = np.loadtxt("{}/ReactionForce_init.txt".format(DADict['CALC_DIR']))

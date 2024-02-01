@@ -28,7 +28,7 @@ model = AFFE_MODELE(AFFE=_F(MODELISATION=('3D', ),
 DictMat = AsterFunc.MaterialProps(SimDict['MATERIAL_DIR'], Parameters.Materials)
 
 Constitutive = Parameters.MaterialModel
-FlowCurve= DictMat[Parameters.Materials]["FlowCurve_Smoothed_06_23"] #Read in from Flowcurve.dat and in SI units, ie strain absolute 0.02=2% , stress in Pa
+FlowCurve= DictMat[Parameters.Materials]["Elastic_Yield_Plastic"] #Read in from Flowcurve.dat and in SI units, ie strain absolute 0.02=2% , stress in Pa
 Theory = Constitutive[1]
 formulation = Theory
 
