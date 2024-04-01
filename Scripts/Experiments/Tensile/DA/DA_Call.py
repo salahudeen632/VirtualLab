@@ -103,8 +103,8 @@ def Single(VL,DADict):
         # RC5 = subprocess.run(['python3',DAFile5_run])
         # print(DAFile5, "Has been executed")
         # print('################################')
-        # RC6 = SalomeRun(DAFile6_run, DataDict=DADict,GUI=GUI) #GUI must be called on VM for DIC_Prep.py
-        # print(DAFile6, "Has been executed")
+        RC6 = SalomeRun(DAFile6_run, DataDict=DADict,GUI=GUI) #GUI must be called on VM for DIC_Prep.py
+        print(DAFile6, "Has been executed")
         # print('################################')
         # RC7 = subprocess.run(['python3',DAFile7_run])
         # print(DAFile7, "Has been executed")

@@ -10,8 +10,8 @@ from Scripts.Common.VirtualLab import VLSetup
 
 Simulation= 'Tensile'
 Project= 'WIP_TensileBenchmark'
-Parameters_Master='Parameters'
-Parameters_Var= 'Parametric_WIP' or None #'Parametric'
+Parameters_Master='Parameters_Force'
+Parameters_Var= '' or None #'Parametric'
 
 #===============================================================================
 # Environment
@@ -29,7 +29,7 @@ VirtualLab.Settings(
 VirtualLab.Parameters(
            Parameters_Master,
            Parameters_Var,
-           RunMesh = True,
+           RunMesh = False,
            RunSim = True,
            RunDA = True
            )
