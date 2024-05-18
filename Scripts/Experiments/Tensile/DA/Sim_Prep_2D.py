@@ -11,19 +11,20 @@ import csv
 from types import SimpleNamespace as Namespace
 import time
 home = str(Path.home())
-project = 'WIP_TensileBenchmark' #input project here, it is where the parameters file is stored and is used for organisation of DA files.
+project = 'ML_Study' #input project here, it is where the parameters file is stored and is used for organisation of DA files.
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
-sys.path.insert(0,parameter_path)
-from Parameters import DA
-from Parameters import Sim
+
 import pvsimple
 pvsimple.ShowParaviewView()
 from pvsimple import *
 
 #### Import Parameter inputs from Parameters.py, this could be done either one or the other, however both were used here for ease.
 DADict = SalomeFunc.GetArgs()
+ResData = DADict['ResData']
+ResFile = ResData['File']
 ParametersDA = DADict['ParametersDA']
-
+ParametersSim = DADict['ParametersSim']
+Sim_Name = ParametersDA['Sim_Name']
 
 ########## Input files.
 Reaction_Force = np.loadtxt("{}/ReactionForce_init.txt".format(DADict['CALC_DIR']))
@@ -31,12 +32,12 @@ input_file = ParametersDA['Subject'] #input file name here, default TensileTest"
 input_timesteps = len(Reaction_Force) # So it can handle adaptive timestepping and variable timesteps without hardcoding.
 file_name = f'{input_file}.rmed'
 timesteps_list = str(list(range(input_timesteps)))
-rmed_file_path = f'{home}/VirtualLab/Output/Tensile/{project}/{Sim.Name}/Aster'
+rmed_file_path = f'{home}/VirtualLab/Output/Tensile/{project}/{Sim_Name}/Aster'
 file_in = f'{rmed_file_path}/{file_name}'
 ###### Generating file names for DIC_PREP data.
 
-folder_name = DA.Name
-file_name = DA.Sample
+folder_name = ParametersDA['Name']
+file_name = ParametersDA['Sample']
 output_file = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/DIC_Prep/{file_name}_Sim.pvd'
 output_stats = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/DIC_Prep/{file_name}/Stats.csv'
 
@@ -60,7 +61,7 @@ centre_point_y = centre[1]
 ########### Application of Filters ##########
 #### Filter 1 - ExtractGroup
 extractGroup1 = ExtractGroup(Input=RMED_file) # create a new 'Extract Group'
-extractGroup1.AllGroups = ['GRP_Polished']# Properties modified on extractGroup1 Use Polish for DIC, Rough for extensometer as per exp. Can vary for your exp.
+extractGroup1.AllGroups = ['GRP_Rough']# Properties modified on extractGroup1 Use Polish for DIC, Rough for extensometer as per exp. Can vary for your exp.
 #### Filter 2 - Calculator (Flatten surface)
 extractGroup1 = FindSource('ExtractGroup1')# find source
 calculator1 = Calculator(Input=extractGroup1)# create a new 'Calculator'
@@ -74,19 +75,29 @@ transform1.Transform.Translate = [-centre_point_x, -centre_point_y, 0.0]# Values
 
 transform1 = FindSource('Transform1')
 clip1 = Clip(Input=transform1)
-clip1.ClipType.Origin = [-0.011, 0.0, 0.0]
+clip1.ClipType.Origin = [-0.010, 0.0, 0.0]
 clip1.Invert = 0 
 
 clip1 = FindSource('Clip1')
 clip2 = Clip(Input=clip1)
-clip2.ClipType.Origin = [0.011, 0.0, 0.0]
+clip2.ClipType.Origin = [0.010, 0.0, 0.0]
 clip2.Invert = 1 
 
 clip2 = FindSource('Clip2')
-resampleToImage1 = ResampleToImage(Input=clip2)
+clip3 = Clip(Input=clip2)
+clip3.ClipType.Origin = [0.0, -0.005, 0.0]
+clip3.ClipType.Normal = [0, 1, 0]
+clip3.Invert = 0
+
+clip3 = FindSource('Clip3')
+clip4 = Clip(Input=clip3)
+clip4.ClipType.Origin = [0.0, 0.005, 0.0]
+clip4.ClipType.Normal = [0, 1, 0]
+clip4.Invert = 1
+clip4 = FindSource('Clip4')
+
+resampleToImage1 = ResampleToImage(Input=clip4)
 resampleToImage1.SamplingDimensions = [120, 72, 1]
 resampleToImage1 = GetActiveSource()
 
 SaveData(output_file, proxy=resampleToImage1, WriteTimeSteps=1)
-
-print('Script has run')

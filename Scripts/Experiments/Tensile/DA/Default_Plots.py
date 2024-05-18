@@ -4,7 +4,7 @@ import csv
 import sys
 from pathlib import Path
 home = str(Path.home())
-project = 'WIP_TensileBenchmark'
+project = 'ML_Study'
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 from types import SimpleNamespace
@@ -24,8 +24,9 @@ def main(DA2):
 
     #### Load in the files.
     strain_sim,stress_sim = np.loadtxt(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{input_csv}',delimiter=",",skiprows=1,usecols=(8,9),unpack=True)
-    strain_exp,stress_exp = np.loadtxt(f'{home}/VirtualLab/Materials/EXP_Raw/{experimental_data_file}', delimiter=",",skiprows=1,usecols=(11,12),unpack=True)
-    strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/EXP_Raw/Input_Curve.csv',delimiter=",",skiprows=1,usecols=(11,12),unpack=True) #Can be hardcoded as input same for every sample
+    # strain_exp,stress_exp = np.loadtxt(f'{home}/VirtualLab/Materials/EXP_Raw/{experimental_data_file}', delimiter=",",skiprows=1,usecols=(11,12),unpack=True)
+    strain_input,stress_input = np.loadtxt(f'{home}/VirtualLab/Materials/EXP_Raw/Elastic_Yield_Plastic.csv',delimiter=",",skiprows=1,usecols=(11,12),unpack=True) #Can be hardcoded as input same for every sample
+    strain_exp,stress_exp = np.loadtxt(f'{home}/VirtualLab/Materials/EXP_Raw/DIC_Raw.csv', delimiter=",",skiprows=1,usecols=(11,12),unpack=True)
 
     #### Generate Fileout name based on sample and Vext locations 
     file_name_out = f'{Vext_plane}_SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.png'
@@ -39,8 +40,7 @@ def main(DA2):
     plt.subplot(2,1,1)
     plt.plot(strain_sim,stress_sim,label="Sim")
     plt.plot(strain_exp,stress_exp,label="Exp_ext_SS")
-    if DA.Input_Curve ==True:
-        plt.plot(strain_input,stress_input,'g-',label="Input data (exp_A01)")
+    plt.plot(strain_input,stress_input,'g-',label="Input data (exp_A01)")
     plt.xlim(0,1.1*max(strain_sim))
     plt.grid(linestyle = '--')
     plt.title(plot_title)

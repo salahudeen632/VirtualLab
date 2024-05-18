@@ -98,6 +98,8 @@ DA = Namespace()
 ### If running SIM+DA leave DA.Subject blank to allow default to Sim mesh as results file is named using input mesh.
 DA.Sample_Name = '' or f'{Sim.Mesh}' # Collects sample name.
 DA.Subject = '' or f'{Sim.Results_Name}' ## Format follows Sim.Results_Name.
+DA.Sim_Name = Sim.Name
+DA.Mesh_SubPath = Mesh.Sub_Path
 #This function generates a folder based off the Sample info and imaging technique to better organise results.
 if Sim.AsterFile == 'Damage':
     DA.Name =  f'DA/{Mesh.Sub_Path}/{Sim.AsterFile}/{Damage_Params}/{Sim.TimeStep}_{Sim.SolverControl}_{Sim.StopPoint}'

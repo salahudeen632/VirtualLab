@@ -9,9 +9,9 @@ from Scripts.Common.VirtualLab import VLSetup
 # Setup
 
 Simulation= 'Tensile'
-Project= 'WIP_TensileBenchmark'
-Parameters_Master='Parameters_Force'
-Parameters_Var= '' or None #'Parametric'
+Project= 'ML_Study'
+Parameters_Master='Parameters_ML'
+Parameters_Var= 'Parametric_Void' or None #'Parametric'
 
 #===============================================================================
 # Environment
@@ -23,15 +23,15 @@ VirtualLab=VLSetup(
 VirtualLab.Settings(
            Mode='T',
            Launcher='Process',
-           NbJobs=1
+           NbJobs=8
            ) #NbThreads=1
 
 VirtualLab.Parameters(
            Parameters_Master,
            Parameters_Var,
-           RunMesh = False,
+           RunMesh = True,
            RunSim = True,
-           RunDA = True
+           RunDA = False
            )
 
 VirtualLab.Mesh(

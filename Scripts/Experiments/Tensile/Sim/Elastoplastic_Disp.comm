@@ -1,0 +1,245 @@
+import sys
+sys.dont_write_bytecode=True
+import numpy as np
+import time, math
+from Utilitai import partition
+import os
+import csv
+import AsterFunc
+
+SimDict = AsterFunc.GetSimDict()
+
+Parameters = SimDict['Parameters']
+
+file_name = Parameters.Results_Name + '.rmed'#
+
+DEBUT(PAR_LOT = 'NON',LANG='EN')
+
+##### Read in the mesh and define the model #####
+mesh = LIRE_MAILLAGE(FORMAT='MED',
+                     UNITE=20)
+
+model = AFFE_MODELE(AFFE=_F(MODELISATION=('3D', ),
+                            PHENOMENE='MECANIQUE',
+                            TOUT='OUI'),
+                    MAILLAGE=mesh)
+######################################################################
+##########Reading in variable loading from experimental ##############
+
+# Define a function to read load data from the CSV file
+def read_load_data_from_csv(csv_file):
+    times = []
+    positions = []
+    with open(csv_file, 'r') as file:
+        reader = csv.reader(file)
+        next(reader)  # Skip the header row
+        next(reader) #Skip 0 row.
+        for row in reader:
+            times.append(float(row[0]))
+            positions.append(float(row[6]))  # Assuming load is in the eighth column
+    return times, positions
+
+# Path to your CSV file containing load data
+csv_file_path = '/home/ibsim/VirtualLab/Materials/EXP_Raw/TiBA01_Ext.csv'
+
+# Read load data from CSV file
+times, positions = read_load_data_from_csv(csv_file_path)
+
+disp_pre = []
+for i in range(1,len(positions)):
+    disp_temp = (positions[i]-positions[0])/1000
+    disp_pre.append(disp_temp)
+disp = [0] + disp_pre
+
+times_2 = []
+
+for i in range(len(times)):
+    t_temp = times[i]- times[0]    
+    times_2.append(t_temp)
+
+time_sign = []
+for i in range(1,len(times_2)):
+    sign_temp = times_2[i]-times_2[i-1]
+    if sign_temp <= 0:
+        time_sign.append(i)
+
+
+for i in range(len(time_sign)):
+    del times_2[time_sign[i]]
+    del disp[time_sign[i]]
+
+t = times_2
+total_time = int(max(t))
+Displacement_Max = max(disp)
+ratio = []
+for index,disp in enumerate(disp):
+    ratio_disp = disp/Displacement_Max
+    ratio.append(ratio_disp)
+############ Create function for variable displacement rate #################
+
+zip_list = [val for pair in (zip(t,ratio)) for val in pair]
+RF = DEFI_FONCTION(NOM_PARA='INST', VALE=(zip_list), INTERPOL='LIN' , PROL_DROITE='CONSTANT' , PROL_GAUCHE='CONSTANT' ,);
+
+
+
+##### Create dictionary of material properties and assign materials to parts #####
+DictMat = AsterFunc.MaterialProps(SimDict['MATERIAL_DIR'], Parameters.Materials)
+
+Constitutive = Parameters.MaterialModel
+FlowCurve= DictMat[Parameters.Materials]["Elastic_Yield_Plastic_2"] #Read in from Flowcurve.dat and in SI units, ie strain absolute 0.02=2% , stress in Pa
+Theory = Constitutive[1]
+formulation = Theory
+if Parameters.TimeStep == None:
+    TimeStep = t(max)
+else:
+    TimeStep = Parameters.TimeStep
+
+if Parameters.Time == None:
+    TimeTotal = t(max)
+else:
+    TimeTotal = Parameters.Time
+
+
+
+L_INST = DEFI_LIST_REEL( DEBUT = 0.0, INTERVALLE = (_F(JUSQU_A= TimeTotal, NOMBRE=TimeStep, ), ),)
+
+if Parameters.SolverControl == 'Constant': # Constant step (faster mostly, but slower convergence)
+    DEFLIST = L_INST
+    print('CONSTANT SELECTED')
+elif Parameters.SolverControl == 'Adaptive': # Adaptive step control (slover mostly, but better convergence)
+    DEFLIST = DEFI_LIST_INST( DEFI_LIST = _F( LIST_INST=L_INST, PAS_MINI = 1.e-5,), METHODE='AUTO') # PAS_MINI can be altered if the solution doesn't converge
+    print('ADAPTIVE SELECTED')
+else:
+    print('Check SolverControl parameter in Parameters File')
+
+if Constitutive[0] == 'Elastoplastic': 
+    f = DEFI_FONCTION( NOM_PARA='EPSI' ,NOM_RESU='SIGMA',
+    VALE= FlowCurve , 
+    INTERPOL='LIN' , PROL_DROITE='LINEAIRE' , PROL_GAUCHE='CONSTANT',) ; 
+    
+    Mat = DEFI_MATERIAU(ELAS=_F(E=DictMat[Parameters.Materials]["Youngs"][1],
+    NU=DictMat[Parameters.Materials]["PoisRat"][1]), TRACTION=_F(SIGM=f,))   
+    
+    print(str(Theory) + " Strain Nonlinear Finite-element Analysis with Elastoplasticity is running")
+    
+elif Constitutive[0] == 'Elastic': 
+    #..setting up elasticity parameters
+    Mat = DEFI_MATERIAU(ELAS=_F(E=DictMat[Parameters.Materials]["Youngs"][1],
+    NU=DictMat[Parameters.Materials]["PoisRat"][1]))
+    
+    print("Linear Finite-element Analysis with Elasticity is running")
+    
+else:
+
+    print("Check MaterialModel parameter in input file")
+
+
+fieldmat = AFFE_MATERIAU(AFFE=_F(MATER=(Mat), TOUT='OUI'),
+                         MODELE=model)
+
+'''
+Boundary Conditions
+
+Constraint: Adaption of the 3-2-1 method. Fixing the face in X removed the transitional DoF in X and rotational DoF in Y and Z.
+Fixing 1 corner node in Y and Z removes the transitional DoF in Y and Z, while fixing the final node in Y removes the final rotational DoF.
+
+Loading: A constant force and/or constant displacement can be chosen. The input for the force is corrected with regards to the loading
+area due to the way CA applies forces to the face.
+'''
+
+Fix321 = AFFE_CHAR_MECA(FACE_IMPO=_F(DX=0.0, GROUP_MA=('Constrain', )),
+                        DDL_IMPO=(_F(DY=0.0, DZ=0.0, GROUP_NO=('Constrain3', )),
+                                  _F(DY=0.0, GROUP_NO=('Constrain2', ))),
+                        MODELE=model)
+
+DEFI_FICHIER(FICHIER='./REPE_OUT/'+file_name, UNITE=80)
+
+
+RF3 = DEFI_FONCTION(NOM_PARA='INST', VALE=(0.0, 0.0, Parameters.Time, 1.0),
+              INTERPOL='LIN' ,
+              PROL_DROITE='CONSTANT' ,
+              PROL_GAUCHE='CONSTANT' ,);
+
+
+
+# Create a table function to extract reaction force over sample edges
+
+#table = POST_RELEVE_T(ACTION =_F(GROUP_NO=('Constrain', ), 
+#                    INTITULE='FY_total', 
+ #                   NOM_CHAM='REAC_NODA', 
+ #                   OPERATION=('EXTRACTION', ), 
+ #                   RESULTANTE=('DX', 'DY', 'DZ'), 
+  #                  RESULTAT = unnamed))
+                    
+#IMPR_TABLE(TABLE=table) 
+#, UNITE=2)
+
+'''
+Small Strain Formulations:
+-ideally used for deformations less than 5%
+-keywords are 'SMALL' or 'G ROT_GDEP' or 'PETIT_REA C'
+-'SMALL' uses linearized strain formulation (Linear Green-Lagrange Strain)
+-'G ROT_GDEP' uses nonlinear form of strain formulation (Non-linear Green-Lagrange Strain)
+-'G ROT_GDEP' is used for large rotations and large displacements within small strain assumption.
+-'PETIT_REA C' is only for small rotations with small strain range. 
+-'PETIT_REA C' uses incremental form of displacement to calculate strain increment.
+
+Large Strain Formulations:
+-Large strain Theory in code-aster relies on Simo J.C. and Miehe C.' formulations.
+-keyword: ’SIMO_MIEHE’
+-this formulation treats large displacements, large deformations and large rotations.
+-the thermo-elastoplastic strain is decomposited with a multiplicative form.
+-elastic strains are measured in the current configuration, while plastic strains are in the initial configuration.
+-for other large strain formulations, such as 'GDEF_LOG' and 'MFront', please go to code-aster documentation.
+
+
+Default plasticity criteria is Isotropic von Mises ’VMIS_ISOT_TRAC’
+'''
+
+# Constant Displacement simulation
+if Parameters.Control[0]=='Displacement':
+    Displacement = Displacement_Max  
+    print('Displacement given: ', Displacement)
+
+    LdDisp = AFFE_CHAR_MECA(FACE_IMPO=_F(DX=Displacement, GROUP_MA='Load'),
+                            MODELE=model)
+
+    Loading = (_F(CHARGE=Fix321), _F(CHARGE=LdDisp, FONC_MULT=RF, ))
+           
+    if Constitutive[0] == 'Elastoplastic': # if it is elastoplastic analysis
+        Disp = STAT_NON_LINE(CHAM_MATER=fieldmat,
+                              EXCIT=Loading,
+                              MODELE=model, COMPORTEMENT=_F(
+                              RELATION='VMIS_ISOT_TRAC' , 
+                              DEFORMATION=formulation, ) ,
+                              INCREMENT=_F(LIST_INST=DEFLIST, ) ,
+                              NEWTON=_F(PREDICTION='TANGENTE' ,
+                              MATRICE='TANGENTE' ,
+                              REAC_ITER=1 ,) ,
+                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-5,ITER_GLOB_MAXI=10,),);
+        # Get stresses
+        CALC_CHAMP(reuse=Disp,
+                   CONTRAINTE=('SIEF_NOEU'),
+                   FORCE='REAC_NODA',
+                   DEFORMATION=('EPSI_NOEU'),
+                   RESULTAT=Disp)
+    elif Constitutive[0] == 'Elastic': # if it is elastic analysis:
+        Disp = MECA_STATIQUE(CHAM_MATER=fieldmat,
+                              EXCIT=Loading,
+                              MODELE=model)
+        # Get stresses
+        CALC_CHAMP(reuse=Disp,
+                   CONTRAINTE=('SIEF_NOEU'),
+                   Force='REAC_NODA',
+                   DEFORMATION=('EPSI_NOEU'),
+                   RESULTAT=Disp)
+    else:
+        print('error: check the keyword MaterialModel in input file')
+                   
+
+    IMPR_RESU(RESU=_F(RESULTAT=Disp,
+                      NOM_CHAM=('DEPL','SIEF_NOEU','EPSI_NOEU', 'REAC_NODA'),
+                      NOM_CHAM_MED=('Disp_Displacement','Disp_Stress','Disp_Strain', 'Disp_Reaction_Force')),
+              UNITE=80)
+
+FIN()

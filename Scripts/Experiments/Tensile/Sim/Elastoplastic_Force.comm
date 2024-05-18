@@ -29,50 +29,86 @@ model = AFFE_MODELE(AFFE=_F(MODELISATION=('3D', ),
 def read_load_data_from_csv(csv_file):
     times = []
     loads = []
+    strains = []
     with open(csv_file, 'r') as file:
         reader = csv.reader(file)
         next(reader)  # Skip the header row
+        next(reader)
         for row in reader:
             times.append(float(row[0]))
             loads.append(float(row[7]))  # Assuming load is in the eighth column
-    return times, loads
+    return times, loads, strains
 
 
 # Path to your CSV file containing load data
-csv_file_path = '/home/ibsim/VirtualLab/Materials/EXP_Raw/Old/TiBA01.csv'
+csv_file_path = '/home/ibsim/VirtualLab/Materials/EXP_Raw/TiBA01_Ext.csv'
 
 # Read load data from CSV file
-times, loads = read_load_data_from_csv(csv_file_path)
-times_2 = times[80:]
-loads_2 = loads[80:]
-times_3 = []
+times, loads ,strains = read_load_data_from_csv(csv_file_path)
+loads1 = []
+for i in range(len(loads)):
+    loadtemp = 1000*loads[i]
+    loads1.append(loadtemp)
+
+times_2 = []
+for i in range(len(times)):
+    t_temp = times[i]- times[0]    
+    times_2.append(t_temp)
+
 time_sign = []
-for i in range(len(times_2)):
-    t_temp = times_2[i]- times[79]    
-    times_3.append(t_temp)
-for i in range(1,len(times_3)):
-    sign_temp = times_3[i]-times_3[i-1]
+for i in range(1,len(times_2)):
+    sign_temp = times_2[i]-times_2[i-1]
     if sign_temp <= 0:
         time_sign.append(i)
+
+
 for i in range(len(time_sign)):
-    del times_3[time_sign[i]]
-    del loads_2[time_sign[i]]
-t = times_3
-l = loads_2
-print(len(t),len(l))
-t_max = 0.72*round(max(t))
+    del times_2[time_sign[i]]
+    del loads1[time_sign[i]]
+
+t = times_2
+t_max = int(max(t))
+l = loads1
+print("################################")
+
+
+# Use Area to correct the force applied (CodeAster treats it as a pressure so we divide by the area)
+LoadFace = AsterFunc.BCinfo(mesh, Group = 'Load')[0]
+LoadArea = sum(LoadFace)
+Force_max = max(l) #maximum force to be applied 
+CorrForce_max = Force_max/LoadArea
+Corrloads = []
+ratio = []
+for index,load in enumerate(l):
+    Corrload = load/LoadArea
+    Corrloads.append(Corrload)
+    ratio_load = Corrload/CorrForce_max
+    ratio.append(ratio_load)
+
+
+zip_list = [val for pair in (zip(t,ratio)) for val in pair]
+RF = DEFI_FONCTION(NOM_PARA='INST', VALE=(zip_list), INTERPOL='LIN' , PROL_DROITE='CONSTANT' , PROL_GAUCHE='CONSTANT' ,);
 
 ##### Create dictionary of material properties and assign materials to parts #####
 DictMat = AsterFunc.MaterialProps(SimDict['MATERIAL_DIR'], Parameters.Materials)
 
 Constitutive = Parameters.MaterialModel
-FlowCurve= DictMat[Parameters.Materials]["Elastic_Yield_Plastic"] #Read in from Flowcurve.dat and in SI units, ie strain absolute 0.02=2% , stress in Pa
+FlowCurve= DictMat[Parameters.Materials]["Elastic_Yield_Plastic_2"] #Read in from Flowcurve.dat and in SI units, ie strain absolute 0.02=2% , stress in Pa
 Theory = Constitutive[1]
 formulation = Theory
 
-TimeStep = Parameters.TimeStep
+if Parameters.TimeStep == None:
+    TimeStep = t(max)
+else:
+    TimeStep = Parameters.TimeStep
 
-L_INST = DEFI_LIST_REEL( DEBUT = 0.0, INTERVALLE = (_F(JUSQU_A=t_max, NOMBRE=TimeStep, ), ),)
+if Parameters.Time == None:
+    TimeTotal = t(max)
+else:
+    TimeTotal = Parameters.Time
+
+
+L_INST = DEFI_LIST_REEL( DEBUT = 0.0, INTERVALLE = (_F(JUSQU_A=TimeTotal, NOMBRE=TimeStep, ), ),)
 
 if Parameters.SolverControl == 'Constant': # Constant step (faster mostly, but slower convergence)
     DEFLIST = L_INST
@@ -171,26 +207,8 @@ Default plasticity criteria is Isotropic von Mises ’VMIS_ISOT_TRAC’
 
 
 if Parameters.Control[0] =='Force':
-    # Use Area to correct the force applied (CodeAster treats it as a pressure so we divide by the area)
-    LoadFace = AsterFunc.BCinfo(mesh, Group = 'Load')[0]
-    LoadArea = sum(LoadFace)
-    Force_max = max(l) #maximum force to be applied 
-    CorrForce_max = Force_max/LoadArea
-    Corrloads = []
-    ratio = []
-    for index,load in enumerate(l):
-        Corrload = load/LoadArea
-        Corrloads.append(Corrload)
-        ratio_load = Corrload/CorrForce_max
-        ratio.append(ratio_load)
-    
-    t = [0] + t
-    ratio = [0] + ratio
-    zip = [val for pair in zip(t,ratio) for val in pair]
-    rat_func = DEFI_FONCTION(NOM_PARA='INST', VALE=(zip), INTERPOL = ('LIN'), );
-    
     LdFrc = AFFE_CHAR_MECA(FORCE_FACE=_F(FX=CorrForce_max, GROUP_MA='Load'),MODELE=model) 
-    Loading = (_F(CHARGE=Fix321), _F(CHARGE=LdFrc, FONC_MULT=rat_func, ))
+    Loading = (_F(CHARGE=Fix321), _F(CHARGE=LdFrc, FONC_MULT=RF, ))
 
     if Constitutive[0] == 'Elastoplastic': # if it is elastoplastic analysis
     
@@ -203,7 +221,7 @@ if Parameters.Control[0] =='Force':
                               NEWTON=_F(PREDICTION='TANGENTE' ,
                               MATRICE='TANGENTE' ,
                               REAC_ITER=1 ,) ,
-                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-5, ITER_GLOB_MAXI=20, ) ,
+                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-4, ITER_GLOB_MAXI=15, ) ,
                               );
         # Get stresses
         CALC_CHAMP(reuse=Force,

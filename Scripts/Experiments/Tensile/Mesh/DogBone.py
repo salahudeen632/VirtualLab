@@ -58,6 +58,7 @@ def Verify(Parameters):
               'Length1D','Length2D','Length3D']
     # Optional variables - all are needed to create a hole
     OptVar = ['HoleCentre','Rad_a','Rad_b','HoleSegmentN']
+    OptVar_Sph = ['HoleCentre_Sph','Sph_Rad','HoleSegmentN']
 
     miss = VerifyParameters(Parameters,ReqVar)
     if miss:
@@ -68,6 +69,11 @@ def Verify(Parameters):
     if miss and len(miss)<len(OptVar):
         error.append("The following variables are not declared in the "\
                      "mesh parameters:\n{}".format("\n".join(miss)))
+    
+    miss = VerifyParameters(Parameters,OptVar_Sph)
+    if miss and len(miss)<len(OptVar_Sph):
+        error.append("The following variables are not declared in the "\
+                     "mesh parameters:\n{}".format("\n".join(miss)))
     if error:
         return error, warning
 
@@ -76,7 +82,7 @@ def Verify(Parameters):
     if Parameters.HandleWidth > (Parameters.GaugeWidth + 2*Parameters.TransRad):
         error.append('Handle width too wide for given gauge width and arc radius')
 
-    if hasattr(Parameters,'Rad_a'):
+    if Parameters.FeatureType == 'Hole':
         if (Parameters.Rad_a == 0 and Parameters.Rad_b !=0) or (Parameters.Rad_a != 0 and Parameters.Rad_b ==0):
             error.append('Both Parameters.Rad_a and Parameters.Rad_b must both be zero or non-zero')
         if (Parameters.Rad_a < 0 or Parameters.Rad_b < 0):
@@ -85,6 +91,16 @@ def Verify(Parameters):
             error.append('Hole not entirely in testpiece')
         if abs(Parameters.HoleCentre[0]) + 2*Parameters.Rad_a >= Parameters.GaugeLength/2:
             warning.append('Hole not entirely in gauge')
+
+    if Parameters.FeatureType == 'Sphere':
+        if (abs(Parameters.Sph_Rad) <= 0):
+            error.append('Radii must exist')
+        if abs(Parameters.HoleCentre_Sph[1]) + 1.5*abs(Parameters.Sph_Rad) >= Parameters.GaugeWidth/2:
+            warning.append('Void not entirely in testpiece Y')
+        if abs(Parameters.HoleCentre_Sph[0]) + 1.5*abs(Parameters.Sph_Rad) >= Parameters.GaugeWidth/2:
+            warning.append('Void not entirely in gauge lenght X')
+        if abs(Parameters.HoleCentre_Sph[2]) + abs(Parameters.Sph_Rad) >= Parameters.Thickness/2:
+            warning.append('Void not entirely in testpiece Z')
 
     return error,warning
 
@@ -106,6 +122,7 @@ def Create(Parameters):
 
     Hole = getattr(Parameters,'Rad_a',0)
     refinement = getattr(Parameters,'mid_ref',0)
+    Sphere = getattr(Parameters,'Sph_Rad',0)
 
     ###
     ### GEOM component
@@ -210,7 +227,7 @@ def Create(Parameters):
     geompy.addToStudy( Full, 'Full' )
 
     # If Radius is non-zero we will create the shape of the notch and then cut it from the sample
-    if Hole:
+    if Parameters.FeatureType == 'Hole':
         Vertex_17 = geompy.MakeVertex(Parameters.HandleLength + TransLength + Parameters.GaugeLength/2 + Parameters.HoleCentre[0], Parameters.HandleWidth/2 + Parameters.HoleCentre[1], 0)
         if Parameters.Rad_a >= Parameters.Rad_b:
             Ellipse_1 = geompy.MakeEllipse(Vertex_17, OZ, Parameters.Rad_a, Parameters.Rad_b, OX)
@@ -222,10 +239,32 @@ def Create(Parameters):
 
         geompy.addToStudy( NotchFace, 'NotchFace' )
         geompy.addToStudy( Notch, 'Notch' )
-    else :
-        Testpiece = Full
+    elif Parameters.FeatureType == 'Sphere':
 
-    geompy.addToStudy( Testpiece, 'Testpiece' )
+        # Ensure Parameters are defined and have valid values
+        Sph_Centre = geompy.MakeVertex(
+            Parameters.HandleLength + TransLength + Parameters.GaugeLength / 2 + Parameters.HoleCentre_Sph[0], 
+            Parameters.HandleWidth / 2 + Parameters.HoleCentre_Sph[1], 
+            Parameters.Thickness / 2 + Parameters.HoleCentre_Sph[2]
+        )
+        SphereRadius = Parameters.Sph_Rad
+        Sphere = geompy.MakeSpherePntR(Sph_Centre, SphereRadius)
+        Testpiece = geompy.MakeCutList(Full, [Sphere], True)
+        # Shell = geompy.MakePartition([Full], [Sphere], [], [], geompy.ShapeType["SOLID"], 0, [], 0)
+        # [Solid_1,Solid_2] = geompy.ExtractShapes(Shell, geompy.ShapeType["SOLID"], True)
+        # Sample1  = geompy.RemoveExtraEdges(Solid_2, False)
+        # Sample2 = geompy.LimitTolerance(Sample1,1e-07)
+        # Testpiece = Sample2
+
+        # Add the bodies and the partitioned test piece to the study
+        geompy.addToStudy(Sphere, 'Sphere')
+        geompy.addToStudy(Testpiece, 'Testpiece')
+
+    else : 
+
+        Testpiece = Full
+        geompy.addToStudy( Testpiece, 'Testpiece')
+
 
     ### Create Groups
     # SalomeFunc.ObjIndex returns the SubShape index for one shape given the shape and index of the parent shape
@@ -255,7 +294,7 @@ def Create(Parameters):
     geompy.addToStudyInFather( Testpiece, Constrain1, 'Constrain1' )
 
 
-    if Hole:
+    if Parameters.FeatureType == 'Hole':
         
         Ix = SalomeFunc.ObjIndex(Testpiece, Notch, [3])[0]
         Notch_Surf = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
@@ -267,7 +306,7 @@ def Create(Parameters):
         geompy.UnionIDs(Notch_Edge, Ix)
         geompy.addToStudyInFather( Testpiece, Notch_Edge, 'Notch_Edge' )
         
-        Ix = [49]
+        Ix = [89]
         TopSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
         geompy.UnionIDs(TopSurface, Ix)
         geompy.addToStudyInFather( Testpiece, TopSurface, 'TopSurface' )
@@ -276,7 +315,30 @@ def Create(Parameters):
         BotSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
         geompy.UnionIDs(BotSurface, BIx)
         geompy.addToStudyInFather( Testpiece, BotSurface, 'BotSurface' )
-    else:
+    
+    if Parameters.FeatureType == 'Sphere':
+
+        Ix = SalomeFunc.ObjIndex(Testpiece, Sphere, [3])[0]
+        Notch_Surf = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
+        geompy.UnionIDs(Notch_Surf, Ix)
+        geompy.addToStudyInFather( Testpiece, Notch_Surf, 'Notch_Surf' )
+
+        Ix = SalomeFunc.ObjIndex(Testpiece, Sphere, [8])[0]
+        Notch_Edge = geompy.CreateGroup(Testpiece, geompy.ShapeType["EDGE"])
+        geompy.UnionIDs(Notch_Edge, Ix)
+        geompy.addToStudyInFather( Testpiece, Notch_Edge, 'Notch_Edge' )
+        
+        Ix = [89]
+        TopSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
+        geompy.UnionIDs(TopSurface, Ix)
+        geompy.addToStudyInFather( Testpiece, TopSurface, 'TopSurface' )
+        
+        BIx = [0]
+        BotSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
+        geompy.UnionIDs(BotSurface, BIx)
+        geompy.addToStudyInFather( Testpiece, BotSurface, 'BotSurface' )
+
+    if Parameters.FeatureType == 'None':
         Ix = [89]
         TopSurface = geompy.CreateGroup(Testpiece, geompy.ShapeType["FACE"])
         geompy.UnionIDs(TopSurface, Ix)
@@ -304,6 +366,7 @@ def Create(Parameters):
     NETGEN_2D_Parameters_1.SetChordalErrorEnabled( 0 )
     NETGEN_2D_Parameters_1.SetMinSize( Parameters.Length2D*0.5 )
     NETGEN_2D_Parameters_1.SetUseSurfaceCurvature( 1 )
+    
     NETGEN_2D_Parameters_1.SetQuadAllowed( 0 )
     NETGEN_3D_1 = Mesh_1.Tetrahedron()
     NETGEN_3D_Parameters_1 = NETGEN_3D_1.Parameters()
@@ -311,15 +374,16 @@ def Create(Parameters):
     NETGEN_3D_Parameters_1.SetOptimize( 1 )
     NETGEN_3D_Parameters_1.SetFineness( 3 )
     NETGEN_3D_Parameters_1.SetMinSize( Parameters.Length3D*0.5 )
+    NETGEN_3D_Parameters_1.SetFuseEdges( 1 )
     
     if refinement:
-        NETGEN_2D_Parameters_1.SetLocalSizeOnShape(Plane_1, Parameters.mid_ref)
+        NETGEN_2D_Parameters_1.SetLocalSizeOnShape(Sphere, Parameters.mid_ref)
         NETGEN_2D_Parameters_1.SetFineness( 5 )
         NETGEN_2D_Parameters_1.SetGrowthRate( Parameters.growth_rate )
         NETGEN_2D_Parameters_1.SetNbSegPerEdge( 3 )
         NETGEN_2D_Parameters_1.SetNbSegPerRadius( 5 )
 
-        NETGEN_3D_Parameters_1.SetLocalSizeOnShape(Plane_1, Parameters.mid_ref)
+        NETGEN_3D_Parameters_1.SetLocalSizeOnShape(Sphere, Parameters.mid_ref)
         NETGEN_3D_Parameters_1.SetFineness( 5 )
         NETGEN_3D_Parameters_1.SetGrowthRate( Parameters.growth_rate )
         NETGEN_3D_Parameters_1.SetNbSegPerEdge( 3 )
@@ -351,7 +415,7 @@ def Create(Parameters):
     N_BotSurface = Mesh_1.GroupOnGeom(BotSurface,'NPolished',SMESH.NODE)
 
     ### SubMesh 1 - Refinement near the hole
-    if Hole:
+    if Parameters.FeatureType == 'Hole':
         ## Calculate circumference of the hole using Ramanujan approximation
         HoleCirc = np.pi*(3*(Parameters.Rad_a + Parameters.Rad_b) - \
                 ((3*Parameters.Rad_a + Parameters.Rad_b)*\
@@ -369,6 +433,7 @@ def Create(Parameters):
         NETGEN_2D_Parameters_2.SetChordalErrorEnabled( 0 )
         NETGEN_2D_Parameters_2.SetMinSize( HoleLength )
         NETGEN_2D_Parameters_2.SetUseSurfaceCurvature( 1 )
+        NETGEN_3D_Parameters_1.SetFuseEdges( 1 )
         NETGEN_2D_Parameters_2.SetQuadAllowed( 0 )
         Sub_mesh_1 = Regular_1D_2.GetSubMesh()
 
@@ -380,17 +445,69 @@ def Create(Parameters):
 
         NETGEN_2D_Parameters_1.SetMinSize( HoleLength )
         NETGEN_3D_Parameters_1.SetMinSize( HoleLength )
-
         # Add Groups
         F_NotchSurf = Mesh_1.GroupOnGeom(Notch_Surf,'Notch_Surf',SMESH.FACE)
 
+    elif Parameters.FeatureType == 'Sphere':
+        HoleLength = (np.pi*(SphereRadius*2))/Parameters.SphereSegmentN
+        Regular_1D_2 = Mesh_1.Segment(geom=Notch_Surf)
+        Local_Length_2 = Regular_1D_2.LocalLength(HoleLength,None,1e-07)
+        NETGEN_2D_2 = Mesh_1.Triangle(algo=smeshBuilder.NETGEN_2D,geom=Notch_Surf)
+        NETGEN_2D_Parameters_2 = NETGEN_2D_2.Parameters()
+        NETGEN_2D_Parameters_2.SetMaxSize( HoleLength )
+        NETGEN_2D_Parameters_2.SetOptimize( 1 )
+        NETGEN_2D_Parameters_2.SetFineness( 3 )
+        NETGEN_2D_Parameters_2.SetChordalError( 0.1 )
+        NETGEN_2D_Parameters_2.SetChordalErrorEnabled( 0 )
+        NETGEN_2D_Parameters_2.SetMinSize( HoleLength )
+        NETGEN_2D_Parameters_2.SetUseSurfaceCurvature( 1 )
+        NETGEN_3D_Parameters_1.SetFuseEdges( 1 )
+        NETGEN_2D_Parameters_2.SetQuadAllowed( 0 )
+        Sub_mesh_1 = Regular_1D_2.GetSubMesh()
 
+        smesh.SetName(Sub_mesh_1, 'Sub-mesh_1')
+        smesh.SetName(Regular_1D_2.GetAlgorithm(), 'Regular_1D_2')
+        smesh.SetName(NETGEN_2D_2.GetAlgorithm(), 'NETGEN 2D_2')
+        smesh.SetName(Local_Length_2, 'Local Length_2')
+        smesh.SetName(NETGEN_2D_Parameters_2, 'NETGEN 2D Parameters_2')
+
+        NETGEN_2D_Parameters_1.SetMinSize( HoleLength )
+        NETGEN_3D_Parameters_1.SetMinSize( HoleLength )
     isDone = Mesh_1.Compute()
-
     globals().update(locals())
-
+    # print(dir(Mesh_1))
+    remove_duplicate_nodes(Mesh_1)
     return Mesh_1
 
+def remove_duplicate_nodes(mesh):
+    """
+    Function to remove duplicate nodes from a given mesh.
+    Args:
+        mesh: The mesh object from which duplicates should be removed.
+    """
+    print('Checking for duplicate nodes')
+
+    # Get all node IDs and their coordinates
+    node_ids = mesh.GetNodesId()
+    node_coords = {node_id: tuple(mesh.GetNodeXYZ(node_id)) for node_id in node_ids}
+
+    # Find duplicate nodes
+    unique_coords = {}
+    duplicate_nodes = []
+
+    for node_id, coord in node_coords.items():
+        if coord in unique_coords:
+            duplicate_nodes.append(node_id)
+        else:
+            unique_coords[coord] = node_id
+
+    # If there are duplicate nodes, remove them
+    if duplicate_nodes:
+        print(f'Found {len(duplicate_nodes)} duplicate nodes. Removing them...')
+        mesh.RemoveNodes(duplicate_nodes)
+        print(f'{len(duplicate_nodes)} duplicate nodes removed.')
+    else:
+        print('No duplicate nodes found.')
 if __name__ == '__main__':
     if len(sys.argv) == 1:
         Create(Example())

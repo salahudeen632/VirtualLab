@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from matplotlib import rcParams
 from types import SimpleNamespace
 home = str(Path.home())
-project = 'WIP_TensileBenchmark'
+project = 'ML_Study'
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 
@@ -82,41 +82,9 @@ def main(DA2):
     plt.tight_layout()
     plt.savefig(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/yield_strength.png')
 
-    elastic_region = [x for x in strain_sim if x< res[0]] ### This is the key at which to chop sim data, in order to temporally interpolate for linear strain rate across Vext.
-
-    sim_name = DA.SS_Name
-    user_input_max_strain = 2.1
-    if user_input_max_strain == None:
-        user_set_max_strain = 100
-    else:
-        user_set_max_strain = user_input_max_strain
-
-    t,exp_strain = np.loadtxt(f'{home}/VirtualLab/Materials/EXP_Raw/{file_name}.csv', delimiter=",",skiprows=1,usecols=(0,11),unpack=True)
-    max_exp_strain = max(exp_strain)
-    step,sim_strain = np.loadtxt(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{sim_name}', delimiter=",",skiprows=1,usecols=(0,8),unpack=True)
-    max_sim_strain = max(sim_strain)
-    index_exp_strain = [i for i in range(len(exp_strain)) if exp_strain[i] > max_sim_strain]
-
-    max_strain = min(max_exp_strain,max_sim_strain,user_set_max_strain)
-    # print(max_strain)
-
-    pre_yield_ratio = max(elastic_region)/max_strain
-    post_yield_ratio = (max_strain-max(elastic_region))/max_strain
-    # print(pre_yield_ratio)
-    # print(post_yield_ratio)
-    Reaction_Force = np.loadtxt(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/ReactionForce_init.txt',usecols=0)
-
-    print(len(Reaction_Force))
-    Total_ts = len(Reaction_Force)
-    lower_ts = round(pre_yield_ratio*Total_ts)
-    higher_ts = round(post_yield_ratio*Total_ts)
-    # print(lower_ts)
-    # print(higher_ts)
-
-
     output_file_name = f'YM_Yield_Stress_Step.csv'
     file_path = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{output_file_name}'
     with open(file_path, 'w') as f:
         writer = csv.writer(f)
-        writer.writerow(["Youngs Modulus","Yield Stress","Yield Strain pc","Yield step","Pre-yield ratio","Post-yield ratio","lower ts","higher ts"])
-        writer.writerow([average_gradient,float(res[1]),float(res[0]),len(elastic_region),pre_yield_ratio,post_yield_ratio,lower_ts,higher_ts])
+        writer.writerow(["Youngs Modulus","Yield Stress","Yield Strain pc"])
+        writer.writerow([average_gradient,float(res[1]),float(res[0])])

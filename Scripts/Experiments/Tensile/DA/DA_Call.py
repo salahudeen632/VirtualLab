@@ -11,11 +11,10 @@ from types import SimpleNamespace as Namespace
 from importlib import import_module
 from pathlib import Path
 home = str(Path.home())
-project = 'WIP_TensileBenchmark'
+project = 'ML_Study'
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
-from Parameters import DA
-Vext_plane = DA.Vext_plane
+
 def Single(VL,DADict):
 
     #### From Images.py (Rhydians DA) At some point a refine of this will replace emrahs below for tidyness and completeness.
@@ -43,6 +42,7 @@ def Single(VL,DADict):
     DADict['ParametersMesh'] = ParametersMesh
     DADict['ParametersDA'] = ParametersDA
     DADict['ParametersSim'] = ParametersSim 
+    Vext_plane = ParametersDA['Vext_plane']
     input_file= ParametersDA['Subject']
     file_name = input_file + '.rmed'
     file_path = os.path.join("{}/Aster/",file_name)
@@ -55,7 +55,7 @@ def Single(VL,DADict):
 
 #============================================================================
     # result directory
-    ResDir = "{}/{}".format(VL.PROJECT_DIR, ParametersSim['Name'])#, 'Aster') # where we keep result file .rmed
+    ResDir = "{}/{}".format(VL.PROJECT_DIR, ParametersDA['Sim_Name'])#, 'Aster') # where we keep result file .rmed
    # print("VL.PROJECT_DIR: ", VL.PROJECT_DIR)
     ResFile =  file_path.format(ResDir)                #os.listdir(ResDir): listing files in directory
     # image directory in results
@@ -75,7 +75,7 @@ def Single(VL,DADict):
         DAFile4_run = DAFile4.format(os.path.dirname(os.path.abspath(__file__)))
         DAFile5 = "{}/Advanced_Plots.py"
         DAFile5_run = DAFile5.format(os.path.dirname(os.path.abspath(__file__)))
-        DAFile6 = "{}/2D_Sim_Prep.py"
+        DAFile6 = "{}/Sim_Prep_2D.py"
         DAFile6_run = DAFile6.format(os.path.dirname(os.path.abspath(__file__)))
         DAFile7 = "{}/DIC_Cut.py"
         DAFile7_run = DAFile7.format(os.path.dirname(os.path.abspath(__file__)))
@@ -100,19 +100,23 @@ def Single(VL,DADict):
         from Default_Plots import main
         main(ParametersDA)
         print(DAFile4, "Has been executed")
-        # RC5 = subprocess.run(['python3',DAFile5_run])
-        # print(DAFile5, "Has been executed")
+        from Advanced_Plots import main
+        if Parameters.FurtherPlots == True:
+            main(ParametersDA)
+            print(DAFile5,"Has been executed")
+        else:
+            print("Advanced plots not selected, this script has not been run.")
+        # RC6 = SalomeRun(DAFile6_run, DataDict=DADict,GUI=GUI) #GUI must be called on VM for DIC_Prep.py
+        # print(DAFile6, "Has been executed")
         # print('################################')
-        RC6 = SalomeRun(DAFile6_run, DataDict=DADict,GUI=GUI) #GUI must be called on VM for DIC_Prep.py
-        print(DAFile6, "Has been executed")
-        # print('################################')
-        # RC7 = subprocess.run(['python3',DAFile7_run])
-        # print(DAFile7, "Has been executed")
-        # print('################################')
+        # # RC7 = subprocess.run(['python3',DAFile7_run])
+        # # print(DAFile7, "Has been executed")
+        # # print('################################')
         from yield_point import main
         main(ParametersDA)
-        print(DAFile8, "Has been executed")
-        print('################################')
+        print("Yield point has been run")
+        # print(DAFile8, "Has been executed")
+        # print('################################')
         # RC9 = subprocess.run(['python3',DAFile9_run])
         # print(DAFile9, "Has been executed")
         # print('################################')

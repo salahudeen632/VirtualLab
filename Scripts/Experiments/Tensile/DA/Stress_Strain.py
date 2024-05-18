@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from itertools import zip_longest
 home = str(Path.home())
-project = 'WIP_TensileBenchmark'
+project = 'ML_Study'
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 from types import SimpleNamespace
@@ -29,8 +29,10 @@ def main(DA2):
     output_file_name = f'{Vext_plane}_SS_{Vext1x},{Vext1y}_{Vext2x},{Vext2y}.csv'
 
     ####Load in displacement from Vext, we use X for strain. ie col = 0
-    input_A = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{Vext1_file}'
-    input_B = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{Vext2_file}'
+    # input_A = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{Vext1_file}'
+    # input_B = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{Vext2_file}'
+    input_A = f'{home}/VirtualLab/Output/Tensile/ML_Study/{folder_name}/{Vext1_file}'
+    input_B = f'{home}/VirtualLab/Output/Tensile/ML_Study/{folder_name}/{Vext2_file}'
     disp_A = np.loadtxt(input_A, delimiter=",",skiprows=1,usecols=0)
     disp_B = np.loadtxt(input_B, delimiter=",",skiprows=1,usecols=0)
 
@@ -44,7 +46,7 @@ def main(DA2):
 
     ####CSA calculated from paravis of mesh file.
     mesh_path = DA.Mesh_SubPath
-    Vext_volume = np.loadtxt(f'/{home}/VirtualLab/Output/Tensile/WIP_TensileBenchmark/Meshes/{mesh_path}/CSA.csv',delimiter=',',skiprows=1,usecols=(2))
+    Vext_volume = np.loadtxt(f'/{home}/VirtualLab/Output/Tensile/{project}/Meshes/{mesh_path}/CSA.csv',delimiter=',',skiprows=1,usecols=(2))
     csa = Vext_volume/0.025
     ####Strain calc#######
     rel_disp = disp_B-disp_A   #Relative displacement

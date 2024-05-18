@@ -11,7 +11,7 @@ import csv
 from types import SimpleNamespace as Namespace
 import time
 home = str(Path.home())
-project = 'WIP_TensileBenchmark' #input project here, it is where the parameters file is stored and is used for organisation of DA files.
+project = 'ML_Study' #input project here, it is where the parameters file is stored and is used for organisation of DA files.
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 
@@ -104,7 +104,7 @@ spreadSheetView1.FieldAssociation = 'Cell Data'
 
 mesh_path = ParametersDA['Mesh_SubPath']
 # print(mesh_path)
-ExportView(f'/home/ibsim/VirtualLab/Output/Tensile/WIP_TensileBenchmark/Meshes/{mesh_path}/CSA.csv', view=spreadSheetView1)
+ExportView(f'/home/ibsim/VirtualLab/Output/Tensile/{project}/Meshes/{mesh_path}/CSA.csv', view=spreadSheetView1)
 
 
 extractGroup1 = ExtractGroup(Input=transform1)

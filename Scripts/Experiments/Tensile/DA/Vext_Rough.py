@@ -14,16 +14,17 @@ home = str(Path.home())
 project = 'WIP_TensileBenchmark' #input project here, it is where the parameters file is stored and is used for organisation of DA files.
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
-from Parameters import DA
-from Parameters import Sim
-from Parameters import Mesh
+
 import pvsimple
 pvsimple.ShowParaviewView()
 from pvsimple import *
 
 #### Import Parameter inputs from Parameters.py, this could be done either one or the other, however both were used here for ease.
 DADict = SalomeFunc.GetArgs()
+DADict = SalomeFunc.GetArgs()
 ParametersDA = DADict['ParametersDA']
+ParametersSim = DADict['ParametersSim']
+Sim_Name = ParametersDA['Sim_Name']
 
 
 ########## Input files.
@@ -32,7 +33,7 @@ input_file = ParametersDA['Subject'] #input file name here, default TensileTest"
 input_timesteps = len(Reaction_Force) # So it can handle adaptive timestepping and variable timesteps without hardcoding.
 file_name = f'{input_file}.rmed'
 timesteps_list = str(list(range(input_timesteps)))
-rmed_file_path = f'{home}/VirtualLab/Output/Tensile/{project}/{Sim.Name}/Aster'
+rmed_file_path = f'{home}/VirtualLab/Output/Tensile/{project}/{Sim_Name}/Aster'
 file_in = f'{rmed_file_path}/{file_name}'
 
 ####### VExt locations pulled from parameters
@@ -46,11 +47,11 @@ file_name1 = f'Rough_Disp{Vext1x}_{Vext1y}.csv'
 SaveData1 = f'Rough_Disp{Vext1x}_{Vext1y}0.csv'
 file_name2 = f'Rough_Disp{Vext2x}_{Vext2y}.csv'
 SaveData2 = f'Rough_Disp{Vext2x}_{Vext2y}0.csv'
-folder_name = DA.Name
-output_file1 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{file_name1}'
-Save_name1 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{SaveData1}'
-output_file2 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{file_name2}'
-Save_name2 = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{SaveData2}'
+output_file1 = "{}/{}".format(DADict['CALC_DIR'],file_name1)
+Save_name1 = "{}/{}".format(DADict['CALC_DIR'],SaveData1)
+output_file2 = "{}/{}".format(DADict['CALC_DIR'],file_name2)
+Save_name2 = "{}/{}".format(DADict['CALC_DIR'],SaveData2)
+
 
 
 ####### Start of scripts for Paraview, version 5.6 (currently paravis as has included MEDReader)
@@ -93,7 +94,7 @@ integrateVariables1Display = Show(integrateVariables1, spreadSheetView1)
 spreadSheetView1.FieldAssociation = 'Cell Data'
 
 ##### File name and location for CSA data, stored with mesh.
-mesh_path = Mesh.Sub_Path
+mesh_path = ParametersDA['Mesh_SubPath']
 ExportView(f'/home/ibsim/VirtualLab/Output/Tensile/WIP_TensileBenchmark/Meshes/{mesh_path}/CSA.csv', view=spreadSheetView1)
 
 ########### Application of Filters ##########
