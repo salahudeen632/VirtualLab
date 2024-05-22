@@ -11,7 +11,7 @@ from Scripts.Common.VirtualLab import VLSetup
 Simulation= 'Tensile'
 Project= 'ML_Study'
 Parameters_Master='Parameters_ML'
-Parameters_Var= 'Parametric_Void' or None #'Parametric'
+Parameters_Var= 'Parametric_Hole' or None #'Parametric'
 
 #===============================================================================
 # Environment

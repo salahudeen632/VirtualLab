@@ -26,7 +26,6 @@ def main(DA2):
 
     #### Load in the files.
     strain_sim,stress_sim = np.loadtxt(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{input_csv}',delimiter=",",skiprows=1,usecols=(8,9),unpack=True)
-
     ### Using 0.2% strain offset to match exp and industrially accepted method for yield strength calc.
     ### Using values up to 0.3% strain to acquire gradient, matching exp methodology
     strain_lower_limit = 0.0
@@ -82,9 +81,16 @@ def main(DA2):
     plt.tight_layout()
     plt.savefig(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/yield_strength.png')
 
+
+    yield_stress = res[1]
+    mesh_path = DA.Mesh_SubPath
+    Vext_volume = np.loadtxt(f'/{home}/VirtualLab/Output/Tensile/{project}/Meshes/{mesh_path}/CSA.csv',delimiter=',',skiprows=1,usecols=(2))
+    csa = Vext_volume/0.025
+    yield_force = round(float(yield_stress*csa*(-1)),2)
+
     output_file_name = f'YM_Yield_Stress_Step.csv'
     file_path = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{output_file_name}'
     with open(file_path, 'w') as f:
         writer = csv.writer(f)
-        writer.writerow(["Youngs Modulus","Yield Stress","Yield Strain pc"])
-        writer.writerow([average_gradient,float(res[1]),float(res[0])])
+        writer.writerow(["Youngs Modulus","Yield Stress","Yield Strain pc","Yield Force"])
+        writer.writerow([average_gradient,float(res[1]),float(res[0]),yield_force])

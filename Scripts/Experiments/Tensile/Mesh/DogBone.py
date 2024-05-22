@@ -4,6 +4,7 @@ import numpy as np
 import os
 from types import SimpleNamespace
 from Scripts.Common.VLFunctions import VerifyParameters
+import math
 
 '''
 This script generates a 'dog bone' sample using the SALOME software package.
@@ -248,13 +249,10 @@ def Create(Parameters):
             Parameters.Thickness / 2 + Parameters.HoleCentre_Sph[2]
         )
         SphereRadius = Parameters.Sph_Rad
-        Sphere = geompy.MakeSpherePntR(Sph_Centre, SphereRadius)
+        Sphere_pre = geompy.MakeSpherePntR(Sph_Centre, SphereRadius)
+        Sphere = geompy.MakeScaleAlongAxes(Sphere_pre,Sph_Centre,Parameters.x_scale,Parameters.y_scale,Parameters.z_scale)
         Testpiece = geompy.MakeCutList(Full, [Sphere], True)
-        # Shell = geompy.MakePartition([Full], [Sphere], [], [], geompy.ShapeType["SOLID"], 0, [], 0)
-        # [Solid_1,Solid_2] = geompy.ExtractShapes(Shell, geompy.ShapeType["SOLID"], True)
-        # Sample1  = geompy.RemoveExtraEdges(Solid_2, False)
-        # Sample2 = geompy.LimitTolerance(Sample1,1e-07)
-        # Testpiece = Sample2
+
 
         # Add the bodies and the partitioned test piece to the study
         geompy.addToStudy(Sphere, 'Sphere')
@@ -449,7 +447,8 @@ def Create(Parameters):
         F_NotchSurf = Mesh_1.GroupOnGeom(Notch_Surf,'Notch_Surf',SMESH.FACE)
 
     elif Parameters.FeatureType == 'Sphere':
-        HoleLength = (np.pi*(SphereRadius*2))/Parameters.SphereSegmentN
+        min_scale = min(Parameters.x_scale,Parameters.y_scale,Parameters.z_scale)
+        HoleLength = (np.pi*(min_scale*SphereRadius*2))/Parameters.SphereSegmentN
         Regular_1D_2 = Mesh_1.Segment(geom=Notch_Surf)
         Local_Length_2 = Regular_1D_2.LocalLength(HoleLength,None,1e-07)
         NETGEN_2D_2 = Mesh_1.Triangle(algo=smeshBuilder.NETGEN_2D,geom=Notch_Surf)
@@ -473,6 +472,7 @@ def Create(Parameters):
 
         NETGEN_2D_Parameters_1.SetMinSize( HoleLength )
         NETGEN_3D_Parameters_1.SetMinSize( HoleLength )
+
     isDone = Mesh_1.Compute()
     globals().update(locals())
     # print(dir(Mesh_1))
