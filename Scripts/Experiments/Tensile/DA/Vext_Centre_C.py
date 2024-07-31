@@ -104,7 +104,7 @@ spreadSheetView1.FieldAssociation = 'Cell Data'
 
 mesh_path = ParametersDA['Mesh_SubPath']
 # print(mesh_path)
-ExportView(f'/home/ibsim/VirtualLab/Output/Tensile/{project}/Meshes/{mesh_path}/CSA.csv', view=spreadSheetView1)
+ExportView(f'/home/ibsim/VirtualLab/Output/Tensile/{project}/Meshes/{mesh_path}_CSA.csv', view=spreadSheetView1)
 
 
 extractGroup1 = ExtractGroup(Input=transform1)

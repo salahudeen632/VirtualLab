@@ -23,8 +23,8 @@ def ExportWriter(ExportFile,CommFile,MeshFile,ResultsDir,MessFile,Settings):
     # CodeAster settings
     mpi_cpu = Settings.get('mpi_nbcpu',1)
     mpi_nd = Settings.get('mpi_nbnoeud',1)
-    ncpus = Settings.get('ncpus',1)
-    memory = Settings.get('memory',2) # Giggabytes
+    ncpus = Settings.get('ncpus',6)
+    memory = Settings.get('memory',64) # Giggabytes
     time = Settings.get('time',99999) # seconds
     version = Settings.get('version','stable')
     mode = Settings.get('mode','batch')

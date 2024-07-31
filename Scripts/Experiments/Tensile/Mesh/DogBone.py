@@ -53,10 +53,13 @@ def Verify(Parameters):
     # Check Variables are defined in the parameters
 
     # Required variables
+    # ReqVar = ['Thickness','HandleWidth',
+    #           'HandleLength','GaugeWidth',
+    #           'GaugeLength','TransRad',
+    #           'Length1D','Length2D','Length3D']
     ReqVar = ['Thickness','HandleWidth',
               'HandleLength','GaugeWidth',
-              'GaugeLength','TransRad',
-              'Length1D','Length2D','Length3D']
+              'GaugeLength','TransRad',]
     # Optional variables - all are needed to create a hole
     OptVar = ['HoleCentre','Rad_a','Rad_b','HoleSegmentN']
     OptVar_Sph = ['HoleCentre_Sph','Sph_Rad','HoleSegmentN']
@@ -85,10 +88,10 @@ def Verify(Parameters):
 
     if Parameters.FeatureType == 'Hole':
         if (Parameters.Rad_a == 0 and Parameters.Rad_b !=0) or (Parameters.Rad_a != 0 and Parameters.Rad_b ==0):
-            error.append('Both Parameters.Rad_a and Parameters.Rad_b must both be zero or non-zero')
+            error.appen('Both Parameters.Rad_a and Parameters.Rad_b must both be zero or non-zero')
         if (Parameters.Rad_a < 0 or Parameters.Rad_b < 0):
             error.append('Radii must be positive')
-        if abs(Parameters.HoleCentre[1]) + 2*Parameters.Rad_b >= Parameters.GaugeWidth/2:
+        if abs(Parameters.HoleCentre[1]) + Parameters.Rad_b > Parameters.GaugeWidth/2:
             error.append('Hole not entirely in testpiece')
         if abs(Parameters.HoleCentre[0]) + 2*Parameters.Rad_a >= Parameters.GaugeLength/2:
             warning.append('Hole not entirely in gauge')
@@ -98,7 +101,7 @@ def Verify(Parameters):
             error.append('Radii must exist')
         if abs(Parameters.HoleCentre_Sph[1]) + 1.5*abs(Parameters.Sph_Rad) >= Parameters.GaugeWidth/2:
             warning.append('Void not entirely in testpiece Y')
-        if abs(Parameters.HoleCentre_Sph[0]) + 1.5*abs(Parameters.Sph_Rad) >= Parameters.GaugeWidth/2:
+        if abs(Parameters.HoleCentre_Sph[0]) + 1.5*abs(Parameters.Sph_Rad) >= Parameters.GaugeLength/2:
             warning.append('Void not entirely in gauge lenght X')
         if abs(Parameters.HoleCentre_Sph[2]) + abs(Parameters.Sph_Rad) >= Parameters.Thickness/2:
             warning.append('Void not entirely in testpiece Z')
@@ -237,6 +240,7 @@ def Create(Parameters):
         NotchFace = geompy.MakeFaceWires([Ellipse_1], 1)
         Notch = geompy.MakePrismVecH(NotchFace, OZ, Parameters.Thickness)
         Testpiece = geompy.MakeCutList(Full, [Notch], True)
+        geompy.addToStudy( Testpiece, 'Testpiece')
 
         geompy.addToStudy( NotchFace, 'NotchFace' )
         geompy.addToStudy( Notch, 'Notch' )
@@ -353,46 +357,18 @@ def Create(Parameters):
     print('Creating Mesh')
     ### Main mesh
     Mesh_1 = smesh.Mesh(Testpiece)
-    Regular_1D_1 = Mesh_1.Segment()
-    Local_Length_1 = Regular_1D_1.LocalLength(Parameters.Length1D,None,1e-07)
-    NETGEN_2D_1 = Mesh_1.Triangle(algo=smeshBuilder.NETGEN_2D)
+    NETGEN_2D_1 = Mesh_1.Triangle(algo=smeshBuilder.NETGEN_1D2D)
     NETGEN_2D_Parameters_1 = NETGEN_2D_1.Parameters()
-    NETGEN_2D_Parameters_1.SetMaxSize( Parameters.Length2D )
     NETGEN_2D_Parameters_1.SetOptimize( 1 )
-    NETGEN_2D_Parameters_1.SetFineness( 3 )
+    NETGEN_2D_Parameters_1.SetSecondOrder( 0 )
+    NETGEN_2D_Parameters_1.SetFineness( 1 )
     NETGEN_2D_Parameters_1.SetChordalError( 0.1 )
+    NETGEN_2D_Parameters_1.SetNbSegPerEdge( 3 )
     NETGEN_2D_Parameters_1.SetChordalErrorEnabled( 0 )
-    NETGEN_2D_Parameters_1.SetMinSize( Parameters.Length2D*0.5 )
+    # NETGEN_2D_Parameters_1.SetGrowthRate( 0.1 )
     NETGEN_2D_Parameters_1.SetUseSurfaceCurvature( 1 )
-    
     NETGEN_2D_Parameters_1.SetQuadAllowed( 0 )
-    NETGEN_3D_1 = Mesh_1.Tetrahedron()
-    NETGEN_3D_Parameters_1 = NETGEN_3D_1.Parameters()
-    NETGEN_3D_Parameters_1.SetMaxSize( Parameters.Length3D )
-    NETGEN_3D_Parameters_1.SetOptimize( 1 )
-    NETGEN_3D_Parameters_1.SetFineness( 3 )
-    NETGEN_3D_Parameters_1.SetMinSize( Parameters.Length3D*0.5 )
-    NETGEN_3D_Parameters_1.SetFuseEdges( 1 )
-    
-    if refinement:
-        NETGEN_2D_Parameters_1.SetLocalSizeOnShape(Sphere, Parameters.mid_ref)
-        NETGEN_2D_Parameters_1.SetFineness( 5 )
-        NETGEN_2D_Parameters_1.SetGrowthRate( Parameters.growth_rate )
-        NETGEN_2D_Parameters_1.SetNbSegPerEdge( 3 )
-        NETGEN_2D_Parameters_1.SetNbSegPerRadius( 5 )
-
-        NETGEN_3D_Parameters_1.SetLocalSizeOnShape(Sphere, Parameters.mid_ref)
-        NETGEN_3D_Parameters_1.SetFineness( 5 )
-        NETGEN_3D_Parameters_1.SetGrowthRate( Parameters.growth_rate )
-        NETGEN_3D_Parameters_1.SetNbSegPerEdge( 3 )
-        NETGEN_3D_Parameters_1.SetNbSegPerRadius( 5 )
-
-    smesh.SetName(Regular_1D_1.GetAlgorithm(), 'Regular_1D_1')
-    smesh.SetName(NETGEN_2D_1.GetAlgorithm(), 'NETGEN 2D_1')
-    smesh.SetName(NETGEN_3D_1.GetAlgorithm(), 'NETGEN 3D_1')
-    smesh.SetName(Local_Length_1, 'Local Length_1')
-    smesh.SetName(NETGEN_2D_Parameters_1, 'NETGEN 2D Parameters_1')
-    smesh.SetName(NETGEN_3D_Parameters_1, 'NETGEN 3D Parameters_1')
+    # NETGEN_3D_1 = Mesh_1.Tetrahedron()
 
     ### Add groups
     F_Load = Mesh_1.GroupOnGeom(Load,'Load',SMESH.FACE)
@@ -405,79 +381,60 @@ def Create(Parameters):
     N_Constrain2 = Mesh_1.GroupOnGeom(Constrain2,'Constrain2',SMESH.NODE)
     N_Constrain1 = Mesh_1.GroupOnGeom(Constrain1,'Constrain1',SMESH.NODE)
 
-
-    F_TopSurface = Mesh_1.GroupOnGeom(TopSurface,'Rough',SMESH.FACE)
-    N_TopSurface = Mesh_1.GroupOnGeom(TopSurface,'NRough',SMESH.NODE)
-
-    F_BotSurface = Mesh_1.GroupOnGeom(BotSurface,'Polished',SMESH.FACE)
-    N_BotSurface = Mesh_1.GroupOnGeom(BotSurface,'NPolished',SMESH.NODE)
-
     ### SubMesh 1 - Refinement near the hole
-    if Parameters.FeatureType == 'Hole':
-        ## Calculate circumference of the hole using Ramanujan approximation
-        HoleCirc = np.pi*(3*(Parameters.Rad_a + Parameters.Rad_b) - \
-                ((3*Parameters.Rad_a + Parameters.Rad_b)*\
-                (Parameters.Rad_a + 3*Parameters.Rad_b))**0.5)
-        HoleLength = HoleCirc/Parameters.HoleSegmentN
-
-        Regular_1D_2 = Mesh_1.Segment(geom=Notch_Surf)
-        Local_Length_2 = Regular_1D_2.LocalLength(HoleLength,None,1e-07)
-        NETGEN_2D_2 = Mesh_1.Triangle(algo=smeshBuilder.NETGEN_2D,geom=Notch_Surf)
+    if Hole:
+        min_rad = min(Parameters.Rad_a,Parameters.Rad_b)
+        NETGEN_2D_2 = Mesh_1.Triangle(algo=smeshBuilder.NETGEN_1D2D,geom=Notch_Surf)
         NETGEN_2D_Parameters_2 = NETGEN_2D_2.Parameters()
-        NETGEN_2D_Parameters_2.SetMaxSize( HoleLength )
+        NETGEN_2D_Parameters_2.SetMaxSize( Parameters.MaxSize*min_rad )
+        NETGEN_2D_Parameters_2.SetSecondOrder( 0 )
         NETGEN_2D_Parameters_2.SetOptimize( 1 )
-        NETGEN_2D_Parameters_2.SetFineness( 3 )
-        NETGEN_2D_Parameters_2.SetChordalError( 0.1 )
+        NETGEN_2D_Parameters_2.SetFineness( 5 )
+        NETGEN_2D_Parameters_2.SetChordalError( -1 )
         NETGEN_2D_Parameters_2.SetChordalErrorEnabled( 0 )
-        NETGEN_2D_Parameters_2.SetMinSize( HoleLength )
-        NETGEN_2D_Parameters_2.SetUseSurfaceCurvature( 1 )
-        NETGEN_3D_Parameters_1.SetFuseEdges( 1 )
+        NETGEN_2D_Parameters_2.SetGrowthRate( 0.1 )
+        NETGEN_2D_Parameters_2.SetNbSegPerEdge( 3 )
+        NETGEN_2D_Parameters_2.SetNbSegPerRadius( Parameters.SegNb )
+        NETGEN_2D_Parameters_2.SetUseSurfaceCurvature( 0 )
         NETGEN_2D_Parameters_2.SetQuadAllowed( 0 )
-        Sub_mesh_1 = Regular_1D_2.GetSubMesh()
+        NETGEN_2D_Parameters_2.SetUseDelauney( 0 )
 
-        smesh.SetName(Sub_mesh_1, 'Sub-mesh_1')
-        smesh.SetName(Regular_1D_2.GetAlgorithm(), 'Regular_1D_2')
-        smesh.SetName(NETGEN_2D_2.GetAlgorithm(), 'NETGEN 2D_2')
-        smesh.SetName(Local_Length_2, 'Local Length_2')
-        smesh.SetName(NETGEN_2D_Parameters_2, 'NETGEN 2D Parameters_2')
-
-        NETGEN_2D_Parameters_1.SetMinSize( HoleLength )
-        NETGEN_3D_Parameters_1.SetMinSize( HoleLength )
-        # Add Groups
-        F_NotchSurf = Mesh_1.GroupOnGeom(Notch_Surf,'Notch_Surf',SMESH.FACE)
+        ### Smooth transition from finer to coarser mesh.
+        NETGEN_2D_Parameters_1.SetLocalSizeOnShape(Notch, Parameters.MaxSize*min_rad)
+        NETGEN_2D_Parameters_1.SetFineness( 5 )
+        NETGEN_2D_Parameters_1.SetGrowthRate( Parameters.Growth )
 
     elif Parameters.FeatureType == 'Sphere':
         min_scale = min(Parameters.x_scale,Parameters.y_scale,Parameters.z_scale)
-        HoleLength = (np.pi*(min_scale*SphereRadius*2))/Parameters.SphereSegmentN
-        Regular_1D_2 = Mesh_1.Segment(geom=Notch_Surf)
-        Local_Length_2 = Regular_1D_2.LocalLength(HoleLength,None,1e-07)
-        NETGEN_2D_2 = Mesh_1.Triangle(algo=smeshBuilder.NETGEN_2D,geom=Notch_Surf)
+        NETGEN_2D_2 = Mesh_1.Triangle(algo=smeshBuilder.NETGEN_1D2D,geom=Notch_Surf)
         NETGEN_2D_Parameters_2 = NETGEN_2D_2.Parameters()
-        NETGEN_2D_Parameters_2.SetMaxSize( HoleLength )
+        NETGEN_2D_Parameters_2.SetMaxSize( min_scale*Parameters.MaxSize*SphereRadius )
+        NETGEN_2D_Parameters_2.SetSecondOrder( 0 )
         NETGEN_2D_Parameters_2.SetOptimize( 1 )
-        NETGEN_2D_Parameters_2.SetFineness( 3 )
-        NETGEN_2D_Parameters_2.SetChordalError( 0.1 )
+        NETGEN_2D_Parameters_2.SetFineness( 5 )
+        NETGEN_2D_Parameters_2.SetChordalError( -1 )
         NETGEN_2D_Parameters_2.SetChordalErrorEnabled( 0 )
-        NETGEN_2D_Parameters_2.SetMinSize( HoleLength )
+        NETGEN_2D_Parameters_2.SetGrowthRate( 0.1 )
+        NETGEN_2D_Parameters_2.SetNbSegPerEdge( 3 )
+        NETGEN_2D_Parameters_2.SetNbSegPerRadius( Parameters.SegNb )
         NETGEN_2D_Parameters_2.SetUseSurfaceCurvature( 1 )
-        NETGEN_3D_Parameters_1.SetFuseEdges( 1 )
         NETGEN_2D_Parameters_2.SetQuadAllowed( 0 )
-        Sub_mesh_1 = Regular_1D_2.GetSubMesh()
+        NETGEN_2D_Parameters_2.SetUseDelauney( 0 )
+        
+        ### Smooth transition from finer to coarser mesh.
+        NETGEN_2D_Parameters_1.SetLocalSizeOnShape(Sphere, min_scale*Parameters.MaxSize*SphereRadius)
+        NETGEN_2D_Parameters_1.SetFineness( 5 )
+        NETGEN_2D_Parameters_1.SetGrowthRate( Parameters.Growth )
+    NETGEN_3D_1 = Mesh_1.Tetrahedron()
 
-        smesh.SetName(Sub_mesh_1, 'Sub-mesh_1')
-        smesh.SetName(Regular_1D_2.GetAlgorithm(), 'Regular_1D_2')
-        smesh.SetName(NETGEN_2D_2.GetAlgorithm(), 'NETGEN 2D_2')
-        smesh.SetName(Local_Length_2, 'Local Length_2')
-        smesh.SetName(NETGEN_2D_Parameters_2, 'NETGEN 2D Parameters_2')
-
-        NETGEN_2D_Parameters_1.SetMinSize( HoleLength )
-        NETGEN_3D_Parameters_1.SetMinSize( HoleLength )
 
     isDone = Mesh_1.Compute()
+    
+    Mesh_1_scaled = Mesh_1.ScaleMakeMesh( Mesh_1, SMESH.PointStruct ( 0, 0, 0 ), [ 1e-06, 1e-06, 1e-06 ], 1, 'Mesh_1_scaled' )
     globals().update(locals())
     # print(dir(Mesh_1))
-    remove_duplicate_nodes(Mesh_1)
-    return Mesh_1
+    remove_duplicate_nodes(Mesh_1_scaled)
+    return Mesh_1_scaled
 
 def remove_duplicate_nodes(mesh):
     """
@@ -508,6 +465,7 @@ def remove_duplicate_nodes(mesh):
         print(f'{len(duplicate_nodes)} duplicate nodes removed.')
     else:
         print('No duplicate nodes found.')
+
 if __name__ == '__main__':
     if len(sys.argv) == 1:
         Create(Example())

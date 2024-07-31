@@ -28,9 +28,14 @@ def main(DA2):
     strain_sim,stress_sim = np.loadtxt(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{input_csv}',delimiter=",",skiprows=1,usecols=(8,9),unpack=True)
     ### Using 0.2% strain offset to match exp and industrially accepted method for yield strength calc.
     ### Using values up to 0.3% strain to acquire gradient, matching exp methodology
+    if DA.Materials == 'Ti6Al4V_Experiment':
+        strain_upper_limit = 0.3
+        strain_offset = 0.1
+    if DA.Materials == 'Tungsten_400':
+        strain_upper_limit = 0.1
+        strain_offset = 0.1
     strain_lower_limit = 0.0
-    strain_upper_limit = 0.3
-    strain_offset = 0.2
+    
     max_line_strain = 2
     strain_to_lim = [x for x in strain_sim if x<strain_upper_limit]
     stress_to_lim = stress_sim[0:len(strain_to_lim)]
@@ -69,7 +74,7 @@ def main(DA2):
         return x_int, y_int
     res = intersection([strain_sim, stress_sim], [x, y])
     plt.figure(figsize=(20,12))
-    plt.plot(x,y,'k-',label= f'{strain_offset}% proof line, YM {round((average_gradient/1000000),2)} MPa')
+    plt.plot(x,y,'k-',label= f'{strain_offset}% proof line, YM {round((average_gradient/10000000),3)} GPa')
     plt.plot(strain_sim,stress_sim,'b-',label=f'Sim Stress/Strain')
     plt.plot(res[0],res[1],'ro',label=f'Yield strength occurs at {round(float(res[0]),2)}% Strain & {round((float(res[1])/1000000),2)} MPa')
     plt.xlim(0,max(strain_sim))
@@ -79,16 +84,16 @@ def main(DA2):
     plt.legend()
     plt.title(f'0.2 Proof Yield Stress {file_name} Simulation')
     plt.tight_layout()
-    plt.savefig(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/yield_strength.png')
+    plt.savefig(f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/yield_strength_{strain_offset}.png')
 
 
     yield_stress = res[1]
     mesh_path = DA.Mesh_SubPath
-    Vext_volume = np.loadtxt(f'/{home}/VirtualLab/Output/Tensile/{project}/Meshes/{mesh_path}/CSA.csv',delimiter=',',skiprows=1,usecols=(2))
+    Vext_volume = np.loadtxt(f'{home}/VirtualLab/Output/Tensile/{project}/Meshes/{mesh_path}_CSA.csv',delimiter=',',skiprows=1,usecols=(2))
     csa = Vext_volume/0.025
     yield_force = round(float(yield_stress*csa*(-1)),2)
 
-    output_file_name = f'YM_Yield_Stress_Step.csv'
+    output_file_name = f'YM_Yield_Stress_Step_{strain_offset}.csv'
     file_path = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{output_file_name}'
     with open(file_path, 'w') as f:
         writer = csv.writer(f)

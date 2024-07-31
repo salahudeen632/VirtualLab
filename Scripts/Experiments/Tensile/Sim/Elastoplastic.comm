@@ -22,7 +22,8 @@ mesh = LIRE_MAILLAGE(FORMAT='MED',
 model = AFFE_MODELE(AFFE=_F(MODELISATION=('3D', ),
                             PHENOMENE='MECANIQUE',
                             TOUT='OUI'),
-                    MAILLAGE=mesh)
+                    MAILLAGE=mesh, DISTRIBUTION=_F( METHODE='SOUS_DOMAINE',
+                                       NB_SOUS_DOMAINE=6,))
 
 ##### Create dictionary of material properties and assign materials to parts #####
 DictMat = AsterFunc.MaterialProps(SimDict['MATERIAL_DIR'], Parameters.Materials)
@@ -154,7 +155,8 @@ if Parameters.Control[0] =='Force':
                               NEWTON=_F(PREDICTION='TANGENTE' ,
                               MATRICE='TANGENTE' ,
                               REAC_ITER=1 ,) ,
-                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-5, ITER_GLOB_MAXI=20, ) ,
+                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-6, ITER_GLOB_MAXI=5, ) ,
+                              SOLVEUR=_F( METHODE='MUMPS', MATR_DISTRIBUEE='OUI' , GESTION_MEMOIRE ='IN_CORE') ,
                               );
         # Get stresses
         CALC_CHAMP(reuse=Force,
@@ -202,7 +204,9 @@ if Parameters.Control[0]=='Displacement':
                               NEWTON=_F(PREDICTION='TANGENTE' ,
                               MATRICE='TANGENTE' ,
                               REAC_ITER=1 ,) ,
-                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-4,ITER_GLOB_MAXI=20,),);
+                              CONVERGENCE=_F(RESI_GLOB_RELA=1e-6,ITER_GLOB_MAXI=5,),
+                              SOLVEUR=_F( METHODE='MUMPS', MATR_DISTRIBUEE='OUI' , GESTION_MEMOIRE ='IN_CORE') , 
+                              );
         # Get stresses
         CALC_CHAMP(reuse=Disp,
                    CONTRAINTE=('SIEF_NOEU'),

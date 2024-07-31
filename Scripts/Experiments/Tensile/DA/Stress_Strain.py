@@ -46,7 +46,7 @@ def main(DA2):
 
     ####CSA calculated from paravis of mesh file.
     mesh_path = DA.Mesh_SubPath
-    Vext_volume = np.loadtxt(f'/{home}/VirtualLab/Output/Tensile/{project}/Meshes/{mesh_path}/CSA.csv',delimiter=',',skiprows=1,usecols=(2))
+    Vext_volume = np.loadtxt(f'/{home}/VirtualLab/Output/Tensile/{project}/Meshes/{mesh_path}_CSA.csv',delimiter=',',skiprows=1,usecols=(2))
     csa = Vext_volume/0.025
     ####Strain calc#######
     rel_disp = disp_B-disp_A   #Relative displacement

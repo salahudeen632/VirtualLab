@@ -8,7 +8,7 @@ from matplotlib import rcParams
 from types import SimpleNamespace
 
 home = str(Path.home())
-project = 'WIP_TensileBenchmark'
+project = 'ML_Study'
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 
