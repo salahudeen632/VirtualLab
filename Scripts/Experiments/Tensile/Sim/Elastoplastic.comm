@@ -59,7 +59,8 @@ if Constitutive[0] == 'Elastoplastic':
 elif Constitutive[0] == 'Elastic': 
     #..setting up elasticity parameters
     Mat = DEFI_MATERIAU(ELAS=_F(E=DictMat[Parameters.Materials]["Youngs"][1],
-    NU=DictMat[Parameters.Materials]["PoisRat"][1]))
+    NU=DictMat[Parameters.Materials]["PoisRat"][1]),
+    CIN1_CHAB=_F(KIN1=_F(C=25000, G=250),ISOT_LINE=_F(Q=700, B=5)))
     
     print("Linear Finite-element Analysis with Elasticity is running")
     
@@ -149,7 +150,7 @@ if Parameters.Control[0] =='Force':
         Force = STAT_NON_LINE(CHAM_MATER=fieldmat,
                               EXCIT=Loading,
                               MODELE=model, COMPORTEMENT=_F(
-                              RELATION='VMIS_ISOT_TRAC' , 
+                              RELATION='VMIS_CIN1_CHAB' , 
                               DEFORMATION=formulation, ) ,
                               INCREMENT=_F(LIST_INST=DEFLIST, ) ,
                               NEWTON=_F(PREDICTION='TANGENTE' ,
@@ -198,7 +199,7 @@ if Parameters.Control[0]=='Displacement':
         Disp = STAT_NON_LINE(CHAM_MATER=fieldmat,
                               EXCIT=Loading,
                               MODELE=model, COMPORTEMENT=_F(
-                              RELATION='VMIS_ISOT_TRAC' , 
+                              RELATION='VMIS_CIN1_CHAB' , 
                               DEFORMATION=formulation, ) ,
                               INCREMENT=_F(LIST_INST=DEFLIST, ) ,
                               NEWTON=_F(PREDICTION='TANGENTE' ,

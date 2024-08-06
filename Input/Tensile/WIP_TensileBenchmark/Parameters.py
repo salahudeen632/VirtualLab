@@ -49,7 +49,7 @@ defect_params = f'{Mesh.Rad_a}_{Mesh.Rad_b}_{Mesh.Hole_X}_{Mesh.Hole_Y}_{Mesh.Ho
 ########### Mesh Selection for Simulation. Leave blank if running Mesh + Sim
 Mesh.Sample = 'TiBA02' or defect_params ### TiBXXX, relates to physical specimen.
 Mesh.Create = 'IBSim' or 'CAD' ### CAD or IBSim
-Mesh.Params = '3' or f'{cad_params}/{defect_params}'#Can include information about mesh parameters here. Ie mesh fineness.
+Mesh.Params = '5' or f'{cad_params}/{defect_params}'#Can include information about mesh parameters here. Ie mesh fineness.
 ###########
 
 Sample_Name = f'{Mesh.Sample}_{Mesh.Create}'
@@ -124,7 +124,7 @@ Plots.FurtherPlots = False
 Plots.Input_Curve = False
 #### Need to include some plot arguments here so user can decide
 #### curves they want on a plot. Recommend 3 plots max total per graph
-Plots.PlotExp = ['DIC_Raw','Savgol_full'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
+Plots.PlotExp = ['TiBA02'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
 Plots.PlotSim = '' or '' # Select Simulation plots to be included 
 Plots.Primary = 0 # Number here defines which index of data to use, PlotExp and PlotSim fall into one dict.
 Plots.xlim = [0,6] or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is [0,max(strain[Plots.Primary])] 

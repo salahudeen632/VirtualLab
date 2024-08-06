@@ -11,7 +11,7 @@ import csv
 from types import SimpleNamespace as Namespace
 import time
 home = str(Path.home())
-project = 'ML_Study' #input project here, it is where the parameters file is stored and is used for organisation of DA files.
+project = 'WIP_TensileBenchmark' #input project here, it is where the parameters file is stored and is used for organisation of DA files.
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 

@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from itertools import zip_longest
 home = str(Path.home())
-project = 'ML_Study'
+project = 'WIP_TensileBenchmark'
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 from types import SimpleNamespace
@@ -31,8 +31,8 @@ def main(DA2):
     ####Load in displacement from Vext, we use X for strain. ie col = 0
     # input_A = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{Vext1_file}'
     # input_B = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{Vext2_file}'
-    input_A = f'{home}/VirtualLab/Output/Tensile/ML_Study/{folder_name}/{Vext1_file}'
-    input_B = f'{home}/VirtualLab/Output/Tensile/ML_Study/{folder_name}/{Vext2_file}'
+    input_A = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{Vext1_file}'
+    input_B = f'{home}/VirtualLab/Output/Tensile/{project}/{folder_name}/{Vext2_file}'
     disp_A = np.loadtxt(input_A, delimiter=",",skiprows=1,usecols=0)
     disp_B = np.loadtxt(input_B, delimiter=",",skiprows=1,usecols=0)
 
