@@ -47,9 +47,9 @@ else:
 defect_params = f'{Mesh.Rad_a}_{Mesh.Rad_b}_{Mesh.Hole_X}_{Mesh.Hole_Y}_{Mesh.HoleSegmentN}'
 
 ########### Mesh Selection for Simulation. Leave blank if running Mesh + Sim
-Mesh.Sample = 'TiBA01' or defect_params ### TiBXXX, relates to physical specimen.
-Mesh.Create = '' or 'CAD' ### CAD or IBSim
-Mesh.Params = '' or f'{cad_params}/{defect_params}'#Can include information about mesh parameters here. Ie mesh fineness.
+Mesh.Sample = 'TiBA02' or defect_params ### TiBXXX, relates to physical specimen.
+Mesh.Create = 'IBSim' or 'CAD' ### CAD or IBSim
+Mesh.Params = '5' or f'{cad_params}/{defect_params}'#Can include information about mesh parameters here. Ie mesh fineness.
 ###########
 
 Sample_Name = f'{Mesh.Sample}_{Mesh.Create}'
@@ -65,7 +65,7 @@ Sim.AsterFile = 'Elastoplastic' # 'Elastoplastic' supported & 'Damage' Experimen
 ### Input parameters for both Elastoplastic and Damage
 Sim.AsterSettings = {'ncpus':4}
 Sim.Materials = 'Ti6Al4V_Experiment' #This is folder where material values are stored.
-Sim.MaterialModel = ['Elastoplastic', 'PETIT'] # or ['Elastoplastic', 'Large'] or ['Elastic'] 
+Sim.MaterialModel = ['Elastoplastic', 'SIMO_MIEHE'] # or ['Elastoplastic', 'Large'] or ['Elastic'] 
 
 ### Damage Parameters
 Sim.D_T = 2.1 # D can be considered as material-independent and for most materials D = 2
@@ -77,10 +77,10 @@ Damage_Params = f'DT_{Sim.D_T}_S1T_{Sim.S1_T}_F0T_{Sim.F0_T}_PoreCrit_{Sim.poro_
 
 #### General Simulation Parameters
 Sim.Mesh = '' or Mesh.Name #For IBSim meshes, place in Output/Tensile/TensileBenchmark/Meshes/ as 'TiBXXX_IBSim'
-Sim.Time = 1 # As SIM is time independent this can be any value.
+Sim.Time = 100 # As SIM is time independent this can be any value.
 Sim.TimeStep = 100 or 100 # Default is 100, Damage model requires more timesteps as total displacement is higher
 Sim.Control = ['Displacement'] # ['Displacement', 1.0E-4]Flags: 'Force' or 'Displacement'; Force or Displacement Rate
-Sim.StopPoint = 0.01 # This value should be relative to your input data. 0.02 = 2% 
+Sim.StopPoint = 0.015 # This value should be relative to your input data. 0.02 = 2% 
 Sim.DisplacementHead = SampleLLength*Sim.StopPoint #This uses a value defined for CAD, as the SIM becomes invalid before this point approximation is ok.
 Sim.SolverControl = 'Adaptive' # Flags:'Constant' or 'Adaptive' step increment
 if Sim.AsterFile == 'Damage':
@@ -124,7 +124,7 @@ Plots.FurtherPlots = False
 Plots.Input_Curve = False
 #### Need to include some plot arguments here so user can decide
 #### curves they want on a plot. Recommend 3 plots max total per graph
-Plots.PlotExp = ['DIC_Raw','Savgol_full'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
+Plots.PlotExp = ['TiBA02'] or '' # Select Exp_Data plots to be included. Format is ['Sample1','Sample2']
 Plots.PlotSim = '' or '' # Select Simulation plots to be included 
 Plots.Primary = 0 # Number here defines which index of data to use, PlotExp and PlotSim fall into one dict.
 Plots.xlim = [0,6] or None # Usage:[xmin,max]. Included if user would like to change Plot Range | Default is [0,max(strain[Plots.Primary])] 

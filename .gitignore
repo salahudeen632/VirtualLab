@@ -49,5 +49,5 @@ Containers/*.sif
 .log/*.log
 !VL_Modules.yaml
 # ignore any exisiting vlab binary
-bin/VirtualLab
+#bin/VirtualLab
 #VLconfig.py

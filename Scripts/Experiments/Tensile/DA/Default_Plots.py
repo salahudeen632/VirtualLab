@@ -4,7 +4,7 @@ import csv
 import sys
 from pathlib import Path
 home = str(Path.home())
-project = 'ML_Study'
+project = 'WIP_TensileBenchmark'
 parameter_path = f'{home}/VirtualLab/Input/Tensile/{project}'
 sys.path.insert(0,parameter_path)
 from types import SimpleNamespace
